@@ -234,7 +234,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         except (ValueError,OSError,RuntimeError,KeyError) as exc:self.original_status.configure(text=str(exc))
 
     def _read_pdf_size(self):
-        from src.engine.extractors.pdf_written_observation import read_archived_written_page
+        from src.infra.services.document_reader_process import execute_document_review
         from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel
         try:
             version=self._source_version
@@ -243,15 +243,14 @@ class FileDetailPanel(ctk.CTkToplevel):
                 raise ValueError("Written sizes require the active project archive.")
             archive=verified_inspector_archive(self.db,version)
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium":
-                from src.engine.extractors.pdf_written_observation import read_pdfium_written_page
                 from src.application.services.pdfium_measurement_evidence import render_review_image
-                written=read_pdfium_written_page(archive,version["sha256"],self._preview_page)
+                written,_,_=execute_document_review(archive,version["sha256"],{"kind":"pdf_written","page":self._preview_page,"backend":"pdfium"})
                 from src.application.services.pdfium_dimension_relationships import attach_dimension_relationships
                 written=attach_dimension_relationships(self.db,self.file_version_id,self._preview_page,written)
                 image=render_review_image(archive,self._preview_page)
                 PdfMeasurementPanel(self,self.db,version,self._preview_page,image,{},written_source=written)
                 return
-            written=read_archived_written_page(archive,version["sha256"],self._preview_page)
+            written,_,_=execute_document_review(archive,version["sha256"],{"kind":"pdf_written","page":self._preview_page,"backend":"pymupdf"})
             image,_,frame=render_archived_pdf_page(self.db,version,self._preview_page,
                                                    backend="pymupdf",zoom=3,with_frame=True)
             if written["page_frame"]!=frame:

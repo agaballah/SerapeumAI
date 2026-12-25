@@ -20,7 +20,6 @@ FRAME = "pdfium_unrotated_crop_relative_points"
 
 def build_review_metadata(db, file_version_id, page_no):
     """Read exact version/manifest; produce source-linked selected-line input."""
-    import pypdfium2
     from src.application.services.file_inspector_presentation import resolve_inspector_version
 
     version = resolve_inspector_version(db,file_version_id=file_version_id)
@@ -35,26 +34,11 @@ def build_review_metadata(db, file_version_id, page_no):
     source_meta=json.loads(pg[0]) if pg else {}
     if source_meta.get("composition")!="vector" or source_meta.get("evidence_quality")!="NATIVE":
         raise Hold("NATIVE_VECTOR_PAGE_REQUIRED")
-    reader = PdfReader(archive)
-    page = reader.pages[page_no-1]
-    from src.engine.extractors.pdf_drawing_markers import source_text_origin
-    if source_text_origin(page)=="PDF_PRODUCER_REPORTS_OCR":
-        raise Hold("SOURCE_TEXT_ORIGIN_OCR_UNVERIFIED")
-    if float(page.get("/UserUnit",1)) != 1:
-        raise Hold("NON_DEFAULT_USER_UNIT")
-    crop,media = _box(page.cropbox),_box(page.mediabox)
-    if not all(_contains(media,v) for v in (crop[:2],crop[2:])):
-        raise Hold("CROP_OUTSIDE_MEDIA")
-    w,h = crop[2]-crop[0],crop[3]-crop[1]
-    rotation = int(page.rotation)%360
-    if rotation not in (0,90,180,270):
-        raise Hold("ROTATION_MISMATCH")
-    # Independent source operator constraint: do not infer that the PDFium
-    # negative clip count means there is no clip. An explicit clipping
-    # operation in this simple page context disqualifies the measurement.
-    contents = page.get_contents()
-    if contents is not None and any(op in (b"W",b"W*") for _,op in contents.operations):
-        raise Hold("SOURCE_CLIPPING_REQUIRES_REVIEW")
+    from src.infra.services.document_reader_process import execute_document_review
+    try:source,_,_=execute_document_review(archive,version["sha256"],{"kind":"pdf_measurement_frame","page":page_no})
+    except (OSError,ValueError,RuntimeError,KeyError) as exc:raise Hold(str(exc)) from exc
+    frame=source["frame"];crop=frame["crop_pdf_space"];rotation=frame["rotation_degrees"]
+    w,h=frame["page_box"][2:]
     projected=project_verified_page(review)
     if projected["status"]!="PROJECTED_SOURCE_PATHS":
         raise Hold(projected["reason"])
@@ -82,6 +66,46 @@ def build_review_metadata(db, file_version_id, page_no):
             raise Hold("NONFINITE_VECTOR_COORDINATE")
         out.append({"path_order":len(out)+1,"kind":"s","level":0,
                     "items":[["l",*points]],"source_occurrence":loc})
+    if sha256_file(archive) != version["sha256"]:
+        raise Hold("ARCHIVED_BYTES_CHANGED")
+    if not out or not frame["labels"]:
+        raise Hold("NO_SIMPLE_SOURCE_STROKES_OR_EXPLICIT_METRIC_DIMENSION")
+    result={"pdf_written_anchor_evidence":frame,
+            "native_vector_evidence":{"status":"CAPTURED","coordinate_frame":FRAME,
+                         "paths":out,"use":"SOURCE_REVIEW_ONLY",
+                         "source_manifest_sha256":review["manifest"]["chunk_set_sha256"]}}
+    viewports=source["viewports"]
+    if viewports is not None:
+        result["pdf_viewport_evidence"]=viewports
+    return result
+
+
+def native_measurement_frame(archive,source_sha,page_no):
+    """Fixed source-only frame/labels/viewports for stored vector projection."""
+    import pypdfium2
+    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count
+    check_source_size(archive)
+    reader = PdfReader(archive)
+    if not 1<=page_no<=check_page_count(len(reader.pages)):raise Hold("EXACT_PAGE_NOT_AVAILABLE")
+    page = reader.pages[page_no-1]
+    from src.engine.extractors.pdf_drawing_markers import source_text_origin
+    if source_text_origin(page)=="PDF_PRODUCER_REPORTS_OCR":
+        raise Hold("SOURCE_TEXT_ORIGIN_OCR_UNVERIFIED")
+    if float(page.get("/UserUnit",1)) != 1:
+        raise Hold("NON_DEFAULT_USER_UNIT")
+    crop,media = _box(page.cropbox),_box(page.mediabox)
+    if not all(_contains(media,v) for v in (crop[:2],crop[2:])):
+        raise Hold("CROP_OUTSIDE_MEDIA")
+    w,h = crop[2]-crop[0],crop[3]-crop[1]
+    rotation = int(page.rotation)%360
+    if rotation not in (0,90,180,270):
+        raise Hold("ROTATION_MISMATCH")
+    # Independent source operator constraint: do not infer that the PDFium
+    # negative clip count means there is no clip. An explicit clipping
+    # operation in this simple page context disqualifies the measurement.
+    contents = page.get_contents()
+    if contents is not None and any(op in (b"W",b"W*") for _,op in contents.operations):
+        raise Hold("SOURCE_CLIPPING_REQUIRES_REVIEW")
     frame={"schema":"pdf-written-anchor/v1","coordinate_frame":FRAME,
            "status":"CAPTURED","page_box":[0,0,w,h],
            "pdf_to_unrotated":[1,0,0,-1,-crop[0],crop[3]],
@@ -123,34 +147,14 @@ def build_review_metadata(db, file_version_id, page_no):
                 text.close()
         finally:
             p.close()
-    if sha256_file(archive) != version["sha256"]:
-        raise Hold("ARCHIVED_BYTES_CHANGED")
-    if not out or not frame["labels"]:
-        raise Hold("NO_SIMPLE_SOURCE_STROKES_OR_EXPLICIT_METRIC_DIMENSION")
-    result={"pdf_written_anchor_evidence":frame,
-            "native_vector_evidence":{"status":"CAPTURED","coordinate_frame":FRAME,
-                         "paths":out,"use":"SOURCE_REVIEW_ONLY",
-                         "source_manifest_sha256":review["manifest"]["chunk_set_sha256"]}}
-    viewports=read_viewport_declarations(page)
-    if viewports is not None:
-        result["pdf_viewport_evidence"]=viewports
-    return result
+    if sha256_file(archive)!=source_sha:raise Hold("ARCHIVED_BYTES_CHANGED")
+    return {"source_sha":source_sha,"page_no":page_no,"frame":frame,"viewports":read_viewport_declarations(page)}
 
 
 def render_review_image(archive,page_no):
-    """Detached CPU render of the same PDFium page within a bounded canvas."""
-    import pypdfium2
-    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count,checked_preview_scale
-    check_source_size(archive)
-    with pypdfium2.PdfDocument(archive) as doc:
-        if type(page_no) is not int or not 1<=page_no<=check_page_count(len(doc)):raise Hold("INVALID_PREVIEW_FRAME")
-        page=doc[page_no-1]
-        try:
-            w,h=page.get_size()
-            bitmap=page.render(scale=checked_preview_scale(w,h,1620,1380,4))
-            try:
-                return bitmap.to_pil().convert("RGB").copy()
-            finally:
-                bitmap.close()
-        finally:
-            page.close()
+    """Exact detached measurement preview via the shared bounded worker."""
+    from src.infra.services.document_reader_process import execute_document_review
+    from PIL import Image
+    _,pixels,raw=execute_document_review(archive,sha256_file(archive),{"kind":"pdf_render","page":page_no,
+        "backend":"pdfium","zoom":1,"with_frame":False,"review":True})
+    return Image.frombytes("RGB",(pixels["width"],pixels["height"]),raw)

@@ -16,6 +16,7 @@ import stat
 import sys
 
 ROUTES={
+    "pdf_operation":{".pdf"}, "raster_operation":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
     "pdf":{".pdf"},
     "image":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
     "word":{".docx",".odt"}, "excel":{".xlsx",".xlsm",".xls"},
@@ -71,7 +72,7 @@ def require_plain_directory(path):
 def request_from_disk(work):
     path=work/"request.json";require_plain_file(path,MAX_REQUEST)
     req=strict_json(path.read_bytes())
-    if set(req)!={"schema","nonce","route","source_name","context","include_appenders","ocr_languages","pdf_backend"} or req["schema"]!=SCHEMA or not re.fullmatch(r"[0-9a-f]{32}",req["nonce"]):
+    if set(req)!={"schema","nonce","route","source_name","context","include_appenders","ocr_languages","pdf_backend","operation"} or req["schema"]!=SCHEMA or not re.fullmatch(r"[0-9a-f]{32}",req["nonce"]):
         raise ValueError("Invalid document reader request")
     name=req["source_name"];route=req["route"];ctx=req["context"]
     if (route not in ROUTES or not isinstance(name,str) or name in ("",".","..") or
@@ -88,6 +89,8 @@ def request_from_disk(work):
     if route=="pdf":
         if req["pdf_backend"] not in ("pdfium","pymupdf"):raise ValueError("Invalid PDF backend")
     elif req["pdf_backend"] is not None:raise ValueError("Unexpected PDF backend")
+    from src.workers.document_review_operations import validate_operation
+    validate_operation(route,req["operation"])
     require_plain_directory(work/"input")
     inp=work/"input"/name
     require_plain_file(inp,512*1024*1024)
@@ -101,6 +104,10 @@ def allowed_record(route,record,context):
     if not isinstance(typ,str) or not isinstance(data,dict):return False
     if "provenance" in record and not isinstance(record["provenance"],dict):return False
     if "run_id" in data and data["run_id"]!=context["run_id"]:return False
+    if route in ("pdf_operation","raster_operation"):
+        return (typ=="document_review_result" and set(data)=={"source_sha256","operation","payload","pixels"}
+                and data["source_sha256"]==context["source_sha256"] and isinstance(data["operation"],dict)
+                and isinstance(data["payload"],dict) and (data["pixels"] is None or isinstance(data["pixels"],dict)))
     if route=="dgn":
         return typ=="native_reader_record" and data.get("run_id")==context["run_id"] and data.get("derivative_sha256")==context["source_sha256"] and isinstance(data.get("record_type"),str) and bool(re.fullmatch(r"dgn_[a-z0-9_]{1,100}",data["record_type"]))
     if route=="dxf":
@@ -160,6 +167,9 @@ def allowed_record(route,record,context):
 def read_source(route,path,context,include_appenders):
     # Static imports are intentional: the packaged worker shares only
     # existing code and cannot dynamically select document-named modules.
+    if route in ("pdf_operation","raster_operation"):
+        from src.workers.document_review_operations import review_source
+        return review_source(route,path,context)
     if route=="pdf":
         from src.engine.extractors.pdf_extractor import UniversalPdfExtractor
         instance=UniversalPdfExtractor(page_backend=context["pdf_backend"])
@@ -250,6 +260,8 @@ def worker_main(work):
             cas=work/"derivatives";cas.mkdir()
             reader_context.update(db_root=cas,pdf_backend=req["pdf_backend"])
     else:reader_context=context
+    if req["route"] in ("pdf_operation","raster_operation"):
+        reader_context={**context,"operation":req["operation"],"operation_workspace":work}
     try:
         result=read_source(req["route"],inp,reader_context,req["include_appenders"])
         count=total=0;sha=hashlib.sha256()

@@ -142,8 +142,13 @@ def measure_region(selection, **choices):
 
 
 def run_region_worker(connection, archive, digest, page_no, rectangle):
-    """Use a separate process because the native PDF backend is not thread-safe."""
+    """Compatibility dispatcher; native PDF parsing uses the bounded worker."""
     try:
-        connection.send(read_archived_stroke_region(archive,digest,page_no,rectangle))
+        from src.infra.services.document_reader_process import execute_document_review
+        try:
+            result,_,_=execute_document_review(archive,digest,{"kind":"pdf_region","page":page_no,"rectangle":list(rectangle)},timeout=25)
+        except (OSError,ValueError,RuntimeError):
+            result={"status":"HOLD","reason":"REGION_READER_STOPPED"}
+        connection.send(result)
     finally:
         connection.close()

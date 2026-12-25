@@ -520,37 +520,22 @@ def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf", zoom=1, wit
         raise ArchivedPdfPageUnavailable(f"Page {page_no} unavailable.")
     if type(zoom) not in (float, int) or not 1 <= zoom <= 3:
         raise ValueError("Archived PDF preview zoom must be between 1 and 3.")
-    if backend == "pdfium":
-        if zoom != 1 or with_frame:
-            raise ValueError("Measurement coordinates require the native vector preview.")
-        from src.infra.adapters.pdfium_page_reader import render_reference_preview
-        try:
-            return render_reference_preview(archive, page_no)
-        except IndexError as exc:
-            raise ArchivedPdfPageUnavailable(str(exc)) from exc
-    if backend != "pymupdf":
-        raise ValueError("Unsupported archived PDF preview backend")
-    import fitz
+    from src.infra.services.document_reader_process import execute_document_review,ReviewOperationError
     from PIL import Image
-    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count,checked_preview_scale
-    check_source_size(archive)
-    with fitz.open(str(archive),filetype="pdf") as doc:
-        count=check_page_count(len(doc))
-        if page_no > count:
-            raise ArchivedPdfPageUnavailable(f"Page {page_no} unavailable; exact archived PDF has {count} pages.")
-        page=doc[page_no-1]
-        scale=checked_preview_scale(page.rect.width,page.rect.height,540*zoom,460*zoom,2.0*zoom)
-        pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
-        image=Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
-        if with_frame:
-            r=page.rect * page.derotation_matrix
-            return image,count,{"page_box":[0,0,r.width,r.height],"rotation_degrees":page.rotation}
-        return image,count
+    try:
+        payload,pixels,raw=execute_document_review(archive,row["sha256"],{"kind":"pdf_render","page":page_no,
+            "backend":backend,"zoom":zoom,"with_frame":with_frame,"review":False})
+    except ReviewOperationError as exc:
+        if exc.status=="PAGE_UNAVAILABLE":raise ArchivedPdfPageUnavailable(str(exc)) from exc
+        raise
+    image=Image.frombytes("RGB",(pixels["width"],pixels["height"]),raw)
+    if with_frame:return image,payload["count"],payload["frame"]
+    return image,payload["count"]
 
 
 def recover_archived_pdf_region(db, *, file_version_id, page_no, rectangle):
     """Read a bounded stroke region without changing the partial page record."""
-    from src.engine.extractors.pdf_stroke_region import can_recover_region, read_archived_stroke_region
+    from src.engine.extractors.pdf_stroke_region import can_recover_region
     if not getattr(db,"project_id",None) or not file_version_id or type(page_no) is not int or page_no<1:
         return {"status":"HOLD","reason":"EXACT_PROJECT_VERSION_PAGE_REQUIRED"}
     try:
@@ -565,7 +550,10 @@ def recover_archived_pdf_region(db, *, file_version_id, page_no, rectangle):
         if not version.get("archive_relpath"):
             return {"status":"HOLD","reason":"ARCHIVED_ORIGINAL_MISSING"}
         path=resolve_archive(db.root_dir,version["sha256"],version["archive_relpath"])
-        result=read_archived_stroke_region(path,version["sha256"],page_no,rectangle)
+        from src.infra.persistence.original_archive import sha256_file
+        if sha256_file(path)!=version["sha256"]:return {"status":"HOLD","reason":"ARCHIVED_BYTES_CHANGED"}
+        from src.infra.services.document_reader_process import execute_document_review
+        result,_,_=execute_document_review(path,version["sha256"],{"kind":"pdf_region","page":page_no,"rectangle":list(rectangle)},timeout=25)
         if result["status"]=="REGION_STROKES_CAPTURED":
             result.update(file_version_id=file_version_id,project_id=version["registry_project_id"])
         return result
@@ -611,12 +599,9 @@ def measure_archived_pdf_line(db, *, file_version_id, page_no, **selection):
             # Backups made before the restriction was stored can still be used.
             # Check the exact archived text instead of requiring re-import.
             try:
-                import fitz
-                with fitz.open(str(archive),filetype="pdf") as doc:
-                    words=doc[page_no-1].get_text("words")
-                if len(words)>MAX_WORDS:
-                    return {"status":"HOLD","reason":"ARCHIVED_SCALE_NOTICE_UNVERIFIED"}
-                frame["scaling_restriction"]=scaling_restriction(words)
+                from src.infra.services.document_reader_process import execute_document_review
+                notice,_,_=execute_document_review(archive,version["sha256"],{"kind":"pdf_words","page":page_no})
+                frame["scaling_restriction"]=notice["scaling_restriction"]
             except (ImportError, OSError, ValueError, IndexError, RuntimeError):
                 return {"status":"HOLD","reason":"ARCHIVED_SCALE_NOTICE_UNVERIFIED"}
         result=measure_from_page(meta,

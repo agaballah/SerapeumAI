@@ -1,0 +1,153 @@
+"""Fixed source-review operations executed solely in the shared reader worker.
+
+Return source-linked JSON or bounded raw RGB; never model output, arbitrary
+callable, project database, or compressed image bytes for parent decoding.
+"""
+from __future__ import annotations
+import hashlib
+import math
+from src.engine.extractors.base import ExtractionResult
+
+PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_reference_text"}
+RASTER_EXTENSIONS={".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"}
+MAX_RASTER_PIXELS=32_000_000
+MAX_PIXEL_BYTES=3*MAX_RASTER_PIXELS
+
+
+def validate_operation(route,op):
+    if route not in ("pdf_operation","raster_operation"):
+        if op is not None:raise ValueError("Unexpected review operation")
+        return
+    if not isinstance(op,dict) or type(op.get("page")) is not int or not 1<=op["page"]<=4096:
+        raise ValueError("Review operation requires an exact bounded source page")
+    kind=op.get("kind")
+    fields={"kind","page"}
+    if route=="raster_operation":
+        if kind!="raster_frame" or set(op)!=fields:raise ValueError("Invalid raster review operation")
+        return
+    if kind not in PDF_KINDS:raise ValueError("Unsupported PDF review operation")
+    if kind in ("pdf_render","pdf_written","pdf_scale"):
+        fields.add("backend")
+        if op.get("backend") not in ("pdfium","pymupdf"):raise ValueError("Invalid review backend")
+    if kind=="pdf_render":
+        fields.update(("zoom","with_frame","review"))
+        zoom=op.get("zoom")
+        if type(zoom) not in (int,float) or not math.isfinite(zoom) or not 1<=zoom<=3 or type(op.get("with_frame")) is not bool or type(op.get("review")) is not bool:
+            raise ValueError("Invalid bounded PDF render request")
+        if op["backend"]=="pdfium" and (op["with_frame"] or zoom!=1):raise ValueError("Invalid PDFium preview coordinates")
+        if op["review"] and op["backend"]!="pdfium":raise ValueError("Invalid review renderer")
+    if kind=="pdf_region":
+        fields.add("rectangle");r=op.get("rectangle")
+        if not isinstance(r,list) or len(r)!=4 or any(type(x) not in (float,int) or not math.isfinite(x) or abs(x)>100000 for x in r):
+            raise ValueError("Invalid bounded PDF region")
+    if set(op)!=fields:raise ValueError("Unexpected review operation arguments")
+
+
+def _write_pixels(work,image):
+    if image.mode!="RGB" or not 0<image.width*image.height<=MAX_RASTER_PIXELS:raise ValueError("Invalid review pixel dimensions")
+    raw=image.tobytes()
+    if len(raw)!=3*image.width*image.height:raise ValueError("Invalid RGB pixel payload")
+    (work/"pixels.rgb").write_bytes(raw)
+    return {"width":image.width,"height":image.height,"bytes":len(raw),"sha256":hashlib.sha256(raw).hexdigest()}
+
+
+def _pdf_render(path,op):
+    page_no=op["page"];backend=op["backend"];zoom=op["zoom"]
+    if backend=="pdfium":
+        if op["review"]:
+            # Same existing high-resolution measurement preview.
+            import pypdfium2
+            from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count,checked_preview_scale
+            check_source_size(path)
+            with pypdfium2.PdfDocument(str(path)) as doc:
+                count=check_page_count(len(doc))
+                if page_no>count:raise IndexError(f"Page {page_no} unavailable; exact archived PDF has {count} pages")
+                p=doc[page_no-1]
+                try:
+                    w,h=p.get_size()
+                    bitmap=p.render(scale=checked_preview_scale(w,h,1620,1380,4))
+                    try:return bitmap.to_pil().convert("RGB").copy(),count,None
+                    finally:bitmap.close()
+                finally:p.close()
+        from src.infra.adapters.pdfium_page_reader import render_reference_preview
+        image,count=render_reference_preview(path,page_no)
+        return image,count,None
+    import fitz
+    from PIL import Image
+    from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count,checked_preview_scale
+    check_source_size(path)
+    with fitz.open(str(path),filetype="pdf") as doc:
+        count=check_page_count(len(doc))
+        if page_no>count:raise IndexError(f"Page {page_no} unavailable; exact archived PDF has {count} pages")
+        page=doc[page_no-1]
+        scale=checked_preview_scale(page.rect.width,page.rect.height,540*zoom,460*zoom,2.0*zoom)
+        pix=page.get_pixmap(matrix=fitz.Matrix(scale,scale),alpha=False)
+        image=Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
+        frame=None
+        if op["with_frame"]:
+            r=page.rect*page.derotation_matrix
+            frame={"page_box":[0,0,r.width,r.height],"rotation_degrees":page.rotation}
+        return image,count,frame
+
+
+def _raster_frame(path,page):
+    from PIL import Image
+    from src.engine.extractors import image_source_evidence
+    from src.engine.extractors.image_extractor import _ocr_canvas
+    with Image.open(path) as original:
+        total=getattr(original,"n_frames",1)
+        if page>total:raise ValueError("Exact source frame missing.")
+        original.seek(page-1)
+        receipt=image_source_evidence.before_decode(original,original.format,page,image_source_evidence.container_metadata(path,original.format))
+        w,h=receipt["authored_size_px"]
+        if w*h>MAX_RASTER_PIXELS:raise ValueError("Source exceeds bounded full-frame review; use tiled original review.")
+        frame=image_source_evidence.source_pixels(original,receipt)
+        rgb,canvas=_ocr_canvas(frame)
+        return rgb,{"count":total,"raster_source_receipt":receipt,"ocr_canvas_receipt":canvas}
+
+
+def review_source(route,path,context):
+    op=context["operation"];kind=op["kind"];page=op["page"];sha=context["source_sha256"];work=context["operation_workspace"]
+    payload={};image=None
+    try:
+        if kind=="pdf_render":
+            image,count,frame=_pdf_render(path,op)
+            payload={"count":count,"frame":frame}
+        elif kind=="raster_frame":
+            image,payload=_raster_frame(path,page)
+        elif kind=="pdf_written":
+            from src.engine.extractors.pdf_written_observation import read_pdfium_written_page,read_archived_written_page
+            reader=read_pdfium_written_page if op["backend"]=="pdfium" else read_archived_written_page
+            payload=reader(path,sha,page)
+        elif kind=="pdf_region":
+            from src.engine.extractors.pdf_stroke_region import read_archived_stroke_region
+            payload=read_archived_stroke_region(path,sha,page,op["rectangle"])
+        elif kind=="pdf_scale":
+            from src.application.services.pdf_scale_policy import scan_native_scale_policy
+            payload=scan_native_scale_policy(path,sha,page,backend=op["backend"])
+        elif kind=="pdf_measurement_frame":
+            from src.application.services.pdfium_measurement_evidence import native_measurement_frame
+            payload=native_measurement_frame(path,sha,page)
+        elif kind=="pdf_reference_text":
+            from src.reference_service.native_reference_pages import _native_page_text
+            payload={"text":_native_page_text(path,page)}
+        elif kind=="pdf_words":
+            import fitz
+            from src.engine.extractors.pdf_written_anchor import MAX_WORDS,scaling_restriction
+            from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count
+            check_source_size(path)
+            with fitz.open(str(path),filetype="pdf") as doc:
+                if page>check_page_count(len(doc)):raise IndexError("Exact source page unavailable")
+                words=doc[page-1].get_text("words")
+            if len(words)>MAX_WORDS:raise ValueError("ARCHIVED_SCALE_NOTICE_UNVERIFIED")
+            payload={"scaling_restriction":scaling_restriction(words)}
+        else:raise ValueError("Unknown source-review operation")
+        pixels=_write_pixels(work,image) if image is not None else None
+        return ExtractionResult(records=[{"type":"document_review_result","data":{"source_sha256":sha,"operation":op,"payload":payload,"pixels":pixels}}],
+                                metadata={"operation_status":"OK"})
+    except IndexError as exc:
+        return ExtractionResult(records=[],metadata={"operation_status":"PAGE_UNAVAILABLE"},diagnostics=[str(exc)],success=False)
+    except (OSError,ValueError,RuntimeError,TypeError,KeyError,ImportError) as exc:
+        return ExtractionResult(records=[],metadata={"operation_status":"HOLD"},diagnostics=[str(exc)[:300]],success=False)
+    finally:
+        if image is not None:image.close()

@@ -10,6 +10,8 @@ import subprocess
 import sys
 import tempfile
 import uuid
+import threading
+from collections import OrderedDict
 
 from src.engine.extractors.base import ExtractionResult
 from src.infra.persistence.original_archive import sha256_file
@@ -203,11 +205,16 @@ def _validate_pdf_and_publish_derivatives(work,req,result,db_root):
         if (actual,rel,actual_size)!=(sha,relative,size):raise ValueError("PDF parent archive receipt mismatch")
 
 
-def execute_reader(route,source,context,*,include_appenders=True,timeout=None,record_spool=None):
+def execute_reader(route,source,context,*,include_appenders=True,timeout=None,record_spool=None,operation=None,source_suffix=None):
     """Copy source into private workdir, run fixed audited worker, validate receipt.
     No unrestricted fallback; only caller persists validated records.
     """
-    if not should_use_worker(route,source):raise ValueError("Reader route is not in the worker allowlist")
+    from src.workers.document_review_operations import validate_operation
+    validate_operation(route,operation)
+    is_operation=route in ("pdf_operation","raster_operation")
+    if is_operation:
+        if source_suffix not in ROUTES[route]:raise ValueError("Unsupported operation source format")
+    elif not should_use_worker(route,source) or source_suffix is not None:raise ValueError("Reader route is not in the worker allowlist")
     if timeout is None:timeout=PDF_TIMEOUT_SECONDS if route=="pdf" else TIMEOUT_SECONDS
     sha=context["source_sha256"]
     input_sha=sha256_file(source)
@@ -216,7 +223,7 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=None,re
     with tempfile.TemporaryDirectory(prefix="document-read-") as root:
         work=Path(root)/"work";work.mkdir()
         (work/"input").mkdir()
-        name=Path(source).name
+        name="source"+source_suffix if is_operation else Path(source).name
         work_identity=require_plain_directory(work)
         input_identity=require_plain_directory(work/"input")
         target=work/"input"/name
@@ -231,7 +238,7 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=None,re
             pdf_backend=application_pdf_backend()
             if pdf_backend not in ("pdfium","pymupdf"):raise ValueError("Invalid PDF backend")
         req={"schema":SCHEMA,"nonce":uuid.uuid4().hex,"route":route,"source_name":name,
-             "context":{k:context[k] for k in CONTEXT_KEYS},"include_appenders":include_appenders,"ocr_languages":ocr_languages,"pdf_backend":pdf_backend}
+             "context":{k:context[k] for k in CONTEXT_KEYS},"include_appenders":include_appenders,"ocr_languages":ocr_languages,"pdf_backend":pdf_backend,"operation":operation}
         raw=encode(req)
         if len(raw)>MAX_REQUEST:raise ValueError("Document reader request too big")
         (work/"request.json").write_bytes(raw)
@@ -249,5 +256,85 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=None,re
         result=_load_receipt(work,req,record_spool=record_spool)
         if route=="pdf" and result.success:
             _validate_pdf_and_publish_derivatives(work,req,result,context.get("db_root"))
+        if is_operation:
+            _validate_review_operation(work,req,result)
         result.metadata["document_reader_process_boundary"]=boundary
         return result
+
+
+def _validate_review_operation(work,req,result):
+    from src.workers.document_review_operations import MAX_PIXEL_BYTES,MAX_RASTER_PIXELS
+    if not result.success:
+        if result.records or (work/"pixels.rgb").exists():raise ValueError("Failed review returned evidence")
+        return
+    if len(result.records)!=1:raise ValueError("Review operation result count mismatch")
+    data=result.records[0]["data"];op=req["operation"]
+    if data["operation"]!=op or result.metadata.get("operation_status")!="OK":raise ValueError("Review operation identity mismatch")
+    pixels=data["pixels"];path=work/"pixels.rgb";payload=data["payload"]
+    if op["kind"] in ("pdf_render","raster_frame"):
+        if not isinstance(pixels,dict) or set(pixels)!={"width","height","bytes","sha256"}:raise ValueError("Review pixel receipt invalid")
+        w,h,size=pixels["width"],pixels["height"],pixels["bytes"]
+        if (type(w) is not int or type(h) is not int or type(size) is not int or w<=0 or h<=0 or
+            w*h>MAX_RASTER_PIXELS or size!=3*w*h or size>MAX_PIXEL_BYTES or not isinstance(pixels["sha256"],str)):
+            raise ValueError("Review pixels exceed budget")
+        if op["kind"]=="pdf_render":
+            zoom=3 if op["review"] else op["zoom"]
+            if w>540*zoom+2 or h>460*zoom+2:raise ValueError("PDF preview exceeds requested frame")
+            frame=payload.get("frame")
+            if op["with_frame"]:
+                if (not isinstance(frame,dict) or frame.get("rotation_degrees") not in (0,90,180,270)
+                    or not isinstance(frame.get("page_box"),list) or len(frame["page_box"])!=4
+                    or frame["page_box"][:2]!=[0,0] or any(type(x) not in (int,float) or not 0<x<=100000 for x in frame["page_box"][2:])):
+                    raise ValueError("PDF preview frame invalid")
+            elif frame is not None:raise ValueError("Unexpected PDF preview frame")
+        if type(payload.get("count")) is not int or not op["page"]<=payload["count"]<=4096:
+            raise ValueError("Review page count mismatch")
+        if require_plain_file(path,MAX_PIXEL_BYTES)!=size:raise ValueError("Review pixel byte count mismatch")
+        raw=path.read_bytes()
+        if len(raw)!=size or hashlib.sha256(raw).hexdigest()!=pixels["sha256"]:raise ValueError("Review pixel digest mismatch")
+        result.metadata["_pixels_rgb"]=raw
+    elif pixels is not None or path.exists():raise ValueError("Unexpected review pixel payload")
+    if op["kind"] in ("pdf_written","pdf_region","pdf_measurement_frame") and (op["kind"]!="pdf_region" or payload.get("status")=="REGION_STROKES_CAPTURED"):
+        if payload.get("source_sha")!=req["context"]["source_sha256"] or payload.get("page_no")!=op["page"]:
+            raise ValueError("Review source/page identity mismatch")
+
+
+class ReviewOperationError(ValueError):
+    def __init__(self,reason,status="HOLD"):
+        super().__init__(reason);self.status=status
+
+
+# Native frame/policy/read receipts are immutable for the exact source bytes.
+# A small per-session cache prevents process startup for every repeated click;
+# the caller still rechecks DB readiness and the source digest on each hit.
+_REVIEW_CACHE=OrderedDict()
+_REVIEW_CACHE_LOCK=threading.Lock()
+_REVIEW_CACHE_BYTES=16*1024*1024
+_REVIEW_CACHE_COUNT=32
+
+
+def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=60):
+    """Only fixed operation arguments travel to the child; no DB or live path."""
+    route="pdf_operation" if suffix==".pdf" else "raster_operation"
+    from src.workers.document_review_operations import validate_operation
+    validate_operation(route,operation)
+    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_words","pdf_reference_text") else None
+    if key is not None:
+        with _REVIEW_CACHE_LOCK:
+            cached=_REVIEW_CACHE.get(key)
+            if cached is not None:_REVIEW_CACHE.move_to_end(key)
+        if cached is not None:
+            if sha256_file(source)!=source_sha:raise ValueError("Original reader source identity differs")
+            return strict_json(cached),None,None
+    ctx={"doc_id":"review","file_version_id":"review","run_id":uuid.uuid4().hex,"source_sha256":source_sha}
+    result=execute_reader(route,source,ctx,operation=operation,source_suffix=suffix,timeout=timeout)
+    if not result.success:
+        raise ReviewOperationError(result.diagnostics[0] if result.diagnostics else "Source review unavailable",result.metadata.get("operation_status"))
+    record=result.records[0]["data"]
+    if key is not None:
+        receipt=encode(record["payload"])
+        if len(receipt)<=2*1024*1024:
+            with _REVIEW_CACHE_LOCK:
+                _REVIEW_CACHE[key]=receipt;_REVIEW_CACHE.move_to_end(key)
+                while len(_REVIEW_CACHE)>_REVIEW_CACHE_COUNT or sum(map(len,_REVIEW_CACHE.values()))>_REVIEW_CACHE_BYTES:_REVIEW_CACHE.popitem(last=False)
+    return record["payload"],record["pixels"],result.metadata.get("_pixels_rgb")

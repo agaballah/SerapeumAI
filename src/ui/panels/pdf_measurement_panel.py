@@ -4,11 +4,12 @@ import tkinter as tk
 import customtkinter as ctk
 from PIL import Image, ImageTk
 from math import ceil
-from multiprocessing import get_context
+from threading import Thread
+from queue import SimpleQueue,Empty
 from time import monotonic
 
 from src.application.services.file_inspector_presentation import measure_archived_pdf_line, verified_inspector_archive
-from src.engine.extractors.pdf_stroke_region import measure_region, run_region_worker
+from src.engine.extractors.pdf_stroke_region import measure_region
 from src.engine.extractors.pdf_written_observation import select_written_text
 from src.application.services.pdf_preview_selection import PageSelection, Hold
 
@@ -28,6 +29,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.measurement_result=None
         self.source=version
         self.region_job=None
+        self._region_thread=None
         self.region_result=None
         self.image_size=self.fit_size
         frame = written_source["page_frame"] if written_source else region_source[1] if region_source else None
@@ -224,48 +226,41 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self._close_worker()
 
     def _close_worker(self):
-        if not self.region_job:
-            return
-        process,rx,_=self.region_job
+        # Abandon a cancelled UI selection. The isolated child is still
+        # time-bounded and never writes to the project. Do not start another
+        # while it finishes; no native parser or pickled IPC in the GUI.
         self.region_job=None
-        rx.close()
-        if process.is_alive():
-            process.terminate()
-        process.join(timeout=0.2)
 
     def _start_region(self,bounds):
+        if self._region_thread is not None and self._region_thread.is_alive():
+            self._prompt("Previous regional review is finishing. Try again shortly.")
+            return
         self._rectangle(bounds,"#1182b5")
         self._prompt("Reading native strokes in the selected region...")
-        ctx=get_context("spawn")
-        rx,tx=ctx.Pipe(duplex=False)
-        process=ctx.Process(target=run_region_worker,
-            args=(tx,self.region_source[0],self.source["sha256"],self.page_no,bounds),daemon=True)
-        try:
-            process.start()
-            self.region_job=(process,rx,monotonic()+25)
-        except (OSError, RuntimeError):
-            rx.close()
-            self.done=True
-            self._prompt("Regional reader did not start. Try a new selection.")
-            return
-        finally:
-            tx.close()
+        from src.infra.services.document_reader_process import execute_document_review
+        queue=SimpleQueue()
+        source,sha,page=self.region_source[0],self.source["sha256"],self.page_no
+        def run():
+            try:
+                result,_,_=execute_document_review(source,sha,{"kind":"pdf_region","page":page,"rectangle":list(bounds)},timeout=25)
+            except (OSError,ValueError,RuntimeError,TypeError,KeyError):
+                result={"status":"HOLD","reason":"REGION_READER_STOPPED"}
+            queue.put(result)
+        self._region_thread=Thread(target=run,daemon=True)
+        self.region_job=(queue,monotonic()+30)
+        self._region_thread.start()
         self.after(75,self._poll_region)
 
     def _poll_region(self):
-        if not self.region_job:
-            return
-        process,rx,deadline=self.region_job
-        try:
-            if rx.poll():
-                result=rx.recv()
-            elif monotonic()>deadline or not process.is_alive():
+        if not self.region_job:return
+        queue,deadline=self.region_job
+        try:result=queue.get_nowait()
+        except Empty:
+            if monotonic()>deadline or not self._region_thread.is_alive():
                 result={"status":"HOLD","reason":"REGION_READER_STOPPED"}
             else:
                 self.after(75,self._poll_region)
                 return
-        except (OSError, EOFError):
-            result={"status":"HOLD","reason":"REGION_READER_STOPPED"}
         self._close_worker()
         if result.get("status")!="REGION_STROKES_CAPTURED":
             self.done=True

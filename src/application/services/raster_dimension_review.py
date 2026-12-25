@@ -49,21 +49,18 @@ def read_raster_frame(db,version_id,page,*,current=False):
     meta=json.loads(rec[0]);expected=meta.get("raster_source_receipt") or {}
     if expected.get("status")!="DECODED_SOURCE_COORDINATE_RECEIPT":
         raise ValueError("Exact decoded frame not available; use original file review.")
-    from src.engine.extractors import image_source_evidence
-    from src.engine.extractors.image_extractor import _ocr_canvas
-    with Image.open(archive) as original:
-        total=getattr(original,"n_frames",1)
-        if page>total:raise ValueError("Exact source frame missing.")
-        original.seek(page-1)
-        receipt=image_source_evidence.before_decode(original,original.format,page,image_source_evidence.container_metadata(archive,original.format))
-        w,h=receipt["authored_size_px"]
-        if w*h>MAX_PIXELS:raise ValueError("Source exceeds bounded full-frame review; use tiled original review.")
-        frame=image_source_evidence.source_pixels(original,receipt)
-        if receipt!=expected:raise ValueError("Original decoded source frame receipt differs from stored extraction.")
-        rgb,canvas=_ocr_canvas(frame)
-        if canvas!=meta.get("ocr_canvas_receipt"):raise ValueError("Raster source preview canvas differs from stored extraction.")
-        if [w,h]!=list(rgb.size) or (meta.get("width"),meta.get("height"))!=(w,h):raise ValueError("Source-coordinate identity mismatch.")
-        return rgb,row,meta,total
+    from src.infra.services.document_reader_process import execute_document_review
+    payload,pixels,raw=execute_document_review(archive,row["sha256"],{"kind":"raster_frame","page":page},suffix=row["file_ext"].lower())
+    receipt=payload["raster_source_receipt"]
+    if receipt!=expected:raise ValueError("Original decoded source frame receipt differs from stored extraction.")
+    if payload["ocr_canvas_receipt"]!=meta.get("ocr_canvas_receipt"):raise ValueError("Raster source preview canvas differs from stored extraction.")
+    canvas=meta.get("ocr_canvas_receipt") or {}
+    expected_rgb=canvas.get("rgb_pixel_sha256") or (expected.get("decoded_pixel_sha256") if expected.get("decoded_mode")=="RGB" else None)
+    if expected_rgb is not None and pixels["sha256"]!=expected_rgb:raise ValueError("Raster preview pixel digest differs from stored evidence.")
+    w,h=receipt["authored_size_px"]
+    if (pixels["width"],pixels["height"])!=(w,h) or (meta.get("width"),meta.get("height"))!=(w,h):raise ValueError("Source-coordinate identity mismatch.")
+    return Image.frombytes("RGB",(w,h),raw),row,meta,payload["count"]
+
 
 def region_evidence(image,row,meta,page,box):
     w,h=image.size

@@ -17,7 +17,7 @@ class ScalePolicyHold(Hold):
                           "source_restriction_literal":literal} if source_page is not None else {})
 
 
-def require_scale_policy(db, version, archive, selected_page, *, backend):
+def scan_native_scale_policy(archive,source_sha,selected_page,*,backend):
     """Raise before measurement when a source-set restriction is present.
 
     Earlier unknown raster pages are recorded but never mask a subsequently
@@ -28,14 +28,12 @@ def require_scale_policy(db, version, archive, selected_page, *, backend):
     reader=PdfReader(archive)
     if not 1<=selected_page<=len(reader.pages)<=1000:
         raise ScalePolicyHold("SOURCE_SCALE_POLICY_UNVERIFIED")
-    source_sha=version["sha256"]
     if sha256_file(archive)!=source_sha:
         raise ScalePolicyHold("ARCHIVED_BYTES_CHANGED")
     checked=0
-    unknown=False
 
     def inspect(index,native):
-        nonlocal checked,unknown
+        nonlocal checked
         independent=reader.pages[index].extract_text() or ""
         checked+=len(native)+len(independent)
         if checked>2_000_000:
@@ -50,11 +48,7 @@ def require_scale_policy(db, version, archive, selected_page, *, backend):
             raise ScalePolicyHold("SOURCE_PROHIBITS_SCALING",
                 source_page=restriction_page if restriction_page!=selected_page else None,
                 literal=match.group(0))
-        state=db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",
-                         (version["file_version_id"],index+1)).fetchone()
-        meta=json.loads(state[0]) if state else {}
-        if meta.get("composition") not in ("vector","empty") or meta.get("evidence_quality") not in ("NATIVE","EMPTY"):
-            unknown=True
+
 
     try:
         if backend=="pdfium":
@@ -79,14 +73,32 @@ def require_scale_policy(db, version, archive, selected_page, *, backend):
                     inspect(i,doc[i].get_text())
         else:
             raise ScalePolicyHold("SOURCE_SCALE_POLICY_UNVERIFIED")
-    except ScalePolicyHold:
-        raise
+    except ScalePolicyHold as exc:
+        return {"status":"HOLD","reason":str(exc),"evidence":exc.evidence}
     except (ImportError,OSError,ValueError,TypeError,AttributeError,RuntimeError,KeyError):
-        raise ScalePolicyHold("SOURCE_SCALE_POLICY_UNVERIFIED")
+        return {"status":"HOLD","reason":"SOURCE_SCALE_POLICY_UNVERIFIED","evidence":{}}
     if sha256_file(archive)!=source_sha:
         raise ScalePolicyHold("ARCHIVED_BYTES_CHANGED")
-    # Selected page was already required to be native in PDFium. Incumbent
-    # single-page historical captures lack the new composition values, so
-    # the existing selected-page measurement provenance gate remains intact.
-    if unknown and (len(reader.pages)>1 or backend=="pdfium"):
+    return {"status":"CHECKED","page_count":len(reader.pages)}
+
+
+def require_scale_policy(db,version,archive,selected_page,*,backend):
+    """Verify archived native policy separately from database readiness."""
+    from src.infra.services.document_reader_process import execute_document_review
+    try:
+        report,_,_=execute_document_review(archive,version["sha256"],{"kind":"pdf_scale","page":selected_page,"backend":backend},timeout=90)
+    except (OSError,ValueError,RuntimeError,KeyError) as exc:
+        raise ScalePolicyHold("SOURCE_SCALE_POLICY_UNVERIFIED") from exc
+    if report.get("status")=="HOLD":
+        evidence=report.get("evidence",{})
+        raise ScalePolicyHold(report.get("reason","SOURCE_SCALE_POLICY_UNVERIFIED"),
+            source_page=evidence.get("source_restriction_page"),literal=evidence.get("source_restriction_literal"))
+    n=report.get("page_count")
+    if report.get("status")!="CHECKED" or type(n) is not int or not 1<=selected_page<=n<=1000:
         raise ScalePolicyHold("SOURCE_SCALE_POLICY_UNVERIFIED")
+    rows=db.execute("SELECT page_no,metadata_json FROM pdf_pages WHERE file_version_id=?",(version["file_version_id"],)).fetchall()
+    indexed={r[0]:json.loads(r[1]) for r in rows}
+    unknown=any(indexed.get(i,{}).get("composition") not in ("vector","empty") or indexed.get(i,{}).get("evidence_quality") not in ("NATIVE","EMPTY") for i in range(1,n+1))
+    # Single-page historical MuPDF captures retain their incumbent
+    # selected-page gate; unknown multi-page or PDFium never grants scale.
+    if unknown and (n>1 or backend=="pdfium"):raise ScalePolicyHold("SOURCE_SCALE_POLICY_UNVERIFIED")

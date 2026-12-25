@@ -191,3 +191,48 @@ def test_scanned_pdf_worker_keeps_required_language_hold(tmp_path,monkeypatch):
     meta=json.loads(page["metadata"])
     assert meta["ocr_languages"]=="serapeum_missing_language" and meta["evidence_quality"]=="OCR_REQUIRED"
     assert not page["text_content"]
+
+def test_review_raw_pixels_and_written_source_are_exact(tmp_path):
+    from src.tests.test_pdf_written_anchor import sample
+    from src.infra.services.document_reader_process import execute_document_review
+    from src.infra.adapters.pdfium_page_reader import render_reference_preview
+    from src.engine.extractors.pdf_written_observation import read_pdfium_written_page
+    p,_=sample(tmp_path);sha=ctx(p)["source_sha256"]
+    payload,pixels,raw=execute_document_review(p,sha,{"kind":"pdf_render","page":1,"backend":"pdfium","zoom":1,"with_frame":False,"review":False})
+    expected,n=render_reference_preview(p,1)
+    assert payload["count"]==n and (pixels["width"],pixels["height"])==expected.size and raw==expected.tobytes()
+    written,_,_=execute_document_review(p,sha,{"kind":"pdf_written","page":1,"backend":"pdfium"})
+    assert written==json.loads(json.dumps(read_pdfium_written_page(p,sha,1)))
+
+@pytest.mark.parametrize("variant",["pixel_bytes","operation_identity","pixel_dimensions","extra_argument"])
+def test_review_rejects_tampered_pixels_or_operation(tmp_path,monkeypatch,variant):
+    from src.tests.test_pdf_written_anchor import sample
+    from src.infra.services import document_reader_process as proc
+    p,_=sample(tmp_path);sha=ctx(p)["source_sha256"]
+    op={"kind":"pdf_render","page":1,"backend":"pdfium","zoom":1,"with_frame":False,"review":False}
+    launch=proc._launch_source
+    def tamper(work,timeout):
+        launch(work,timeout)
+        if variant=="pixel_bytes":
+            path=work/"pixels.rgb";data=bytearray(path.read_bytes());data[0]^=1;path.write_bytes(data);return
+        path=work/"records.ndjson";obj=json.loads(path.read_bytes())
+        if variant=="operation_identity":obj["data"]["operation"]["page"]=2
+        else:obj["data"]["pixels"]["width"]=99999
+        raw=encode(obj)+b"\n";path.write_bytes(raw)
+        mp=work/"manifest.json";m=json.loads(mp.read_bytes());m.update(record_bytes=len(raw),record_sha256=hashlib.sha256(raw).hexdigest());mp.write_bytes(encode(m))
+    monkeypatch.setattr(proc,"_launch_source",tamper)
+    if variant=="extra_argument":op["command"]="unapproved"
+    with pytest.raises(ValueError):proc.execute_document_review(p,sha,op)
+    assert ctx(p)["source_sha256"]==sha
+
+def test_review_cache_rechecks_live_hash_and_copies_receipts(tmp_path,monkeypatch):
+    from src.tests.test_pdf_written_anchor import sample
+    from src.infra.services import document_reader_process as proc
+    p,_=sample(tmp_path);sha=ctx(p)["source_sha256"];op={"kind":"pdf_scale","page":1,"backend":"pdfium"}
+    payload,_,_=proc.execute_document_review(p,sha,op);assert payload["status"]=="CHECKED"
+    payload["status"]="tampered"
+    def fail(*args,**kw):raise AssertionError("Duplicate worker launch")
+    monkeypatch.setattr(proc,"_launch_source",fail)
+    cached,_,_=proc.execute_document_review(p,sha,op);assert cached["status"]=="CHECKED"
+    p.write_bytes(b"changed")
+    with pytest.raises(ValueError,match="identity differs"):proc.execute_document_review(p,sha,op)
