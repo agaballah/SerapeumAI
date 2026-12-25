@@ -56,7 +56,7 @@ class StandardsDatabase:
                     (cid,sid,path,text,json.dumps(cl.get("meta") or {},ensure_ascii=False,sort_keys=True)))
         return sid
 
-    def import_reference_document(self, source_path, *, code, edition, region, publisher="", source_type="", share_confirmed=False):
+    def import_reference_document(self, source_path, *, code, edition, region, publisher="", source_type="", share_confirmed=False, selected_native_pages=None):
         """Capture local source bytes, then index review-only original locators.
 
         The engineer supplies identity/edition. No automatic interpretation
@@ -79,6 +79,10 @@ class StandardsDatabase:
                   "share_confirmed":True}
         authority_holds=identity_holds(declared)
         path=Path(source_path).resolve()
+        if selected_native_pages is not None:
+            from src.reference_service.native_reference_pages import selected_pages
+            if path.suffix.lower()!=".pdf":raise ValueError("Selected physical reference pages require PDF.")
+            selected_native_pages=selected_pages(selected_native_pages)
         base=Path(self.db_path).resolve().parent
         digest,rel,size,mtime=capture_original(str(path),str(base))
         identity=":".join((code.casefold(),edition.casefold(),region.casefold(),publisher.casefold(),declared["source_type"],digest))
@@ -98,20 +102,24 @@ class StandardsDatabase:
                         raise ValueError("Same source version already has a different declared reference identity; review its existing record")
                     # Incomplete historical candidate remains a held audit row;
                     # a newly supplied identity may be registered explicitly.
-                if existing_sid==sid and prior[1] in ("SUCCESS","PARTIAL"):
+                if existing_sid==sid and prior[1] in ("SUCCESS","PARTIAL") and selected_native_pages is None and not existing.get("selected_native_pages"):
                     return {**existing,"status":prior[1],"file_version_id":vid,"source_sha256":digest,"unchanged":True}
             duplicate=conn.execute("SELECT meta FROM standards WHERE id=?",(sid,)).fetchone()
             if duplicate:
                 existing=json.loads(duplicate[0])
                 if existing.get("file_version_id")!=vid:
                     old_run=conn.execute("SELECT diagnostics_json,status FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(existing["file_version_id"],)).fetchone()
-                    if old_run:
+                    if old_run and selected_native_pages is None:
                         return {**json.loads(old_run[0]),"status":old_run[1],"file_version_id":existing["file_version_id"],"source_sha256":digest,"unchanged":True}
         clauses,holds=[],list(authority_holds)
         ext=path.suffix.lower()
         extractor={".pdf":UniversalPdfExtractor,".docx":WordExtractor,".txt":TextExtractor,".md":TextExtractor}.get(ext)
         with extraction_copy(str(base),digest,rel,str(path)) as archived:
-            if ext==".json":
+            if selected_native_pages is not None:
+                from src.reference_service.native_reference_pages import index_pages
+                clauses,page_holds=index_pages(archived,digest,selected_native_pages)
+                holds.extend(["Selected native physical pages only; unindexed reference content and applicability remain held.",*page_holds])
+            elif ext==".json":
                 data=json.loads(Path(archived).read_text(encoding="utf-8-sig"))
                 if not isinstance(data,dict) or not isinstance(data.get("clauses"),list):
                     holds.append("JSON requires an explicit clauses array with source path and text")
@@ -167,6 +175,12 @@ class StandardsDatabase:
             old=conn.execute("SELECT meta FROM standards WHERE id=?",(sid,)).fetchone()
         if old:
             meta=json.loads(old[0])
+            if selected_native_pages is not None and meta["file_version_id"]!=vid:
+                vid=meta["file_version_id"]
+                with closing(sqlite3.connect(self.db_path)) as conn:
+                    canonical=conn.execute("SELECT file_id,source_path,archive_relpath,size_bytes,last_modified_at FROM file_versions WHERE file_version_id=? AND sha256=?",(vid,digest)).fetchone()
+                if not canonical:raise ValueError("Canonical reference version unavailable.")
+                file_id,source_path,rel,size,mtime=canonical;path=Path(source_path);ext=path.suffix.lower()
         self.ingest_standard(meta,clauses)
         with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute("PRAGMA foreign_keys=ON")
@@ -178,7 +192,7 @@ class StandardsDatabase:
             conn.execute("""INSERT OR IGNORE INTO documents(doc_id,project_id,file_name,rel_path,abs_path,file_ext,file_hash,file_size,file_mtime,created,updated)
                             VALUES (?,?,?,?,?,?,?,?,?,?,?)""",(doc_id,"GLOBAL",path.name,path.name,str(path),ext,digest,size,mtime,now,now))
             status="PARTIAL" if holds or not clauses else "SUCCESS"
-            diagnostics={"standard_id":sid,"reference_status":"CANDIDATE","authority_status":meta.get("authority_status"),"coverage_holds":holds,"clause_spans":len(clauses)}
+            diagnostics={"standard_id":sid,"reference_status":"CANDIDATE","authority_status":meta.get("authority_status"),"coverage_holds":holds,"clause_spans":len(clauses),**({"selected_native_pages":selected_native_pages} if selected_native_pages is not None else {})}
             prior=conn.execute("SELECT 1 FROM extraction_runs WHERE file_version_id=? AND diagnostics_json=?",(vid,json.dumps(diagnostics,ensure_ascii=False))).fetchone()
             if not prior:
                 conn.execute("""INSERT INTO extraction_runs(run_id,file_version_id,extractor_name,extractor_version,status,started_at,ended_at,diagnostics_json)

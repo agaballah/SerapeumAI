@@ -730,6 +730,18 @@ def build_engineering_presentation(work: Dict[str, Any], fallback_text: str = ""
     authority=work.get("output_classification") or {}
     if authority:
         main+="\n"+authority["category"].replace("_"," ").title()+": "+authority["stage_use"]
+    basis=envelope.get("method_execution_basis") or {}
+    if basis:
+        if basis.get("selection_state")=="EXACT_SOURCES_BOUND_REVIEW_ONLY":
+            main+="\nSelected method and policy sources verified; full professional method compliance not established."
+        else:
+            main+="\nProfessional method or policy sources not fully bound/current; bounded source review only."
+    screen=result.get("selected_method_screening")
+    if screen:
+        obs=screen.get("observations") or {}
+        if "summary_link_count" in obs:
+            main+=f"\nSelected schedule method screening: {obs['summary_link_count']} summary-linked relationships among {obs['relationship_count']} links, {len(obs['held_relationships'])} held. Not full programme compliance."
+        else:main+="\nSelected method check held: "+str(obs.get("reason",screen.get("reason","source unqualified")))
     comparison=work.get("project_source_review") or {}
     related=[]
     seen=set()
@@ -773,6 +785,10 @@ def build_engineering_presentation(work: Dict[str, Any], fallback_text: str = ""
     if method:
         description=method.get("algorithm") or method.get("formula_id") or method.get("procedure")
         if description:entries.append(item("Method",description,"Procedure "+str(method.get("procedure") or journey or "not recorded")))
+    for target,selected in basis.get("selected_sources",{}).items():
+        identity=selected.get("identity") or {}
+        name=" | ".join(str(identity[k]) for k in ("code","edition","locator") if identity.get(k))
+        entries.append(item(target+" source",name or "No selected current source","; ".join(selected.get("holds",[])) or "Exact selected source only; applicability requires review."))
     assumptions=authority.get("assumptions") or work.get("assumptions") or result.get("assumptions") or []
     if not isinstance(assumptions,(list,tuple)):assumptions=[assumptions]
     entries.extend(item("Assumption",v) for v in assumptions if v)

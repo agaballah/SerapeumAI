@@ -33,7 +33,10 @@ def intended_formula(query):
 
 
 def project_phases(query):
-    q=query.casefold()
+    # Filename words identify evidence, not an instruction to change stage.
+    from src.application.services.task_interpretation import FILES
+    q=re.sub(r"""["'][^"'\r\n]+["']""",lambda m:" " if FILES.search(m[0]) else m[0],query)
+    q=FILES.sub(" ",q).casefold()
     matches=[phase for phase,words in (("TENDER",("tender","مناقصة","تندر")),("DESIGN",("design","تصميم")),
                   ("CONSTRUCTION",("construction","تنفيذ")),("OPERATIONS_MAINTENANCE",("operations and maintenance","operation and maintenance","o&m","maintenance","facility management","تشغيل وصيانة","صيانة"))) if any(re.search(r"(?<!\w)"+re.escape(word)+r"(?!\w)",q) for word in words)]
     return matches

@@ -90,7 +90,7 @@ def _rows(packet):
                 # Complete row-oriented CSV rather than one oversized JSON cell.
                 for i,record in enumerate(val,1):rows.append([section,f"{k}[{i}]",_literal(record)])
             else:rows.append([section,k,_literal(val)])
-    for section in ("revision_of","continuation_of","procedure_bindings","geometry_basis","output_classification"):
+    for section in ("revision_of","continuation_of","procedure_bindings","method_execution_basis","geometry_basis","output_classification"):
         if packet.get(section):
             for k,val in packet[section].items():rows.append([section,k,_literal(val)])
     for section in ("sources","references","checks","holds"):
@@ -146,7 +146,7 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
     if email_draft:
         packet["status"]="DRAFT_EMAIL_NOT_SENT"
         packet["email_draft"]=_email_text(work,clarification)
-    for lineage in ("revision_of","continuation_of","procedure_bindings"):
+    for lineage in ("revision_of","continuation_of","procedure_bindings","method_execution_basis"):
         if envelope.get(lineage):packet[lineage]=envelope[lineage]
     from src.application.services.artifact_service import ReviewOfficeArtifacts
     office=ReviewOfficeArtifacts.render(packet)

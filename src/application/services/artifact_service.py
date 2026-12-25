@@ -164,7 +164,7 @@ class ReviewOfficeArtifacts:
     """
     _SECTIONS = (
         ("Overview", ("status","journey","run_id","project_id","can_govern_truth")),
-        ("Engineering context", ("context","method","geometry_basis","procedure_bindings","output_classification")),
+        ("Engineering context", ("context","method","geometry_basis","procedure_bindings","method_execution_basis","output_classification")),
         ("Results", ("result",)),
         ("Source evidence", ("sources",)),
         ("References", ("references",)),

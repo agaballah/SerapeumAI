@@ -24,6 +24,8 @@ def validate_current_work(db,global_db,project_id,query,work):
             raise ValueError("Saved output classification differs from the recorded engineering scope.")
     journey=envelope["journey"]
     inputs=work["inputs"]
+    from src.application.services.method_execution_basis import verify as verify_method_execution
+    verify_method_execution(db,global_db,project_id,envelope)
     snapshot=(work.get("request_envelope") or {}).get("procedure_bindings")
     from src.application.services.procedure_catalog import review_binding_snapshot,verify_review_bindings
     if snapshot is not None:
@@ -104,6 +106,9 @@ def validate_current_work(db,global_db,project_id,query,work):
             if work["result"].get("native_record_counts")!={"activities":len(source[1]),"relationships":len(source[2]),"calendars":len(source[3])}:
                 raise ValueError("Programme native record counts changed.")
             issues=_current_issues(source)
+            from src.application.services.authoritative_schedule_skill import execute_selected_skill
+            if execute_selected_skill(db,global_db,project_id,source)!=work["result"].get("selected_method_screening"):
+                raise ValueError("Selected schedule method screening changed.")
         else:
             prior,current=_versions(db,project_id,query)
             issues=_compare(_read(db,prior),_read(db,current))
@@ -137,6 +142,21 @@ def require_approval_eligible(conn,project_id,run_id):
         raise ValueError("Rejected or revision-requested work requires a new engineering request.")
 
 
+def explicit_draft_approval_hold(work):
+    """Known workflow authority holds; actual review also revalidates current sources."""
+    intent=(work.get("request_envelope") or {}).get("intent")
+    result=work.get("result") or {}
+    if intent=="RASTER_DIMENSION_CHAIN":
+        return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
+    if intent=="BID_ADDENDUM_IMPACT":
+        return "Addendum impact draft does not resolve pricing authority or payment scope; approval held."
+    if result.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
+        return "Native programme record review does not establish scheduling calculations or approved baseline; approval held."
+    screening=result.get("selected_method_screening")
+    if screening and screening.get("method_policy_state")!="BOUND_REVIEW_ONLY":
+        return "Selected method screening is draft only while professional policy sources remain unbound; approval held."
+    return None
+
 def saved_review_currentness(db,global_db,project_id,run_id):
     """Return explicit currentness and historical decision, never mutate it."""
     result={"state":"REVIEW_REQUIRED","reason":"Saved work unavailable in this project.",
@@ -166,13 +186,8 @@ def saved_review_currentness(db,global_db,project_id,run_id):
             result.update(state="CURRENT",reason="Current recorded evidence. Stage review only; not engineering certification.",
                           can_approve=not latest,can_export=True,
                           can_save_working=not latest,can_save_deliverables=bool(latest and latest[0]=="APPROVE"))
-            if (work.get("result") or {}).get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
-                result.update(reason="Native programme record review only; calculated scheduling and method applicability remain unverified.",can_approve=False,can_save_deliverables=False)
-            if work.get("request_envelope",{}).get("intent")=="RASTER_DIMENSION_CHAIN":
-                result.update(reason="Written dimension arithmetic draft only; physical units and selected scope require engineer verification.",can_approve=False,can_save_deliverables=False)
-            if work.get("request_envelope",{}).get("intent")=="BID_ADDENDUM_IMPACT":
-                result.update(reason="Current addendum draft only; unresolved payment scope requires engineer confirmation.",
-                              can_approve=False,can_save_deliverables=False)
+            held=explicit_draft_approval_hold(work)
+            if held:result.update(reason=held,can_approve=False,can_save_deliverables=False)
     except (ValueError,OSError,KeyError,TypeError,ArithmeticError,RuntimeError,ImportError,sqlite3.Error) as exc:
         result.update(state="REVIEW_REQUIRED",reason=str(exc) or "Current evidence could not be verified.")
     return result
@@ -204,12 +219,8 @@ def record_engineering_review(db,global_db,project_id,run_id,decision,note,*,jou
         if prior and prior[0] in ("REJECT","REVISE"):
             raise ValueError("Rejected or revision-requested work requires a new engineering request.")
         if decision=="APPROVE":
-            if (work.get("result") or {}).get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
-                raise ValueError("Native programme record review does not establish scheduling calculations or approved baseline; approval held.")
-            if work.get("request_envelope",{}).get("intent")=="RASTER_DIMENSION_CHAIN":
-                raise ValueError("Raster dimension chain draft has no certified physical unit or quantity; approval held.")
-            if work.get("request_envelope",{}).get("intent")=="BID_ADDENDUM_IMPACT":
-                raise ValueError("Addendum impact draft does not resolve pricing authority or payment scope; approval held.")
+            held=explicit_draft_approval_hold(work)
+            if held:raise ValueError(held)
             validate_current_work(db,global_db,project_id,row[1],work)
             require_same_context(conn,project_id,work["engineering_context"])
         if prior:

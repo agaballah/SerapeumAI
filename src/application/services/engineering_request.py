@@ -125,8 +125,13 @@ class EngineeringRequest:
         if stage=="EVIDENCE_BOUND" and self.data.get("journey") in ("U01","U02","U03","U04","U05","U06","U07","SCOPE"):
             from src.application.services.procedure_catalog import review_binding_snapshot
             values["procedure_bindings"]=review_binding_snapshot(self.db,self.project_id,self.data["journey"])
+            from src.application.services.method_execution_basis import capture
+            values["method_execution_basis"]=capture(self.db,self.global_db,self.project_id,self.data["journey"],self.data.get("method"),values.get("method_authority"))
         if stage in ("EXECUTING","CHECKED"):
             self._check_method_snapshot()
+            if stage=="CHECKED":
+                from src.application.services.method_execution_basis import verify
+                verify(self.db,self.global_db,self.project_id,self.data)
         self.data.update(values)
         self.stage=stage
         self.data["transitions"].append({"stage":stage,"at":self.db._ts()})

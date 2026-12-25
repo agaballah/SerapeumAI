@@ -246,6 +246,12 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
                 if result["derivative_only_calendar_ids"]:answer+=" Converted-only calendar IDs: "+", ".join(result["derivative_only_calendar_ids"])+"."
             for x in result["issues"][:20]:answer+=f"\n{x['kind']} | {x['location']} | {x['classification']}"
             if len(result["issues"])>20:answer+="\nFull register retained in saved review."
+            screen=result.get("selected_method_screening")
+            if screen:
+                check=screen.get("observations") or {}
+                if "summary_link_count" in check:
+                    answer+=f"\nSelected GAO summary-logic screening: {check['summary_link_count']} summary-linked relationships among {check['relationship_count']} recorded links; {len(check['held_relationships'])} held. Not full schedule compliance."
+                else:answer+="\nSelected method screening held: "+str(check.get("reason",screen.get("reason","source not qualified")))
         response={"answer":answer,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,"engineering_work_run":w,
                 "citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"]} for x in items]}
         if state=="PROPOSED" and result.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE":
@@ -286,6 +292,9 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
         result={"summary":f"{len(issues)} programme issue records; review only. No critical path computed.",
                 "issues":issues,"comparison_scope":"CURRENT_"+after[4] if current_only else "SAME_LOGICAL_"+after[4]+"_REVISIONS","critical_path_computed":False,"can_govern_truth":False}
         if current_only:
+            from src.application.services.authoritative_schedule_skill import execute_selected_skill
+            skill=execute_selected_skill(db,global_db,project_id,after)
+            if skill is not None:result["selected_method_screening"]=skill
             result["native_record_counts"]={"activities":len(after[1]),"relationships":len(after[2]),"calendars":len(after[3])}
             result["summary"]+=f" {len(after[1])} recorded activities, {len(after[2])} relationships, {len(after[3])} calendars. No baseline variance or delay determined."
         elif after[4]=="XER":

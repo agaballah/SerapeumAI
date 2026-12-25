@@ -169,6 +169,15 @@ class DocumentsPage(BasePage):
             value=simpledialog.askstring("Reference identity",label,parent=self)
             if not value or not value.strip(): return None
             metadata[field]=value.strip()
+        if os.path.splitext(path)[1].lower()==".pdf":
+            pages=simpledialog.askstring("Reference source scope","Optional: exact physical PDF page numbers, comma-separated (e.g. 48,49). Leave blank for full import. Selected pages retain the full archived original and are review-only.",parent=self)
+            if pages is None:return None
+            if pages.strip():
+                try:
+                    from src.reference_service.native_reference_pages import selected_pages
+                    metadata["selected_native_pages"]=selected_pages([int(x.strip()) for x in pages.split(",")])
+                except (ValueError,TypeError):
+                    messagebox.showwarning("Invalid physical pages","Choose 1–20 distinct positive page numbers, separated by commas.",parent=self);return None
         return metadata
 
     def _submit_import(self,path,is_global,manager,project):

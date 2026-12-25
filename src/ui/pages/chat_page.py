@@ -509,8 +509,12 @@ class ChatPage(BasePage):
         if sender == "Serapeum" and engineering_work_run and engineering_work_run.get("state")=="PROPOSED":
             review_row=ctk.CTkFrame(bubble,fg_color="transparent")
             review_row.pack(fill="x",padx=12,pady=8)
+            from src.application.services.engineering_review_state import explicit_draft_approval_hold
+            held=explicit_draft_approval_hold(engineering_work_run)
             for label,decision in ((("Approve stage review" if (engineering_work_run.get("request_envelope") or {}).get("journey") in ("U01","U02","U04","U05","U06","U07","SCOPE") else "Approve stage quantity"),"APPROVE"),("Reject","REJECT"),("Request revision","REVISE")):
+                if decision=="APPROVE" and held:continue
                 ctk.CTkButton(review_row,text=label,width=120,command=lambda d=decision,r=engineering_work_run:self._review_engineering_run(r,d)).pack(side="left",padx=4)
+            if held:ctk.CTkLabel(bubble,text=held,wraplength=self._message_wrap(),justify="left",text_color=Theme.WARNING).pack(anchor="w",padx=12,pady=3)
         elif sender == "Serapeum" and engineering_work_run:
             from src.application.services.engineering_dossier import can_draft_clarification
             if can_draft_clarification(engineering_work_run):

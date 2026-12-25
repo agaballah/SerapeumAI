@@ -11430,7 +11430,7 @@
       },
       "next_execution": {
         "batch": 4,
-        "action": "Consolidate overall product tracker across the four core stages and G01/H02/H03/H05/H07. Identify the highest remaining shared bottleneck; use existing tools, skill catalog and AB review, not another series of bespoke end-to-end additions. Preserve 95% source gates and formal acceptance. All Stage1 accuracy gates remain OPEN; no EXE."
+        "action": "Use actual authoritative measurement/reconciliation source and same existing procedure/tool binding for U03/U04, do not invent rules or owner applicability. Then consolidated G01/H02/H03/H05/H07 app-owned work and residual A holdouts; no EXE until all app-owned requirements close."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -73229,7 +73229,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV318 native MPP current programme review attached existing source records, separated derivative and native counts/slack/units, source-linked candidate facts and practical draft; next consolidated pre-build product assessment.",
+        "current_focus": "EV319 comprehensive product-gate audit, common authority basis + exact selected native reference pages and one actual source-specific screening. D06 open, next reusable measurement/BOQ method skill execution, all source accuracy gates remain open.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -138533,6 +138533,232 @@
             "first_regression": "Live source check incorrectly applied to historical same-path archive; corrected before final regression pass."
           },
           "next": "Consolidate overall product tracker across the four core stages and G01/H02/H03/H05/H07. Identify the highest remaining shared bottleneck; use existing tools, skill catalog and AB review, not another series of bespoke end-to-end additions. Preserve 95% source gates and formal acceptance."
+        },
+        "whole_product_consolidation_method_execution_ev319": {
+          "status": "D06 PARTIAL, real selected-method application and common method basis verified; all source and product final gates OPEN",
+          "formal_counts": {
+            "MVP": {
+              "total": 57,
+              "V": 47,
+              "P": 7,
+              "N": 2,
+              "D": 1
+            },
+            "development": {
+              "total": 69,
+              "V": 49,
+              "P": 8,
+              "N": 11,
+              "D": 1
+            },
+            "mandatory_open": [
+              "D06",
+              "G01",
+              "H02",
+              "H03",
+              "H05",
+              "H06",
+              "H07",
+              "F06",
+              "G05",
+              "H08"
+            ]
+          },
+          "consolidated_table": "SDP/SEP rev1.340, consolidated pre-build decision EV319; no competing tracker",
+          "shared_changes": [
+            "Common durable method execution basis across U01–U07/SCOPE: exact selected source/context and actual bounded method descriptor; checks/export revalidate; explicit source show in chat and dossiers, no professional compliance assertion",
+            "Scope mask of filenames in stage interpretation, explicit stage still enforced",
+            "Shared explicit draft approval hold in chat/currentness/recording",
+            "Incremental selected native reference PDF physical pages retain full original, added to same canonical source; source text verified on subsequent resolution. Partial by design, no OCR or whole-reference claim"
+          ],
+          "real_source_method": {
+            "publisher": "US GAO",
+            "source_url": "https://www.gao.gov/assets/gao-16-89g.pdf",
+            "full_pdf_pages": 240,
+            "reference_import": {
+              "status": "PARTIAL",
+              "standard_id": 463028278137170435,
+              "file_version_id": "acba07d9256960e38f124a2e22b4dbf4097fa9c1d40d1f0923d8ccdbc12a304d",
+              "source_sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce",
+              "clause_spans": 1,
+              "holds": [
+                "Selected native physical pages only; unindexed reference content and applicability remain held."
+              ],
+              "seconds": 0.16161900899999182
+            },
+            "same_reference_more_pages": true,
+            "project_source_url": "https://onplana.com/downloads/examples/construction-build.xml",
+            "original_source_sha256": "ba9d26602765735296c2644361dfdd72580b8558ec94237ec7b629b70fe94fa3",
+            "simulated_engineer_selection": "U05 and practice selected, ethics unbound, not real owner authorization or governing applicability"
+          },
+          "baseline_method": {
+            "state": "PROPOSED",
+            "basis": {
+              "schema": "engineering-method-basis/v1",
+              "journey": "U05",
+              "internal_template_sha256": "0bdde340e0959649b41d17f0c3a3045ea93a8d2a6e999929741ed5f834b5fd6f",
+              "actual_bounded_method": {
+                "procedure": "U05",
+                "algorithm": "Exact native schedule issue review"
+              },
+              "route_authority": "HOLD",
+              "selection_state": "SOURCES_UNBOUND_OR_STALE",
+              "selected_sources": {
+                "U05": {
+                  "state": "HOLD",
+                  "holds": [
+                    "No explicitly adopted exact source"
+                  ],
+                  "binding_id": null,
+                  "identity": {}
+                },
+                "ETHICS": {
+                  "state": "HOLD",
+                  "holds": [
+                    "No explicitly adopted exact source"
+                  ],
+                  "binding_id": null,
+                  "identity": {}
+                },
+                "PRACTICE": {
+                  "state": "HOLD",
+                  "holds": [
+                    "No explicitly adopted exact source"
+                  ],
+                  "binding_id": null,
+                  "identity": {}
+                }
+              },
+              "general_professional_method_compliance": "NOT_ESTABLISHED",
+              "decision_authority": "HUMAN_ENGINEER",
+              "can_govern_truth": false
+            },
+            "has_skill": false
+          },
+          "actual_method_basis": {
+            "schema": "engineering-method-basis/v1",
+            "journey": "U05",
+            "internal_template_sha256": "0bdde340e0959649b41d17f0c3a3045ea93a8d2a6e999929741ed5f834b5fd6f",
+            "actual_bounded_method": {
+              "procedure": "U05",
+              "algorithm": "Exact native schedule issue review"
+            },
+            "route_authority": "HOLD",
+            "selection_state": "SOURCES_UNBOUND_OR_STALE",
+            "selected_sources": {
+              "U05": {
+                "state": "BOUND_REVIEW_ONLY",
+                "holds": [],
+                "binding_id": "839244ddada04c89a5488a913bb1b3a0",
+                "identity": {
+                  "standard_id": 463028278137170435,
+                  "code": "GAO-16-89G",
+                  "edition": "December 2015",
+                  "publisher": "U.S. Government Accountability Office",
+                  "region": "United States",
+                  "source_sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce",
+                  "file_version_id": "acba07d9256960e38f124a2e22b4dbf4097fa9c1d40d1f0923d8ccdbc12a304d",
+                  "locator": "PDF page 48, native chars 1-2722",
+                  "clause_sha256": "5e5f499cff6d943f1ce8aa8347df3fbc5ee2df4e8bf1e03ac0edd51865c74104"
+                }
+              },
+              "ETHICS": {
+                "state": "HOLD",
+                "holds": [
+                  "No explicitly adopted exact source"
+                ],
+                "binding_id": null,
+                "identity": {}
+              },
+              "PRACTICE": {
+                "state": "BOUND_REVIEW_ONLY",
+                "holds": [],
+                "binding_id": "ede7285f524b46e0a507b4fd21c045cd",
+                "identity": {
+                  "standard_id": 463028278137170435,
+                  "code": "GAO-16-89G",
+                  "edition": "December 2015",
+                  "publisher": "U.S. Government Accountability Office",
+                  "region": "United States",
+                  "source_sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce",
+                  "file_version_id": "acba07d9256960e38f124a2e22b4dbf4097fa9c1d40d1f0923d8ccdbc12a304d",
+                  "locator": "PDF page 48, native chars 1-2722",
+                  "clause_sha256": "5e5f499cff6d943f1ce8aa8347df3fbc5ee2df4e8bf1e03ac0edd51865c74104"
+                }
+              }
+            },
+            "general_professional_method_compliance": "NOT_ESTABLISHED",
+            "decision_authority": "HUMAN_ENGINEER",
+            "can_govern_truth": false
+          },
+          "oracle": {
+            "task_count": 54,
+            "summary_task_count": 18,
+            "relationship_count": 49,
+            "summary_link_count": 0,
+            "held": 0
+          },
+          "observed": {
+            "skill_id": "GAO_16_89G_BP2_SUMMARY_LOGIC_V1",
+            "issuer": "U.S. Government Accountability Office",
+            "edition": "December 2015",
+            "source_reference": {
+              "standard_id": 463028278137170435,
+              "code": "GAO-16-89G",
+              "edition": "December 2015",
+              "source_sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce",
+              "file_version_id": "acba07d9256960e38f124a2e22b4dbf4097fa9c1d40d1f0923d8ccdbc12a304d",
+              "locator": "PDF page 48, native chars 1-2722",
+              "clause_sha256": "5e5f499cff6d943f1ce8aa8347df3fbc5ee2df4e8bf1e03ac0edd51865c74104",
+              "publisher": "U.S. Government Accountability Office"
+            },
+            "method": "Screen explicit summary tasks for authored predecessor/successor links; hold missing endpoints. No schedule edits.",
+            "method_policy_state": "HOLD",
+            "observations": {
+              "state": "SCREENED_REVIEW_ONLY",
+              "source_kind": "MSPDI_SOURCE",
+              "task_count": 54,
+              "summary_task_count": 18,
+              "relationship_count": 49,
+              "summary_link_count": 0,
+              "summary_links": [],
+              "held_relationships": [],
+              "can_certify": false
+            },
+            "whole_guide_compliance": "NOT_ESTABLISHED",
+            "can_certify": false
+          },
+          "existing_schedule_source_issues": 55,
+          "tampered_clause_held": true,
+          "restore": {
+            "exact_work": true,
+            "currentness": {
+              "state": "CURRENT",
+              "reason": "Selected method screening is draft only while professional policy sources remain unbound; approval held.",
+              "historical_decision": null,
+              "can_approve": false,
+              "can_export": true,
+              "can_clarify": false,
+              "can_save_working": true,
+              "can_save_deliverables": false
+            },
+            "approval_hold": "Selected method screening is draft only while professional policy sources remain unbound; approval held.",
+            "hashes": {
+              "dossier.json": true,
+              "dossier.csv": true,
+              "review.docx": true,
+              "review.xlsx": true
+            },
+            "common_method_presentation": true,
+            "original_sha256": "ba9d26602765735296c2644361dfdd72580b8558ec94237ec7b629b70fe94fa3",
+            "reference_original_sha256": "ab3257eb8fe500d286a001c12d74dd074cdbf105003efb072f3370410235bfce"
+          },
+          "tests": {
+            "passed": 9,
+            "prior_errata_fixture_deselected": 1,
+            "note": "Synthetic method checks and previous five mounted method journeys; local regression environment reopened; no rebenchmarking prior FP24 actual errata."
+          },
+          "next": "Use actual authoritative measurement/reconciliation source and same existing procedure/tool binding for U03/U04, do not invent rules or owner applicability. Then consolidated G01/H02/H03/H05/H07 app-owned work and residual A holdouts; no EXE until all app-owned requirements close."
         }
       }
     }
