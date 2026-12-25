@@ -11431,11 +11431,9 @@
       "next_execution": {
         "batch": 4,
         "suites": [
-          "A08",
-          "A09",
-          "A10"
+          "A16"
         ],
-        "action": "Exercise genuine scanned engineering drawing with existing raster archive/region tools and targeted engineering skill; engineer-selected evidence and deterministic measurement, source-linked draft and human decision, not generalized OCR benchmark or new model. Stage1 95% OPEN; no EXE."
+        "action": "Complete a genuine end-to-end programme review with existing MPP/MSPDI native evidence and U05 method/skills, inspecting real application connection against current independent saved native source records. Do not repeat qualified XER or rebenchmark reader fields. Then consolidated product gap audit across workflows and prebuild gates. Stage1 95% OPEN; no EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -73234,7 +73232,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV316 real tender candidate facts, genuine EA/LS conflict, exact crop, concise one-page note and Excel; verified restore and negative controls. Next actual scanned drawing assisted review using existing scripts and skills.",
+        "current_focus": "EV317 authentic scanned drawing engineer-assisted horizontal and vertical written chain checks; 24 verified-source candidate transcriptions, reports restored, OCR still a review weakness. Next actual U05 native MPP/MSPDI workflow connection.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -136046,6 +136044,2323 @@
           },
           "next": "Exercise genuine scanned engineering drawing with existing raster archive/region tools and targeted engineering skill; engineer-selected evidence and deterministic measurement, source-linked draft and human decision, not generalized OCR benchmark or new model.",
           "remaining": "Visual valve callout association not proved, no actual engineer approval/timing, all independent literal extraction gates remain open; final Windows UI test outstanding. No EXE / CI / model changes."
+        },
+        "engineer_task_scanned_dimension_chain_ev317": {
+          "status": "SCOPED ENGINEER-ASSISTED WRITTEN CHAIN ARITHMETIC VERIFIED; automated raster reading and physical quantities OPEN",
+          "source": {
+            "source_url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Saving_Bank_Headquarters_Wad_Madani_Sudan_1978_Designed_by_Abdel-Moneim_Mustafa_and_Yahya_Moh_Salih_-_Ground_Floor_Plan.jpg",
+            "sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+            "size_px": [
+              4963,
+              3512
+            ],
+            "publisher": "Wikimedia historical Savings Bank HQ Wad Madani drawing",
+            "intake_seconds": 84.8200299780001,
+            "intake_status": "SUCCESS"
+          },
+          "baseline_failure": "Natural chain check misrouted to DXF; no exact OCR 47.50 or 29.00; raster source not renderable inside inspector.",
+          "method": "Engineer selects exact archived raster source crops, transcribes original literal, confirms same extent. Disjoint ordered regions, source frame/crop digests, stored primary/advisory OCR, U03 deterministic sum and subtract; no scale applied or physical unit inferred. Simulated engineer selection from visually inspected original, not autonomous reading.",
+          "first_guard": "Rounded prior anchor regions overlapped one pixel; held. Re-selected nonoverlapping original pixel rectangles, no reader or original edit.",
+          "actual_axes": {
+            "horizontal": {
+              "result": {
+                "summary": "Written dimension chain arithmetic — engineer-selected source observations, not measured geometry.",
+                "axis": "horizontal",
+                "overall_literal": "47.50",
+                "segment_literals": [
+                  ".40",
+                  "2.20",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "2.20",
+                  ".40"
+                ],
+                "segment_sum": "47.5",
+                "difference": "0",
+                "arithmetic_matches": true,
+                "unit": "as written; physical unit not established",
+                "scale_applied": false,
+                "holds": [
+                  "Engineer must verify every selected written label and that the selected chain spans the same extent.",
+                  "Drawing unit, physical scale and actual construction quantity are not established by this check."
+                ]
+              },
+              "inputs": [
+                {
+                  "field": "Overall written dimension",
+                  "quote": "47.50",
+                  "location": "Image frame 1 original pixels [2208, 318, 2333, 373]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      2208,
+                      318,
+                      2333,
+                      373
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "d78c543a1b83a35c459d0bdef62e46140eb8f7b668a428e0f11840a6ed84fd4e",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "i iG 50",
+                        "words": [
+                          {
+                            "text": "i",
+                            "bbox_px": [
+                              2209.126,
+                              356.744,
+                              2218.767,
+                              359.154
+                            ]
+                          },
+                          {
+                            "text": "iG",
+                            "bbox_px": [
+                              2229.614,
+                              333.845,
+                              2274.206,
+                              367.591
+                            ]
+                          },
+                          {
+                            "text": "50",
+                            "bbox_px": [
+                              2282.643,
+                              335.05,
+                              2315.183,
+                              359.154
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "uN +",
+                        "words": [
+                          {
+                            "text": "uN",
+                            "bbox_px": [
+                              2282.643,
+                              337.461,
+                              2294.695,
+                              359.154
+                            ]
+                          },
+                          {
+                            "text": "+",
+                            "bbox_px": [
+                              2241.666,
+                              335.05,
+                              2250.102,
+                              354.334
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "BR Mw",
+                        "words": [
+                          {
+                            "text": "BR",
+                            "bbox_px": [
+                              2241.666,
+                              335.05,
+                              2250.102,
+                              354.334
+                            ]
+                          },
+                          {
+                            "text": "Mw",
+                            "bbox_px": [
+                              2282.643,
+                              337.461,
+                              2294.695,
+                              359.154
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "ae",
+                        "words": [
+                          {
+                            "text": "ae",
+                            "bbox_px": [
+                              2236.166,
+                              306.628,
+                              2318.719,
+                              382.124
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "Ae",
+                        "words": [
+                          {
+                            "text": "Ae",
+                            "bbox_px": [
+                              2242.73,
+                              325.288,
+                              2297.177,
+                              376.207
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 1",
+                  "quote": ".40",
+                  "location": "Image frame 1 original pixels [833, 2465, 924, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      833,
+                      2465,
+                      924,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "db2afc2b9177b3b0d54dfaa68d225b24b071ebc891ac47706e62e95674a70476",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "£",
+                        "words": [
+                          {
+                            "text": "£",
+                            "bbox_px": [
+                              874.973,
+                              2483.951,
+                              877.383,
+                              2500.824
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 2",
+                  "quote": "2.20",
+                  "location": "Image frame 1 original pixels [924, 2465, 1016, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      924,
+                      2465,
+                      1016,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "b7b7bef1724c34f153466801c6d4e7d1442db4e5d639c5d401170ccd9ae7590c",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "Sce/",
+                        "words": [
+                          {
+                            "text": "Sce/",
+                            "bbox_px": [
+                              980.494,
+                              2463.854,
+                              1046.378,
+                              2516.506
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 3",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [1124, 2465, 1216, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      1124,
+                      2465,
+                      1216,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "728e212f2429689fdde196b78874caabb9a6e480e96028e4088f22eedad9174d",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "AO",
+                        "words": [
+                          {
+                            "text": "AO",
+                            "bbox_px": [
+                              1143.732,
+                              2485.156,
+                              1199.171,
+                              2511.671
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "oa",
+                        "words": [
+                          {
+                            "text": "oa",
+                            "bbox_px": [
+                              1139.692,
+                              2468.424,
+                              1200.562,
+                              2524.444
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "ye",
+                        "words": [
+                          {
+                            "text": "ye",
+                            "bbox_px": [
+                              1143.111,
+                              2470.957,
+                              1200.69,
+                              2523.684
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 4",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [1406, 2465, 1498, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      1406,
+                      2465,
+                      1498,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "0312f9edbb4bcf9480c2e043b0ea55ebe65420ef58e94002eed570c81e7443bf",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "A-To.",
+                        "words": [
+                          {
+                            "text": "A-To.",
+                            "bbox_px": [
+                              1424.542,
+                              2488.771,
+                              1479.982,
+                              2512.876
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "tp.",
+                        "words": [
+                          {
+                            "text": "tp.",
+                            "bbox_px": [
+                              1429.099,
+                              2471.947,
+                              1481.9,
+                              2521.22
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "pee",
+                        "words": [
+                          {
+                            "text": "pee",
+                            "bbox_px": [
+                              1428.183,
+                              2474.461,
+                              1480.822,
+                              2522.248
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 5",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [1691, 2465, 1783, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      1691,
+                      2465,
+                      1783,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "6aec61aa606b1f1f02f308097300a870dd52dfce5c20d47b5e6e9a9c0bc0ef27",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "AMO",
+                        "words": [
+                          {
+                            "text": "AMO",
+                            "bbox_px": [
+                              1687.275,
+                              2485.156,
+                              1761.998,
+                              2511.671
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "Ol Ni",
+                        "words": [
+                          {
+                            "text": "Ol",
+                            "bbox_px": [
+                              1745.125,
+                              2488.771,
+                              1761.998,
+                              2508.055
+                            ]
+                          },
+                          {
+                            "text": "Ni",
+                            "bbox_px": [
+                              1702.943,
+                              2485.156,
+                              1723.431,
+                              2508.055
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "is 10",
+                        "words": [
+                          {
+                            "text": "is",
+                            "bbox_px": [
+                              1702.943,
+                              2485.156,
+                              1729.457,
+                              2508.055
+                            ]
+                          },
+                          {
+                            "text": "10",
+                            "bbox_px": [
+                              1745.125,
+                              2488.771,
+                              1761.998,
+                              2508.055
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "Lips",
+                        "words": [
+                          {
+                            "text": "Lips",
+                            "bbox_px": [
+                              1702.367,
+                              2468.002,
+                              1764.723,
+                              2524.183
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 6",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [1972, 2465, 2064, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      1972,
+                      2465,
+                      2064,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "6aaf1f6ce66d133daa56e0a6a9224ff9705c8d42080649f75b0fbc9989e713b9",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "Oo}",
+                        "words": [
+                          {
+                            "text": "Oo}",
+                            "bbox_px": [
+                              2027.141,
+                              2487.566,
+                              2044.014,
+                              2506.85
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "ie}",
+                        "words": [
+                          {
+                            "text": "ie}",
+                            "bbox_px": [
+                              2027.141,
+                              2487.566,
+                              2044.014,
+                              2506.85
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "oe",
+                        "words": [
+                          {
+                            "text": "oe",
+                            "bbox_px": [
+                              1967.207,
+                              2461.066,
+                              2045.908,
+                              2537.121
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 7",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [2254, 2465, 2346, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      2254,
+                      2465,
+                      2346,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "f5c5babe680f21c8fc1a4b7dfd46e3b975dd730fb3fa2400d52471960e9b3a4f",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "ATO",
+                        "words": [
+                          {
+                            "text": "ATO",
+                            "bbox_px": [
+                              2268.18,
+                              2482.745,
+                              2326.03,
+                              2511.671
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "hp,",
+                        "words": [
+                          {
+                            "text": "hp,",
+                            "bbox_px": [
+                              2242.596,
+                              2459.435,
+                              2322.502,
+                              2537.578
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "gv?",
+                        "words": [
+                          {
+                            "text": "gv?",
+                            "bbox_px": [
+                              2267.86,
+                              2467.303,
+                              2328.289,
+                              2523.763
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 8",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [2537, 2465, 2629, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      2537,
+                      2465,
+                      2629,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "b88bd0eade19973c8fc0d945803df9556bbe99fe6ae1a4959b70396ae093400a",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "4.70",
+                        "words": [
+                          {
+                            "text": "4.70",
+                            "bbox_px": [
+                              2551.401,
+                              2482.745,
+                              2609.251,
+                              2510.465
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "ose",
+                        "words": [
+                          {
+                            "text": "ose",
+                            "bbox_px": [
+                              2549.036,
+                              2466.47,
+                              2612.317,
+                              2526.665
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 9",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [2816, 2465, 2908, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      2816,
+                      2465,
+                      2908,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "9d7aa05ad645289548709e3da8efee5e8a63d57ea86afac38a9d61ba899a63e4",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "40",
+                        "words": [
+                          {
+                            "text": "40",
+                            "bbox_px": [
+                              2828.597,
+                              2482.745,
+                              2884.036,
+                              2509.26
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "Le",
+                        "words": [
+                          {
+                            "text": "Le",
+                            "bbox_px": [
+                              2825.307,
+                              2471.42,
+                              2877.828,
+                              2522.619
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 10",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [3097, 2465, 3189, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      3097,
+                      2465,
+                      3189,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "b1d2ea67490438241fb064ab0f2466893bf62c02a43edf3080ce4dbab7647461",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "Atos",
+                        "words": [
+                          {
+                            "text": "Atos",
+                            "bbox_px": [
+                              3102.176,
+                              2481.54,
+                              3203.413,
+                              2511.671
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "q",
+                        "words": [
+                          {
+                            "text": "q",
+                            "bbox_px": [
+                              3134.717,
+                              2481.54,
+                              3203.413,
+                              2511.671
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": ":",
+                        "words": [
+                          {
+                            "text": ":",
+                            "bbox_px": [
+                              3134.717,
+                              2481.54,
+                              3203.413,
+                              2511.671
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 11",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [3362, 2465, 3454, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      3362,
+                      2465,
+                      3454,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "851b3474d2359761f34f03e6adc000740d3b08696657ae96295c0c5054d833af",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "450",
+                        "words": [
+                          {
+                            "text": "450",
+                            "bbox_px": [
+                              3378.166,
+                              2473.104,
+                              3434.811,
+                              2511.671
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 12",
+                  "quote": "2.20",
+                  "location": "Image frame 1 original pixels [3585, 2465, 3677, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      3585,
+                      2465,
+                      3677,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "018723d47202e5ab45f07a0bcdec991286ed6e78a6d897f4ffe6d5c55ac6eb9a",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "2.20",
+                        "words": [
+                          {
+                            "text": "2.20",
+                            "bbox_px": [
+                              3598.717,
+                              2485.156,
+                              3656.567,
+                              2503.234
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 13",
+                  "quote": ".40",
+                  "location": "Image frame 1 original pixels [3687, 2465, 3779, 2509]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      3687,
+                      2465,
+                      3779,
+                      2509
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "c08023be93c4ab3943239ad352e0050937ce6ec79c98912b40732fea4f3ca527",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                }
+              ],
+              "seconds_after_selection": 3.912273242000083,
+              "hashes": {
+                "dossier.json": "62e09a74fd90071866a3aa5e8d21628f28b5be20fb921776ebddb8818e064ee3",
+                "dossier.csv": "619627577b9e714233bd48b37b72a6dcc16063bdb53d9c39aabbe85546c61daa",
+                "review.docx": "b21a87943b6c8ca2227df6c7dd48c826aa24cc0b43c84955d2dc69ccacbbe181",
+                "review.xlsx": "3885cda2cd03c28401e75b29372af828f0a330869a6d70c133f42c242eaa572d",
+                "dimension_chain_note.docx": "774ffe95d0b9b7ec60ec715fc470de9710d9756a8a52d3eaf00dd31c548ca5d1"
+              },
+              "note_pages_rendered": 1
+            },
+            "vertical": {
+              "result": {
+                "summary": "Written dimension chain arithmetic — engineer-selected source observations, not measured geometry.",
+                "axis": "vertical",
+                "overall_literal": "29.00",
+                "segment_literals": [
+                  ".40",
+                  "2.35",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "4.70",
+                  "2.35",
+                  ".40"
+                ],
+                "segment_sum": "29",
+                "difference": "0",
+                "arithmetic_matches": true,
+                "unit": "as written; physical unit not established",
+                "scale_applied": false,
+                "holds": [
+                  "Engineer must verify every selected written label and that the selected chain spans the same extent.",
+                  "Drawing unit, physical scale and actual construction quantity are not established by this check."
+                ]
+              },
+              "inputs": [
+                {
+                  "field": "Overall written dimension",
+                  "quote": "29.00",
+                  "location": "Image frame 1 original pixels [3920, 1400, 3975, 1529]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      3920,
+                      1400,
+                      3975,
+                      1529
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "d56fade3378bb647544c3b084dfbd6507d3998ef569428faca26dc0b70e4b387",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "CObZ",
+                        "words": [
+                          {
+                            "text": "CObZ",
+                            "bbox_px": [
+                              3943.404,
+                              1413.719,
+                              3974.739,
+                              1508.931
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "29-09",
+                        "words": [
+                          {
+                            "text": "29-09",
+                            "bbox_px": [
+                              3943.404,
+                              1413.719,
+                              3974.739,
+                              1508.931
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 1",
+                  "quote": ".40",
+                  "location": "Image frame 1 original pixels [663, 556, 716, 640]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      663,
+                      556,
+                      716,
+                      640
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "a5bff91256e1a9162523854ee63bada21681dc8e4cfd2bc6f897d207f69385c0",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "+e",
+                        "words": [
+                          {
+                            "text": "+e",
+                            "bbox_px": [
+                              701.424,
+                              594.172,
+                              709.861,
+                              636.354
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "a",
+                        "words": [
+                          {
+                            "text": "a",
+                            "bbox_px": [
+                              701.424,
+                              594.172,
+                              708.656,
+                              623.097
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 2",
+                  "quote": "2.35",
+                  "location": "Image frame 1 original pixels [663, 649, 716, 733]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      663,
+                      649,
+                      716,
+                      733
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "e13c30200970cbcb88c6d8f405ad3f239e181b4703abff7983e76eb9d5543a9c",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 3",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [663, 858, 716, 942]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      663,
+                      858,
+                      716,
+                      942
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "47270dc94d84a1cb25cb061053db917da0424b1146636f8031eabbcdb52fead9",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 4",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [663, 1137, 716, 1221]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      663,
+                      1137,
+                      716,
+                      1221
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "5abdf6d8d10b338025989335f72d4c530b87c417fd93753d36f345d3e9d20982",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "Gd",
+                        "words": [
+                          {
+                            "text": "Gd",
+                            "bbox_px": [
+                              689.373,
+                              1188.343,
+                              697.809,
+                              1205.216
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "4",
+                        "words": [
+                          {
+                            "text": "4",
+                            "bbox_px": [
+                              694.193,
+                              1188.343,
+                              697.809,
+                              1205.216
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 5",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [663, 1418, 716, 1502]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      663,
+                      1418,
+                      716,
+                      1502
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "7ef65a318c17b3b1a6c468ec7a1e73869d32dd0f5f36a43340f79565c5dde578",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "24",
+                        "words": [
+                          {
+                            "text": "24",
+                            "bbox_px": [
+                              688.611,
+                              1458.788,
+                              702.707,
+                              1475.972
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 6",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [663, 1696, 716, 1779]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      663,
+                      1696,
+                      716,
+                      1779
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "e8f251f20aaf7f180efa6ca7dd93e6390b7e944d3ca587f1dc57ff0604c8ed61",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 7",
+                  "quote": "4.70",
+                  "location": "Image frame 1 original pixels [663, 1977, 716, 2061]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      663,
+                      1977,
+                      716,
+                      2061
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "afc6fc9a1a73ffc58cccc6c95a25e001802058571bf16c2b3595b0c6cd4857da",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 8",
+                  "quote": "2.35",
+                  "location": "Image frame 1 original pixels [663, 2188, 716, 2272]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      663,
+                      2188,
+                      716,
+                      2272
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "91cf311ff790678533365bbe69d46a5c37b0b6713011d044e080eca0dd896b46",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                },
+                {
+                  "field": "Segment 9",
+                  "quote": ".40",
+                  "location": "Image frame 1 original pixels [663, 2281, 716, 2365]",
+                  "region_receipt": {
+                    "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "file_version_id": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+                    "page_no": 1,
+                    "coordinate_space": "original_image_pixels_top_left",
+                    "bbox_px": [
+                      663,
+                      2281,
+                      716,
+                      2365
+                    ],
+                    "frame_size_px": [
+                      4963,
+                      3512
+                    ],
+                    "frame_decoded_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+                    "crop_rgb_sha256": "1b824a197bf78a3c4d8fde3b3bf34f032f1541722e55918bbdbe7aec5b227d46",
+                    "ocr_readings": [
+                      {
+                        "pass": "PRIMARY",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 1",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 2",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 3",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 4",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 5",
+                        "text": "",
+                        "words": []
+                      },
+                      {
+                        "pass": "CANDIDATE 6",
+                        "text": "",
+                        "words": []
+                      }
+                    ],
+                    "authority": "SOURCE_PIXELS_AND_UNVERIFIED_OCR_ONLY"
+                  }
+                }
+              ],
+              "seconds_after_selection": 1.9003135409998322,
+              "hashes": {
+                "dossier.json": "c946ef663c1c7315723e80d9350b0db6b5714a3eff75cc42d2bec5edd9509e32",
+                "dossier.csv": "9f1eb4829c3a0720b659857bf11a8fc601ba23b8f3ed1af5006a0e74a514f438",
+                "review.docx": "ccbd7d7b828e350e88e61304b6fbc5ea30752743e05b3fb5b6b6a0a596235494",
+                "review.xlsx": "f6360b81c4d4a41440926f8bf38cde7c69a344d2d36b99d66807e3518ae5968a",
+                "dimension_chain_note.docx": "1c0399ba355bae10be34d415ecfebc646d8a57ce1279feb2f754b73bc53054b8"
+              },
+              "note_pages_rendered": 1
+            }
+          },
+          "candidate_facts": 24,
+          "currentness": {
+            "horizontal": {
+              "exact_work": true,
+              "currentness": {
+                "state": "CURRENT",
+                "reason": "Written dimension arithmetic draft only; physical units and selected scope require engineer verification.",
+                "historical_decision": null,
+                "can_approve": false,
+                "can_export": true,
+                "can_clarify": false,
+                "can_save_working": true,
+                "can_save_deliverables": false
+              },
+              "hashes": {
+                "dossier.json": true,
+                "dossier.csv": true,
+                "review.docx": true,
+                "review.xlsx": true,
+                "dimension_chain_note.docx": true
+              },
+              "excel_label_rows": 14,
+              "approval_hold": "Raster dimension chain draft has no certified physical unit or quantity; approval held.",
+              "exact_crop_reopened": true
+            },
+            "vertical": {
+              "exact_work": true,
+              "currentness": {
+                "state": "CURRENT",
+                "reason": "Written dimension arithmetic draft only; physical units and selected scope require engineer verification.",
+                "historical_decision": null,
+                "can_approve": false,
+                "can_export": true,
+                "can_clarify": false,
+                "can_save_working": true,
+                "can_save_deliverables": false
+              },
+              "hashes": {
+                "dossier.json": true,
+                "dossier.csv": true,
+                "review.docx": true,
+                "review.xlsx": true,
+                "dimension_chain_note.docx": true
+              },
+              "excel_label_rows": 10,
+              "approval_hold": "Raster dimension chain draft has no certified physical unit or quantity; approval held.",
+              "exact_crop_reopened": true
+            },
+            "stale_hold": [
+              true,
+              true
+            ],
+            "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+            "restored_candidate_facts": 24
+          },
+          "tamper_candidate_held": true,
+          "selected_crop_ocr_rejected": {
+            "seconds": 0.35126217700008056,
+            "exact_string_count": 0,
+            "count": 24,
+            "readings": [
+              {
+                "id": "1",
+                "reference": "47.50",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "d78c543a1b83a35c459d0bdef62e46140eb8f7b668a428e0f11840a6ed84fd4e",
+                "rotation": 0,
+                "text": "_ A750",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "2",
+                "reference": "29.00",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "d56fade3378bb647544c3b084dfbd6507d3998ef569428faca26dc0b70e4b387",
+                "rotation": 270,
+                "text": "",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "3",
+                "reference": ".40",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "a5bff91256e1a9162523854ee63bada21681dc8e4cfd2bc6f897d207f69385c0",
+                "rotation": 270,
+                "text": "",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "4",
+                "reference": "2.35",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "e13c30200970cbcb88c6d8f405ad3f239e181b4703abff7983e76eb9d5543a9c",
+                "rotation": 270,
+                "text": "235",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "5",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "47270dc94d84a1cb25cb061053db917da0424b1146636f8031eabbcdb52fead9",
+                "rotation": 270,
+                "text": "4.10.",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "6",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "5abdf6d8d10b338025989335f72d4c530b87c417fd93753d36f345d3e9d20982",
+                "rotation": 270,
+                "text": "ASO",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "7",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "7ef65a318c17b3b1a6c468ec7a1e73869d32dd0f5f36a43340f79565c5dde578",
+                "rotation": 270,
+                "text": "4c",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "8",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "e8f251f20aaf7f180efa6ca7dd93e6390b7e944d3ca587f1dc57ff0604c8ed61",
+                "rotation": 270,
+                "text": "abo.",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "9",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "afc6fc9a1a73ffc58cccc6c95a25e001802058571bf16c2b3595b0c6cd4857da",
+                "rotation": 270,
+                "text": "Ate",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "10",
+                "reference": "2.35",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "91cf311ff790678533365bbe69d46a5c37b0b6713011d044e080eca0dd896b46",
+                "rotation": 270,
+                "text": "235",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "11",
+                "reference": ".40",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "1b824a197bf78a3c4d8fde3b3bf34f032f1541722e55918bbdbe7aec5b227d46",
+                "rotation": 270,
+                "text": "",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "12",
+                "reference": ".40",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "db2afc2b9177b3b0d54dfaa68d225b24b071ebc891ac47706e62e95674a70476",
+                "rotation": 0,
+                "text": "",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "13",
+                "reference": "2.20",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "b7b7bef1724c34f153466801c6d4e7d1442db4e5d639c5d401170ccd9ae7590c",
+                "rotation": 0,
+                "text": "22D",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "14",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "728e212f2429689fdde196b78874caabb9a6e480e96028e4088f22eedad9174d",
+                "rotation": 0,
+                "text": "ATO",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "15",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "0312f9edbb4bcf9480c2e043b0ea55ebe65420ef58e94002eed570c81e7443bf",
+                "rotation": 0,
+                "text": "A-To__",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "16",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "6aec61aa606b1f1f02f308097300a870dd52dfce5c20d47b5e6e9a9c0bc0ef27",
+                "rotation": 0,
+                "text": "AO.",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "17",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "6aaf1f6ce66d133daa56e0a6a9224ff9705c8d42080649f75b0fbc9989e713b9",
+                "rotation": 0,
+                "text": "410.",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "18",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "f5c5babe680f21c8fc1a4b7dfd46e3b975dd730fb3fa2400d52471960e9b3a4f",
+                "rotation": 0,
+                "text": "ATO.",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "19",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "b88bd0eade19973c8fc0d945803df9556bbe99fe6ae1a4959b70396ae093400a",
+                "rotation": 0,
+                "text": "ATO.",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "20",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "9d7aa05ad645289548709e3da8efee5e8a63d57ea86afac38a9d61ba899a63e4",
+                "rotation": 0,
+                "text": "470",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "21",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "b1d2ea67490438241fb064ab0f2466893bf62c02a43edf3080ce4dbab7647461",
+                "rotation": 0,
+                "text": "ATO",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "22",
+                "reference": "4.70",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "851b3474d2359761f34f03e6adc000740d3b08696657ae96295c0c5054d833af",
+                "rotation": 0,
+                "text": "",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "23",
+                "reference": "2.20",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "018723d47202e5ab45f07a0bcdec991286ed6e78a6d897f4ffe6d5c55ac6eb9a",
+                "rotation": 0,
+                "text": "Z.20",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              },
+              {
+                "id": "24",
+                "reference": ".40",
+                "status": "OCR_REVIEW_ONLY",
+                "crop_rgb_sha256": "c08023be93c4ab3943239ad352e0050937ce6ec79c98912b40732fea4f3ca527",
+                "rotation": 0,
+                "text": "bdo",
+                "ocr_languages": "eng",
+                "batch_tsv_sha256": "a36495085d250f33dab92eae0e055715232a083b283754dbe92f88ff7e114128"
+              }
+            ],
+            "authority": "Diagnostic only. No new OCR strategy adopted."
+          },
+          "tests": {
+            "passed": 36,
+            "scope": "raster chain synthetic mismatch, duplicate/crop tamper, stale source, direct U03 approval block, prior raster source and OCR review, bid and fact review presentation"
+          },
+          "limitations": "OCR not generally solved, no independent RapidOCR runtime here, engineer selection time not measured, no application-native Windows UI trial, physical units not established. All Stage1 gates remain open.",
+          "next": "Complete a genuine end-to-end programme review with existing MPP/MSPDI native evidence and U05 method/skills, inspecting real application connection against current independent saved native source records. Do not repeat qualified XER or rebenchmark reader fields. Then consolidated product gap audit across workflows and prebuild gates."
         }
       }
     }

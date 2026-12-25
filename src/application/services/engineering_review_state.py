@@ -31,6 +31,9 @@ def validate_current_work(db,global_db,project_id,query,work):
     elif any(review_binding_snapshot(db,project_id,journey).values()) or (work.get("request_envelope") or {}).get("method_authority")=="BOUND_REVIEW_ONLY":
         raise ValueError("Historical work did not record the full method/policy binding. Regenerate under current references.")
     if journey=="U03":
+        if envelope.get("intent")=="RASTER_DIMENSION_CHAIN":
+            from src.application.services.raster_dimension_review import validate_saved_review
+            return validate_saved_review(db,project_id,work)
         from src.application.services.engineering_quantity_workflow import validate_saved_quantity
         validate_saved_quantity(db,global_db,project_id,work,query)
         return
@@ -156,6 +159,8 @@ def saved_review_currentness(db,global_db,project_id,run_id):
             result.update(state="CURRENT",reason="Current recorded evidence. Stage review only; not engineering certification.",
                           can_approve=not latest,can_export=True,
                           can_save_working=not latest,can_save_deliverables=bool(latest and latest[0]=="APPROVE"))
+            if work.get("request_envelope",{}).get("intent")=="RASTER_DIMENSION_CHAIN":
+                result.update(reason="Written dimension arithmetic draft only; physical units and selected scope require engineer verification.",can_approve=False,can_save_deliverables=False)
             if work.get("request_envelope",{}).get("intent")=="BID_ADDENDUM_IMPACT":
                 result.update(reason="Current addendum draft only; unresolved payment scope requires engineer confirmation.",
                               can_approve=False,can_save_deliverables=False)
@@ -190,6 +195,8 @@ def record_engineering_review(db,global_db,project_id,run_id,decision,note,*,jou
         if prior and prior[0] in ("REJECT","REVISE"):
             raise ValueError("Rejected or revision-requested work requires a new engineering request.")
         if decision=="APPROVE":
+            if work.get("request_envelope",{}).get("intent")=="RASTER_DIMENSION_CHAIN":
+                raise ValueError("Raster dimension chain draft has no certified physical unit or quantity; approval held.")
             if work.get("request_envelope",{}).get("intent")=="BID_ADDENDUM_IMPACT":
                 raise ValueError("Addendum impact draft does not resolve pricing authority or payment scope; approval held.")
             validate_current_work(db,global_db,project_id,row[1],work)

@@ -406,6 +406,42 @@ class ReviewOfficeArtifacts:
                 stream=BytesIO();small.save(stream);concise=cls._zip_normalize(stream.getvalue())
                 if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(concise)).tables[0].rows]!=compact:
                     raise ValueError("Bid impact note read-back mismatch.")
+        dimension=(packet.get("result") or {})
+        dimension_doc=None
+        if dimension.get("segment_literals") and "overall_literal" in dimension and dimension.get("scale_applied") is False:
+            from pathlib import Path
+            from openpyxl.utils import get_column_letter
+            data=[("Role","Written number","Exact source","Original pixels","Crop SHA-256","OCR observations (unverified)")]
+            for source in packet["sources"]:
+                receipt=source["region_receipt"]
+                readings="; ".join(r["pass"]+": "+r["text"] for r in receipt["ocr_readings"] if r["text"]) or "No reading"
+                data.append(tuple(cls._text(x) for x in (source["field"],source["quote"],source["source_path"]+" | frame "+str(receipt["page_no"]),
+                    receipt["bbox_px"],receipt["crop_rgb_sha256"],readings)))
+            heading="Dimension Chain"
+            ws=book.create_sheet(heading)
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=30 if i==1 else 42
+            for j,width in enumerate((23,18,40,28,70,65),1):ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+            small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.55);sec.left_margin=sec.right_margin=Inches(.6)
+            small.styles["Normal"].font.name="Calibri";small.styles["Normal"].font.size=Pt(9)
+            small.add_heading("Written dimension chain check",level=1)
+            small.add_paragraph("REVIEW ONLY — engineer-selected written labels; no physical units or quantities certified.")
+            small.add_paragraph("Axis: "+dimension["axis"]+" | Overall: "+dimension["overall_literal"]+" | Segment sum: "+dimension["segment_sum"]+" | Difference: "+dimension["difference"])
+            small.add_paragraph("Arithmetic matches." if dimension["arithmetic_matches"] else "DISCREPANCY: clarify selected source dimensions; do not infer replacement.")
+            small.add_paragraph("Source: "+Path(packet["sources"][0]["source_path"].replace("\\","/")).name+" | frame "+str(packet["sources"][0]["region_receipt"]["page_no"])+" | Full exact pixel receipts in review.xlsx / dossier.json.")
+            tbl=small.add_table(rows=1,cols=3);tbl.style="Light Shading Accent 1"
+            compact=[("Role","Written number","Original source pixels")]+[(r[0],r[1],r[3]) for r in data[1:]]
+            for i,row in enumerate(compact):
+                cells=tbl.rows[0].cells if i==0 else tbl.add_row().cells
+                for c,value in zip(cells,row):c.text=value
+            small.add_paragraph("Verify each visible source label, chain extent and drawing unit before using this check. No scale applied.")
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);dimension_doc=cls._zip_normalize(stream.getvalue())
+            if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(dimension_doc)).tables[0].rows]!=compact:
+                raise ValueError("Dimension review note read-back mismatch.")
         book.properties.creator="SerapeumAI";book.properties.title=title
         stream=BytesIO();book.save(stream);book.close()
         excel=cls._zip_normalize(stream.getvalue())
@@ -423,6 +459,7 @@ class ReviewOfficeArtifacts:
         finally:check.close()
         results={"review.docx":word,"review.xlsx":excel}
         if concise is not None:results["bid_impact_note.docx"]=concise
+        if dimension_doc is not None:results["dimension_chain_note.docx"]=dimension_doc
         for draft_field,draft_filename in (("clarification","clarification.docx"),("email_draft","email_draft.docx"),("site_draft",packet.get("site_draft_filename","site_draft")+".docx")):
             if not packet.get(draft_field):
                 continue

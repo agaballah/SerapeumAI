@@ -213,6 +213,10 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         "5) there is no conflicting newer fact."
     )
 
+    if row.get("fact_type")=="project.observation.raster_dimension":
+        status_meta={**status_meta,"explanation":"Written number transcribed from a selected original image crop; not a certified measurement.",
+                     "actions":"Review the original crop. Physical unit and selected scope require engineer confirmation; certification held."}
+        certification_checklist="Inspect the exact original pixels, confirm the written number, units and its relationship to the drawing."
     if row.get("fact_type") in ("project.assertion.bid_current","project.assertion.bid_prior"):
         status_meta={**status_meta,"explanation":"Source-bound bid observation — not a governing payment entitlement.",
                      "actions":"Review the exact archived source and request issuer clarification where required. Certification is held."}

@@ -45,7 +45,9 @@ class FactLineagePopup(ctk.CTkToplevel):
             self._label(canvas, "Matching unavailable for this fact: " + review["reason"], "#eab25d")
             return
         count = review["unique_matching_hashes"]
-        if fact["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior"):
+        if fact["fact_type"]=="project.observation.raster_dimension":
+            self._label(canvas,"Exact archived image region verified. Written number is an engineer-selected transcription, not certified geometry or OCR authority.")
+        elif fact["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior"):
             self._label(canvas,"Current proposal, instruction and drawing observations. " + ("Conflicting pay units or quantities — clarification required." if review.get("current_conflict") else "Recorded quantities agree; not contractual approval."))
         else:
             self._label(canvas, f"Exact wording in {count} distinct source contents (copied files are not independent evidence).")
@@ -76,6 +78,9 @@ class FactLineagePopup(ctk.CTkToplevel):
         loc=source.get("location") if isinstance(source.get("location"),dict) else source
         region=loc.get("native_quote_region")
         quote=loc.get("snippet") or loc.get("literal")
+        raster=loc.get("raster_region_receipt")
+        if isinstance(raster,dict):
+            ctk.CTkButton(frame,text="Show original image label",command=lambda s=source,r=raster:self._show_raster_excerpt(s,r)).pack(anchor="w",padx=8,pady=2)
         if isinstance(region,dict) and region.get("status")=="EXACT_NATIVE_QUOTE" and quote:
             ctk.CTkButton(frame,text="Show exact source excerpt",
                 command=lambda s=source,q=quote,r=region:self._show_excerpt(s,q,r)
@@ -83,6 +88,20 @@ class FactLineagePopup(ctk.CTkToplevel):
         ctk.CTkButton(frame, text="Open exact archived source",
             command=lambda s=source: self._open_inspector(s["source_path"], s["page_no"], s["file_version_id"])
             ).pack(anchor="w", padx=8, pady=(2,8))
+
+    def _show_raster_excerpt(self,source,receipt):
+        from src.application.services.raster_dimension_review import get_region
+        from tkinter import messagebox
+        try:
+            image,actual=get_region(self.db,source["file_version_id"],source["page_no"],receipt["bbox_px"])
+            if actual!=receipt:raise ValueError("Original image crop receipt differs.")
+            window=ctk.CTkToplevel(self);window.title("Exact original image label")
+            scale=min(4,850/image.width,500/image.height)
+            image=image.resize(tuple(max(1,round(v*scale)) for v in image.size))
+            preview=ctk.CTkImage(light_image=image,dark_image=image,size=image.size)
+            label=ctk.CTkLabel(window,text="",image=preview);label.image=preview;label.pack(padx=10,pady=10)
+            self._label(window,f"Frame {actual['page_no']} | Original pixels {actual['bbox_px']} | Crop SHA-256 {actual['crop_rgb_sha256']}")
+        except (ValueError,OSError,RuntimeError,KeyError) as exc:messagebox.showwarning("Source crop held",str(exc),parent=self)
 
     def _show_excerpt(self,source,quote,region):
         from src.application.services.pdfium_raw_text_review import render_native_quote_crop
@@ -109,5 +128,6 @@ class FactLineagePopup(ctk.CTkToplevel):
             messagebox.showwarning("Source unavailable", str(exc), parent=self)
             return None
         panel = FileDetailPanel(self, self.db, file_path=file_path, page_no=page_no, file_version_id=file_version_id)
-        panel.tabview.set("Original Source" if row["file_ext"].lower() == ".pdf" else "Raw Deterministic Extraction")
+        from src.application.services.raster_dimension_review import EXTENSIONS
+        panel.tabview.set("Original Source" if row["file_ext"].lower() in EXTENSIONS|{".pdf"} else "Raw Deterministic Extraction")
         return panel

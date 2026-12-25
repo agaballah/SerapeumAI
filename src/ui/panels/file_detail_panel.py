@@ -99,6 +99,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         ctk.CTkButton(buttons,text="Next page",command=lambda:self._render_original(1)).pack(side="left",padx=4)
         self.measure_pdf_button=ctk.CTkButton(buttons,text="Measure",command=self._measure_pdf)
         self.written_pdf_button=ctk.CTkButton(buttons,text="Written size",command=self._read_pdf_size)
+        self.raster_chain_button=ctk.CTkButton(buttons,text="Check written dimension chain",command=self._raster_chain)
         self.original_image=ctk.CTkLabel(self.tab_original,text="")
         self.original_image.pack(fill="both",expand=True)
         self._source_version=None
@@ -195,6 +196,17 @@ class FileDetailPanel(ctk.CTkToplevel):
             return
         try:
             filename=os.path.basename(self._source_version["source_path"])
+            from src.application.services.raster_dimension_review import EXTENSIONS,read_raster_frame
+            if str(self._source_version.get("file_ext") or "").lower() in EXTENSIONS:
+                target=self._preview_page+delta
+                img,row,meta,total=read_raster_frame(self.db,self.file_version_id,target)
+                img.thumbnail((820,500))
+                self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
+                self.original_image.configure(image=self._source_image,text="")
+                self._preview_page=target
+                if not self.raster_chain_button.winfo_manager():self.raster_chain_button.pack(side="left",padx=4)
+                self.original_status.configure(text=f"Verified archived image — {filename} — Frame {target}/{total}\nOriginal source pixels; drawing scale not inferred.")
+                return
             if str(self._source_version.get("file_ext") or "").lower()!=".pdf":
                 archive=verified_inspector_archive(self.db,self._source_version)
                 self.original_status.configure(text=f"Verified original: {filename}\nSHA-256: {self._source_version['sha256']}\nArchive: {archive}\nUse raw extraction for source-specific logical locations; native rendering not supported here.")
@@ -215,6 +227,11 @@ class FileDetailPanel(ctk.CTkToplevel):
         except Exception as exc:
             self.original_image.configure(image=None,text="")
             self.original_status.configure(text="Original source unavailable: "+str(exc))
+
+    def _raster_chain(self):
+        from src.ui.panels.raster_dimension_panel import RasterDimensionPanel
+        try:RasterDimensionPanel(self,self.db,self._source_version,self._preview_page,self.quantity_controller)
+        except (ValueError,OSError,RuntimeError,KeyError) as exc:self.original_status.configure(text=str(exc))
 
     def _read_pdf_size(self):
         from src.engine.extractors.pdf_written_observation import read_archived_written_page
