@@ -323,22 +323,9 @@ class ExtractJob(Job):
                             kind = "image_ocr_pending"
                         ordinal = data["page_no"] - 1
                         if self.extractor_name in ("text","csv","json","xml","yaml"):
-                            # Preserve the full raw decoded source in pdf_pages;
-                            # index bounded overlapping spans so retrieval does
-                            # not truncate away a match late in a long document.
-                            raw=data["text_content"]
-                            for offset in range(0,len(raw),900):
-                                end=min(len(raw),offset+1000)
-                                span=raw[offset:end]
-                                if span.strip():
-                                    first_line=raw.count("\n",0,offset)+1
-                                    last_line=raw.count("\n",0,end)+1
-                                    blocks.append({"block_id":f"{doc_id}_native_{index}_{offset}",
-                                       "page_index":ordinal,
-                                       "heading_title":f"Lines {first_line}-{last_line}, chars {offset+1}-{end}",
-                                       "source_type":kind,"text":span})
-                                if end==len(raw):
-                                    break
+                            from src.application.services.literal_source_index import make_blocks,INDEX_VERSION
+                            blocks.extend(make_blocks(data["text_content"],doc_id,kind,ordinal,index))
+                            result.metadata["structured_index_version"]=INDEX_VERSION
                             continue
                     elif record["type"] == "register_row":
                         location = f"Sheet {data['sheet_name']}, row {data['row_index']}"

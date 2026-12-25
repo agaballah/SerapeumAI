@@ -197,6 +197,18 @@ class IngestFileJob(Job):
                 and not json.loads(prior[1] or "{}").get("schedule_format")
                 and "structured_literal_source" not in json.loads(prior[1] or "{}")
                 and not db.execute("SELECT 1 FROM native_reader_records WHERE file_version_id=? AND record_type='structured_literal_source_chunk' LIMIT 1",(version_id,)).fetchone())
+            # Older literal indices were constructed before DB whitespace
+            # normalization. Repair source locators using the exact saved
+            # page, without repeating accepted extraction, on next intake.
+            from src.application.services.literal_source_index import INDEX_VERSION,LITERAL_EXTENSIONS,refresh_literal_index
+            extension=os.path.splitext(filename)[1].lower()
+            if prior and prior[0] in ("SUCCESS","PARTIAL") and extension in LITERAL_EXTENSIONS and not retry_literal:
+                old_info=json.loads(prior[1] or "{}")
+                if old_info.get("structured_literal_source") and not old_info.get("schedule_format") and (needs_reindex or old_info.get("structured_index_version")!=INDEX_VERSION):
+                    if refresh_literal_index(db,doc_id,version_id,sha256,old_info,extension):
+                        needs_reindex=False
+                    else:
+                        needs_reindex=True
             if not retry_ocr and not retry_legacy and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not retry_literal and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 if projection_changed:

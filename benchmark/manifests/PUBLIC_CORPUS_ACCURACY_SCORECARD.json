@@ -6128,12 +6128,14 @@
           "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
           "2c93f3bbe3187dc33ed9aff708637be714544dcec0af36566b3c105a6cdfd36d",
           "2e0c788c795ab08178c12d26f73bebb6e18455a885568005770e8b6b947c4ceb",
+          "2e162180ed98e8cd950e0ed8af78f1f14c30ecaf8cdfe4df6ac9bc3c0c65915e",
           "2ea373fb97e40e2036f2222e1480b3de7b82d31bc9c9673b59cbbf53dc3709d2",
           "2f4c2c7b036300b9b8befc6c8f2fdca8f54eb67990b0f6afaf3971b6ee18833f",
           "2fc8d0e9517b36dd13db95740b37bc2f534005f16abc222faab036c3407d9e8d",
           "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
           "314215109766b6029b22ebf1d7b6c2baa1716af7f1b3aada31ca3e2aa8ed69c8",
           "318ed4bead93fa6ff023571b17ddca41e82fe2347b497ea24903a11e1892fb71",
+          "336532ee39998b373fd67b1ddd191107ffc08f2e98ce25f3c7a175b2e49f8f4a",
           "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
           "34937346644186acdf9cce6943b127783d1f6706744d7fe13793ea57c14ee235",
           "349c8d39fbfe0d3cbdad317dbb09aa3417aee5fbf54e73ff69e358d3a424b8a8",
@@ -6170,6 +6172,8 @@
           "4c63508dd794d5cdfb56c60aded47928999b02619ea8c2ef435a4b74e60d24d6",
           "4db6e26e4f69d7bc18a03fe850064fbf4102fa87d0c5332af0944d30829ff156",
           "4dcf88b891d189b797627fa7926ad6008d46e537a7a11bc9ab91d737f331e798",
+          "4e1ed78b89847382d28f7a2ffc7d5c7a80b275604e0b8d11a01c3e321b62b632",
+          "4e8da75abddd49462bba61b00d45c1947ee68281a4d1cfd32ce107cdfd943420",
           "4efccb7cc88b5c818b757a4900d442dfefc93011afb50d83c825dc42f835bb11",
           "4f26752008643642c37f7bab410b23cfd8b6dd9ee3aaa19746b612ea956b61e6",
           "4ffa81934967c67094563ab181a0e27f0f0a9e63b35f40a57e5c3c851775a6f0",
@@ -6208,6 +6212,7 @@
           "6c7ec1956b10958f00ad86ed71d1b01ad4f962e5dc26bd7db29f63bd94b798bf",
           "6dc39a33adad3f49f08aa3d495e8ae028997546361e7b0862529c339e11e467a",
           "6e2e1b2dabb0ae6b9b26ddd613dca446ba0710ecc8b4008722abc4ed592934e3",
+          "6e7c0153155f0e8df0fb6cbaa2a964461c3226bb79754af3ebd09b8864feefd2",
           "6eb8ca798f5734d8b5c6dd54368b1cf30d044f21c6667463c695bd10e049773e",
           "6f44f60f3997396f2058571fbabda766c8d71c7603c41710ad91f221a9280c7f",
           "6f7070a82d18b14b5fc370a4d860dab877e73f7ead76c71fc1cf0e76cad46a56",
@@ -6240,12 +6245,14 @@
           "8bd7fc9552bccb7b71a0dc34ffd801e7d3547d1317fd75d0c35fca3572f6fa4b",
           "8c25816f5c665ea0428747ed4f059e78837d54ecc86f21ce3cb09f99b4ed7dc0",
           "8c7deaa00d25c279a39ffcd15957a7f95903de508eff6cfcbc62bf8aaeea82c6",
+          "8f16a2a690ccfe8b14878bcab9197e376f942a703bbdf726eddf6435a50df3f0",
           "8f32f87ce4b16881aa64f5cb9f75c98851833f96fef37ca0ad31aa6bb18d1df0",
           "8f72378695606d315dec8aca0d2e743696ce74e7acaaf8bf02afa904ef0b22b5",
           "8ffbdc713f5838cbbb1596a8422e2b607e5c9e79921e852cbb5abee4af76ea4e",
           "903b5a005901397aa2b235daf6a60f46c099eae286cb01c815abf0a341707432",
           "9070094b27ff5201477f4de4b2c027730c66cb889106a1609c5adeed207a59c1",
           "9160be9bc9a4c65f54da5f91dee8e4fc21f53d0ee6fc7eb1e2c65ebc1ae0279a",
+          "9284278a4a12187fcdbf8aad3588a2fd4938a74aba689ea885756976a09fb58a",
           "934ce854c281a6a310844222078343812dab1c8c6da56f2cb21ca218b9e206f2",
           "96810216991b6029cf1f3b6a5ebbd6c8ef5d20c311ba84f7963723115e5632b0",
           "96a56d00353fd4f3cb94375005aef7fbbe4bc70fc1a058a67856f932ce081c66",
@@ -6259,15 +6266,20 @@
           "9df4cc67da498cb32017c17b67afed4dd4b4dcebd835eed3146da39994a99951",
           "9e926ce8886f5b4a0704af6c75d1af123977a9a1d8840de28470e9726203793d",
           "9eb3a36bc3409255ef00b1c4e0a104d89fac6145415bed7f79995353666811eb",
+          "9ecedf8bbc14d72f920b70f86a79247789de69d3b6cba98c9d412c70d26e5c0c",
           "9fea81f52f2fa38d702a36862ad361b4fe75f38cc482d4261b2f8ba7c2bc5b15",
           "a06b92dc2111f768a8b223ee0843f7bd6b05e18568665e5252acbebf14a1f558",
           "a06cc337fb5b6796cb27fb3108f706ea06836660509e9ee24697b6d89cc53fab",
           "a0a3326c568a1d5281aad4037e544fa477f08bacc65a8f9a7816fee4ab5a0ec7",
+          "a1f0e2d51618cff92b8014110dd9c56f9a31d59954d7db6cbe1c6ca908e50da1",
+          "a2a5b31bf66c74f3373c99713bb629b6e6ee552d98031d99da44b8ef8b3a04c5",
           "a4c8a379eee98ec8f33916720af2ae81a48b358bc43229d9a0c36415975990dc",
           "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
           "a760aaebeeecdd67eb0e9c1f799933a73d7673f388df400f3107bd71f655534d",
           "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
           "a827880e1a28cf0454f2e6ad9f317d6a0dd6a23580a45e14468a15b2eb4aebb3",
+          "a833082dd9adb1a0e8ae7202c1e51e95b40f3bf09301363011b41e5cf6e0671d",
+          "a8d6cca93fbb7e185af1babb19f0fe1288da55addb61c8b0874d554f8e3c6909",
           "a9a1d09a73d91bb4abde04bb99f9b38301ea9f5a87ea5929a4d0174dd112a621",
           "a9de8989617ea0fa20d6e76e382d2f511699dcbd123e9dad3d740179e39e279f",
           "aaab93f7d510f57f69280224bf05e24d1dc8dc0c4841324e82df48026a5d8d71",
@@ -6329,6 +6341,7 @@
           "d83aec25f8dc59b6f8a49c203fda6594b9c38d244e19046af469cde639807c7c",
           "d882aae2ce7bc4f4e1299e9ad011b5aa7c940d99309d40f83366c3a3ffcf64f1",
           "d8aafbe6037b795ed020190c9370275c8fa4a7738c9a198a0a538712f984e779",
+          "d8e7fb296f3a81dc99a86394471762e65340411785ee60594fc1716d6f2cd0ee",
           "d8f49f78912d54c9adeb61607e8de86df3735f2313d322af7a7ba7e4b0c10952",
           "d91a4bd3899f50f2d3c87ce220181b9aa34bc766be0817c2c397512074b9fac2",
           "d9d51738c48e5beb0850e8cbb819321f3040e2f79fcb9ee4149d6578020f5cc3",
@@ -6340,6 +6353,7 @@
           "e00dac7c2ef676414974f37d640291b0b1100e7c171b0952e0ce7f79fbc1a12b",
           "e1e17b2147225ca6a0da3be9f7509fbbfebe2bde647b685fd84897b4f9efd274",
           "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+          "e4e5436bc17d296f3aa91e2515335a9c7bebbfe172932ce27b5d77b51a6e576e",
           "e68b4a41f52d51b13b38b2a2496fea9c12950e18111dd7e5adbb38c7ffa495b7",
           "e76d2f3070038f983576c458ec90311de28cfe9a97c9c8739afbb2c8f96ec0a3",
           "e773b1e1c168a6eb682e893c5c2d4853210db4fed0e348a906b631e9ba1f9c4f",
@@ -6347,7 +6361,9 @@
           "ea323f17899de03e7499d0e8531c49e873512a26b40058f357ca399312bf65d6",
           "eacfa299910f9e7724a375504a0044b2db67c86d829efee018ce9f3f26569b73",
           "ead516ba194e86c79d4794bbdb9abcaa75469eda543a8386f03bd27a0ade120f",
+          "ec678713b33d64b1fe9ccb5ea65bb72ffd2de67f7ec8c3bdd55049d44c056550",
           "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
+          "efabfbd6a22766e4a2e7540a07d1d9753412ffc407c86edf9c2d9308bbcae0ca",
           "f25324de87847589d7771f67146a30e08345150403857704cb1d5123d0cca1e0",
           "f312174fb753d2f0c40715b6d6db0df8d2e2eeacc7547c39a2f010c9ec3e03d3",
           "f39478ce12ae2029eed8b565551412a3a4b518d10a8b501bc5e9c2a8a6d78bdb",
@@ -6358,6 +6374,7 @@
           "f6c0cea027356e2290bc2731579d9578a9c63dcc24415ba9c6357b1c940d5c85",
           "f97e94d137dfdb3088ca0e9261ea6518770e0876a08e7202009c1928288d046e",
           "fb2656000fbb1e62b416d3fe872e716241bd2ff4ee71bdb788672b9fcbd8b04a",
+          "fe1868de6b09a51eeab779f7962927702092a18c8e502f338199cac818c1fa60",
           "ff7960c2533736b739445125224ff8058fc02f83460b92daf6be367e86f621c6"
         ],
         "prior_source_family_receipts": [
@@ -7824,6 +7841,144 @@
             "oracle_sha256": "ab4d37a07b070e2dbc55b602e549190c0483ae8f41fcee13f7e8b9d95adf5018",
             "status": "CONSUMED_AS_HOLDOUT_NO_RETUNING"
           }
+        ],
+        "consumed_independent_holdout_ev298": [
+          {
+            "sha256": "4e1ed78b89847382d28f7a2ffc7d5c7a80b275604e0b8d11a01c3e321b62b632",
+            "source_url": "https://raw.githubusercontent.com/C3S-Data-Rescue-Lot1-WP3/Rescued-Data/5befa2fdf5889aad6194a35a3af2a0c1275a9957/SouthAfrica/docs/C3S_SouthAfrica_inventory.txt",
+            "publisher": "C3S-Data-Rescue-Lot1-WP3/Rescued-Data",
+            "source_family": "C3S-Data-Rescue-Lot1-WP3/Rescued-Data SouthAfrica/docs/C3S_SouthAfrica_inventory.txt",
+            "oracle_sha256": "7dc8d896af3a9688d7eddc370706fba096d7fbe9ca98bbbde8db6df266f93f08",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "a2a5b31bf66c74f3373c99713bb629b6e6ee552d98031d99da44b8ef8b3a04c5",
+            "source_url": "https://raw.githubusercontent.com/BIM2SIM/bim2sim/270cd0a36fa9cd0181503702dcb50f8e7f4bbf39/bim2sim/assets/templates/modelica/tmplModel.txt",
+            "publisher": "BIM2SIM/bim2sim",
+            "source_family": "BIM2SIM/bim2sim bim2sim/assets/templates/modelica/tmplModel.txt",
+            "oracle_sha256": "6e1746f7189399ea86cd410f9fa7624302ffa5890bd4f356763a14a7e3c9d340",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "4e8da75abddd49462bba61b00d45c1947ee68281a4d1cfd32ce107cdfd943420",
+            "source_url": "https://raw.githubusercontent.com/mitsustainabledesignlab/globi/b4f2dfa7b6b03b271c4a0e5e1b2096af2f43d2f8/docs/reference/overheating_metrics.md",
+            "publisher": "mitsustainabledesignlab/globi",
+            "source_family": "mitsustainabledesignlab/globi docs/reference/overheating_metrics.md",
+            "oracle_sha256": "4411b29cb56abab6ae83d93a06c0be37f1af32379affa18562c5b225306f9dab",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "9284278a4a12187fcdbf8aad3588a2fd4938a74aba689ea885756976a09fb58a",
+            "source_url": "https://raw.githubusercontent.com/BIM2SIM/bim2sim/270cd0a36fa9cd0181503702dcb50f8e7f4bbf39/docs/source/advanced-user-guide/concepts/attribute.md",
+            "publisher": "BIM2SIM/bim2sim",
+            "source_family": "BIM2SIM/bim2sim docs/source/advanced-user-guide/concepts/attribute.md",
+            "oracle_sha256": "cee8ba34dc0abb9d0d43aa96b8f22b30766b2245062cc75f3e2608f2ab60e5b4",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "fe1868de6b09a51eeab779f7962927702092a18c8e502f338199cac818c1fa60",
+            "source_url": "https://raw.githubusercontent.com/openenergydashboard/OED/2af1a9ce01c41b22f5a6c6929285168a3d8f90b5/src/server/test/web/obvius/mb-001c.log",
+            "publisher": "openenergydashboard/OED",
+            "source_family": "openenergydashboard/OED src/server/test/web/obvius/mb-001c.log",
+            "oracle_sha256": "b227ceaf339bc710044d7e258e449ccc3d03aa5493917a15aca6767417236151",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "a1f0e2d51618cff92b8014110dd9c56f9a31d59954d7db6cbe1c6ca908e50da1",
+            "source_url": "https://raw.githubusercontent.com/yushan-lab/openfoam-cfd-minilab/5cbdecffe519f889975375fbc27c4ac04faf5907/results/logs/checkMesh.log",
+            "publisher": "yushan-lab/openfoam-cfd-minilab",
+            "source_family": "yushan-lab/openfoam-cfd-minilab results/logs/checkMesh.log",
+            "oracle_sha256": "d349867c87bcee1b3aba1de63ea3caf555a22402f7ac84cf624e18dac775a213",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "efabfbd6a22766e4a2e7540a07d1d9753412ffc407c86edf9c2d9308bbcae0ca",
+            "source_url": "https://raw.githubusercontent.com/openenergydashboard/OED/2af1a9ce01c41b22f5a6c6929285168a3d8f90b5/src/server/data/unit/rate1-5.csv",
+            "publisher": "openenergydashboard/OED",
+            "source_family": "openenergydashboard/OED src/server/data/unit/rate1-5.csv",
+            "oracle_sha256": "f95ef13cfd3eea5f478e1832e0b992a0b7ce47e8756934acca940b70704f723f",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "2e162180ed98e8cd950e0ed8af78f1f14c30ecaf8cdfe4df6ac9bc3c0c65915e",
+            "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio-HPXML/1879e8f517b8c9926ee92168debb27f813da89f1/BuildResidentialScheduleFile/resources/clothes_washer_duration_dist.csv",
+            "publisher": "NatLabRockies/OpenStudio-HPXML",
+            "source_family": "NatLabRockies/OpenStudio-HPXML BuildResidentialScheduleFile/resources/clothes_washer_duration_dist.csv",
+            "oracle_sha256": "f60f14249acd687a0a6d33571e7b7401e96b108fa5222387526bcaa2bca0694a",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "e4e5436bc17d296f3aa91e2515335a9c7bebbfe172932ce27b5d77b51a6e576e",
+            "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio-HPXML/1879e8f517b8c9926ee92168debb27f813da89f1/BuildResidentialHPXML/resources/options/appliance_clothes_washer.tsv",
+            "publisher": "NatLabRockies/OpenStudio-HPXML",
+            "source_family": "NatLabRockies/OpenStudio-HPXML BuildResidentialHPXML/resources/options/appliance_clothes_washer.tsv",
+            "oracle_sha256": "b8c65936ac93c06e2df8ac30309f6a606f35a0d2008c5449ba1720aab2fd65e5",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "d8e7fb296f3a81dc99a86394471762e65340411785ee60594fc1716d6f2cd0ee",
+            "source_url": "https://raw.githubusercontent.com/C3S-Data-Rescue-Lot1-WP3/Rescued-Data/5befa2fdf5889aad6194a35a3af2a0c1275a9957/SouthAfrica/data/formatted/C3S_SouthAfrica_Bathurst_18210301-18221130_ta.tsv",
+            "publisher": "C3S-Data-Rescue-Lot1-WP3/Rescued-Data",
+            "source_family": "C3S-Data-Rescue-Lot1-WP3/Rescued-Data SouthAfrica/data/formatted/C3S_SouthAfrica_Bathurst_18210301-18221130_ta.tsv",
+            "oracle_sha256": "8b1a78257795d38fd092f2fa71181899dfdc33a1ae2b4affb8cae1ff135fc8ce",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "6e7c0153155f0e8df0fb6cbaa2a964461c3226bb79754af3ebd09b8864feefd2",
+            "source_url": "https://raw.githubusercontent.com/arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner/dab8a146147f07e9f3b782317eabb2c1ed4761d1/ghedesigner/SmallOffice_GHE_Input_v2.1.1_COP4.json",
+            "publisher": "arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner",
+            "source_family": "arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner ghedesigner/SmallOffice_GHE_Input_v2.1.1_COP4.json",
+            "oracle_sha256": "e738b1d16deab3c4ee29c41165faa1a2596eccae00a3c885f9769a12372b16c3",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "9ecedf8bbc14d72f920b70f86a79247789de69d3b6cba98c9d412c70d26e5c0c",
+            "source_url": "https://raw.githubusercontent.com/BIM2SIM/bim2sim/270cd0a36fa9cd0181503702dcb50f8e7f4bbf39/bim2sim/assets/enrichment/material/MaterialTemplates.json",
+            "publisher": "BIM2SIM/bim2sim",
+            "source_family": "BIM2SIM/bim2sim bim2sim/assets/enrichment/material/MaterialTemplates.json",
+            "oracle_sha256": "7fc77fe236fe9a0f961115a258a839e68865e1686855c643cd71e37606238458",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "a8d6cca93fbb7e185af1babb19f0fe1288da55addb61c8b0874d554f8e3c6909",
+            "source_url": "https://raw.githubusercontent.com/google/digitalbuildings/128da7ce77543610cb80878506fee60f7cd298ae/tools/scoring/tests/samples/proposed/building_config_example.yaml",
+            "publisher": "google/digitalbuildings",
+            "source_family": "google/digitalbuildings tools/scoring/tests/samples/proposed/building_config_example.yaml",
+            "oracle_sha256": "5fe11e943129a2abc1d5e65e05bf5486acc72fd47bfa93b3aef4788d7f540ba3",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "8f16a2a690ccfe8b14878bcab9197e376f942a703bbdf726eddf6435a50df3f0",
+            "source_url": "https://raw.githubusercontent.com/mitsustainabledesignlab/globi/b4f2dfa7b6b03b271c4a0e5e1b2096af2f43d2f8/examples/tutorial/building.yml",
+            "publisher": "mitsustainabledesignlab/globi",
+            "source_family": "mitsustainabledesignlab/globi examples/tutorial/building.yml",
+            "oracle_sha256": "3c91c430251004af73cd0f1b81e47f6a130a2bec26d3d3ffe8e1681ff80277bf",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "a833082dd9adb1a0e8ae7202c1e51e95b40f3bf09301363011b41e5cf6e0671d",
+            "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio-HPXML/1879e8f517b8c9926ee92168debb27f813da89f1/workflow/sample_files/base-bldgtype-mf-whole-building-detailed-electric-panel.xml",
+            "publisher": "NatLabRockies/OpenStudio-HPXML",
+            "source_family": "NatLabRockies/OpenStudio-HPXML workflow/sample_files/base-bldgtype-mf-whole-building-detailed-electric-panel.xml",
+            "oracle_sha256": "439a1713dc66de4fb9a425810b21c2aff44a33a642c283f434a8107cfe92db33",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "ec678713b33d64b1fe9ccb5ea65bb72ffd2de67f7ec8c3bdd55049d44c056550",
+            "source_url": "https://raw.githubusercontent.com/arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner/dab8a146147f07e9f3b782317eabb2c1ed4761d1/measure/add_ideal_load_hourly_outputs/measure.xml",
+            "publisher": "arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner",
+            "source_family": "arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner measure/add_ideal_load_hourly_outputs/measure.xml",
+            "oracle_sha256": "52b1240b4af8a5739d19423f0490eb953d0476d2150807c423dfc2b9466f2b87",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          },
+          {
+            "sha256": "336532ee39998b373fd67b1ddd191107ffc08f2e98ce25f3c7a175b2e49f8f4a",
+            "source_url": "https://raw.githubusercontent.com/datadrivenconstruction/cad2data-Revit-IFC-DWG-DGN/c7477eefbc6684749533a324c9447d9622215fec/README.ar.md",
+            "publisher": "datadrivenconstruction/cad2data-Revit-IFC-DWG-DGN",
+            "source_family": "datadrivenconstruction/cad2data-Revit-IFC-DWG-DGN Arabic CAD/BIM interoperability guide",
+            "oracle_sha256": "5a5a1350209b1614fcda3fcea4269501035d063ab3c1728e1868b842c7d35cab",
+            "status": "SOURCE_NATIVE_SCOPED_PASS_INDEX_FIRST_FAIL_CONSUMED_NO_RETUNE"
+          }
         ]
       },
       "acceptance_protocol": {
@@ -7862,12 +8017,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded literal line/location matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.",
+            "stage1_prior_evidence": "Bounded literal line/location matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.",
             "stage1_remaining": "Mixed encoding, long lines, publisher holdout",
             "stage2_to_4_not_extractor": "Markup/document meaning and operational consequence",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
-            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
-            "stage1_next_acceptance_ev296": "Source persistence defect repaired EV297. Acquire and freeze genuinely new publisher/source families and prescribed variants, then score actual retained records and source index independently; prior development sources excluded."
+            "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
+            "stage1_next_acceptance_ev296": "New sealed independent index holdout; fill remaining prescribed source-format variants, no repeat on consumed cohort or source record retuning."
           }
         },
         {
@@ -7893,12 +8048,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded row/cell matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.",
+            "stage1_prior_evidence": "Bounded row/cell matches EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.",
             "stage1_remaining": "Quoted/multiline mixed encodings, empty vs missing, holdout",
             "stage2_to_4_not_extractor": "Header meaning, BOQ matching",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
-            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
-            "stage1_next_acceptance_ev296": "Source persistence defect repaired EV297. Acquire and freeze genuinely new publisher/source families and prescribed variants, then score actual retained records and source index independently; prior development sources excluded."
+            "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
+            "stage1_next_acceptance_ev296": "New sealed independent index holdout; fill remaining prescribed source-format variants, no repeat on consumed cohort or source record retuning."
           }
         },
         {
@@ -7926,12 +8081,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded typed paths EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.",
+            "stage1_prior_evidence": "Bounded typed paths EV251; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.",
             "stage1_remaining": "Duplicate key/alias, multi-document and malformed, holdout",
             "stage2_to_4_not_extractor": "Engineering configuration meaning",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
-            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
-            "stage1_next_acceptance_ev296": "Source persistence defect repaired EV297. Acquire and freeze genuinely new publisher/source families and prescribed variants, then score actual retained records and source index independently; prior development sources excluded."
+            "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
+            "stage1_next_acceptance_ev296": "New sealed independent index holdout; fill remaining prescribed source-format variants, no repeat on consumed cohort or source record retuning."
           }
         },
         {
@@ -7956,12 +8111,12 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Bounded generic XML fields EV251; MSPDI separately A16; EV297 shared native literal records persisted with independent known-source oracle and exact restore.",
+            "stage1_prior_evidence": "Bounded generic XML fields EV251; MSPDI separately A16; EV297 shared native literal records persisted with independent known-source oracle and exact restore.; EV298 independent fresh source literal cohort scoped pass; first index failure retained and general fix verified only on prior development.",
             "stage1_remaining": "Namespace/tail/mixed content, distinct schema holdout",
             "stage2_to_4_not_extractor": "Engineering meaning and reference matching",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
-            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
-            "stage1_next_acceptance_ev296": "Source persistence defect repaired EV297. Acquire and freeze genuinely new publisher/source families and prescribed variants, then score actual retained records and source index independently; prior development sources excluded."
+            "stage1_operational_readiness_ev296": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
+            "stage1_next_acceptance_ev296": "New sealed independent index holdout; fill remaining prescribed source-format variants, no repeat on consumed cohort or source record retuning."
           }
         },
         {
@@ -8499,9 +8654,9 @@
               "A02"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
+            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
             "stage1_operational_readiness_ev296": {
-              "A02": "READY_TO_FREEZE"
+              "A02": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
             }
           }
         },
@@ -8880,9 +9035,9 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
+            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
             "stage1_operational_readiness_ev296": {
-              "A03": "READY_TO_FREEZE"
+              "A03": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
             }
           }
         },
@@ -8925,9 +9080,9 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
+            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
             "stage1_operational_readiness_ev296": {
-              "A01": "READY_TO_FREEZE"
+              "A01": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
             }
           }
         },
@@ -8970,9 +9125,9 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
+            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
             "stage1_operational_readiness_ev296": {
-              "A01": "READY_TO_FREEZE"
+              "A01": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
             }
           }
         },
@@ -9496,9 +9651,9 @@
               "A02"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
+            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
             "stage1_operational_readiness_ev296": {
-              "A02": "READY_TO_FREEZE"
+              "A02": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
             }
           }
         },
@@ -9541,9 +9696,9 @@
               "A01"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
+            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
             "stage1_operational_readiness_ev296": {
-              "A01": "READY_TO_FREEZE"
+              "A01": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
             }
           }
         },
@@ -9875,9 +10030,9 @@
               "A16"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
+            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
             "stage1_operational_readiness_ev296": {
-              "A04": "READY_TO_FREEZE",
+              "A04": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN",
               "A16": "MATERIAL_NATIVE_GAP"
             }
           }
@@ -9931,9 +10086,9 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
+            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
             "stage1_operational_readiness_ev296": {
-              "A03": "READY_TO_FREEZE"
+              "A03": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
             }
           }
         },
@@ -9986,9 +10141,9 @@
               "A03"
             ],
             "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "EV297 source records verified on known development specimens; independent new final holdout required, not re-parsed raw text alone.",
+            "literal_evidence_and_gaps": "EV298 scoped independent literal records exact; first retrieval index failed trim offsets; fix development verified; independent fresh index and remaining variant coverage required.",
             "stage1_operational_readiness_ev296": {
-              "A03": "READY_TO_FREEZE"
+              "A03": "SCOPED_HOLDOUT_SOURCE_PASS_INDEX_RETEST_OPEN"
             }
           }
         },
@@ -10435,7 +10590,7 @@
           "A03",
           "A04"
         ],
-        "action": "EV297 shared source persistence gap fixed and all nine known-source routes independently checked. Next execute sealed fresh A01–04 holdouts with structured-record verifier rather than raw reparse. No further source-field tuning unless actual substantive failure. Then A15 XER. OCR and native CAD/BIM literal source gaps remain mandatory."
+        "action": "EV298 original source record holdout 44,050/44,050 scoped accepted; first index failure archived, shared fix validated on old development. Now run a fresh finite independent index cohort all nine routes, prioritize untested mandatory variants; do not repeat consumed source holdout or expand minor metadata. Proceed A15 XER after ready source/index gate evidence. No EXE/model/CI."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -103838,7 +103993,7 @@
           "approval": "SDP/SEP rev1.310, commit 74b74af906c92cdc5be74307a1d272f4c9a3b826",
           "current": "Stage1 extraction only. Stage2 project facts incl reusable document-understanding skills; Stage3 D06 methodology; Stage4 H06 workflows. No lowered threshold or dropped downstream requirement.",
           "status": "31 historic routes plus RFA, 16 suites mapped; every final holdout open.",
-          "progress": "EV296 first independent frozen A13 cohort: exact original graph pass, 5 independent oracle holds, full suite not yet closed. Consolidated all source suites and every route with actionable readiness; execute ready family holdouts next, not incremental field tuning."
+          "progress": "EV298 17 genuine new files all 44,050 scoped literal records exact; first index trim defect isolated, correction passes development. Final index retest and source variant coverage open; A13 scoped source graph pass retained."
         },
         "office_chart_source_ev289": {
           "sources": {
@@ -105545,6 +105700,2079 @@
             "tests_log_sha256": "9a7b664c9356b0be03a87413bd25950e6be188254c9953d4aeabdbfeed5d439b"
           },
           "remaining": "Independent final holdout on new source families/declared encodings for all nine routes; broader source variants and budget/charset holds. No 95% general claim."
+        },
+        "structured_first_holdout_ev298": {
+          "status": "SCOPED_NATIVE_LITERAL_PASS_INDEX_FAIL; raw source records accepted within frozen scope, unchanged after index-only correction; A01–04 full suite remains open for fresh index holdout and variant slots. No retuning or rerun on consumed first holdout.",
+          "freeze": {
+            "schema": "serapeum.qualification.batch/v1",
+            "purpose": "holdout",
+            "frozen_at_utc": "2026-12-25T07:49:40.797101+00:00",
+            "inputs": [
+              {
+                "file": "C3S_SouthAfrica_inventory.txt",
+                "sha256": "4e1ed78b89847382d28f7a2ffc7d5c7a80b275604e0b8d11a01c3e321b62b632",
+                "bytes": 527,
+                "source_url": "https://raw.githubusercontent.com/C3S-Data-Rescue-Lot1-WP3/Rescued-Data/5befa2fdf5889aad6194a35a3af2a0c1275a9957/SouthAfrica/docs/C3S_SouthAfrica_inventory.txt",
+                "publisher": "C3S-Data-Rescue-Lot1-WP3/Rescued-Data",
+                "source_family": "C3S-Data-Rescue-Lot1-WP3/Rescued-Data SouthAfrica/docs/C3S_SouthAfrica_inventory.txt",
+                "producer_version": "Exact public repository commit 5befa2fdf5889aad6194a35a3af2a0c1275a9957",
+                "language": "English or native literal codes",
+                "complexity": "Climate observation archive inventory",
+                "class_id": "A01",
+                "slot": 1,
+                "publisher_git_blob": "cb1171aea7076bf81946aa3570bc85dde3923eff",
+                "oracle_file": "C3S_SouthAfrica_inventory.txt.oracle.json",
+                "oracle_sha256": "7dc8d896af3a9688d7eddc370706fba096d7fbe9ca98bbbde8db6df266f93f08",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "tmplModel.txt",
+                "sha256": "a2a5b31bf66c74f3373c99713bb629b6e6ee552d98031d99da44b8ef8b3a04c5",
+                "bytes": 1284,
+                "source_url": "https://raw.githubusercontent.com/BIM2SIM/bim2sim/270cd0a36fa9cd0181503702dcb50f8e7f4bbf39/bim2sim/assets/templates/modelica/tmplModel.txt",
+                "publisher": "BIM2SIM/bim2sim",
+                "source_family": "BIM2SIM/bim2sim bim2sim/assets/templates/modelica/tmplModel.txt",
+                "producer_version": "Exact public repository commit 270cd0a36fa9cd0181503702dcb50f8e7f4bbf39",
+                "language": "English or native literal codes",
+                "complexity": "Building engineering Modelica model template",
+                "class_id": "A01",
+                "slot": 1,
+                "publisher_git_blob": "aec47c2b09fcae6d720ea71ffc25eb8d9f21816b",
+                "oracle_file": "tmplModel.txt.oracle.json",
+                "oracle_sha256": "6e1746f7189399ea86cd410f9fa7624302ffa5890bd4f356763a14a7e3c9d340",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "overheating_metrics.md",
+                "sha256": "4e8da75abddd49462bba61b00d45c1947ee68281a4d1cfd32ce107cdfd943420",
+                "bytes": 14560,
+                "source_url": "https://raw.githubusercontent.com/mitsustainabledesignlab/globi/b4f2dfa7b6b03b271c4a0e5e1b2096af2f43d2f8/docs/reference/overheating_metrics.md",
+                "publisher": "mitsustainabledesignlab/globi",
+                "source_family": "mitsustainabledesignlab/globi docs/reference/overheating_metrics.md",
+                "producer_version": "Exact public repository commit b4f2dfa7b6b03b271c4a0e5e1b2096af2f43d2f8",
+                "language": "English or native literal codes",
+                "complexity": "Building energy overheating methodology",
+                "class_id": "A01",
+                "slot": 1,
+                "publisher_git_blob": "428dc1573f23c932af6d30b3a7957959206b4828",
+                "oracle_file": "overheating_metrics.md.oracle.json",
+                "oracle_sha256": "4411b29cb56abab6ae83d93a06c0be37f1af32379affa18562c5b225306f9dab",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "attribute.md",
+                "sha256": "9284278a4a12187fcdbf8aad3588a2fd4938a74aba689ea885756976a09fb58a",
+                "bytes": 5552,
+                "source_url": "https://raw.githubusercontent.com/BIM2SIM/bim2sim/270cd0a36fa9cd0181503702dcb50f8e7f4bbf39/docs/source/advanced-user-guide/concepts/attribute.md",
+                "publisher": "BIM2SIM/bim2sim",
+                "source_family": "BIM2SIM/bim2sim docs/source/advanced-user-guide/concepts/attribute.md",
+                "producer_version": "Exact public repository commit 270cd0a36fa9cd0181503702dcb50f8e7f4bbf39",
+                "language": "English or native literal codes",
+                "complexity": "Building simulation attribute guide",
+                "class_id": "A01",
+                "slot": 1,
+                "publisher_git_blob": "1b1b55cfa3f8f90cec08524388ea80629d2f2970",
+                "oracle_file": "attribute.md.oracle.json",
+                "oracle_sha256": "cee8ba34dc0abb9d0d43aa96b8f22b30766b2245062cc75f3e2608f2ab60e5b4",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "mb-001c.log",
+                "sha256": "fe1868de6b09a51eeab779f7962927702092a18c8e502f338199cac818c1fa60",
+                "bytes": 9974,
+                "source_url": "https://raw.githubusercontent.com/openenergydashboard/OED/2af1a9ce01c41b22f5a6c6929285168a3d8f90b5/src/server/test/web/obvius/mb-001c.log",
+                "publisher": "openenergydashboard/OED",
+                "source_family": "openenergydashboard/OED src/server/test/web/obvius/mb-001c.log",
+                "producer_version": "Exact public repository commit 2af1a9ce01c41b22f5a6c6929285168a3d8f90b5",
+                "language": "English or native literal codes",
+                "complexity": "Meter log fixture in original logger format",
+                "class_id": "A01",
+                "slot": 2,
+                "publisher_git_blob": "df0ae5c57985348b1dd84a53d95430a3fa6ea112",
+                "oracle_file": "mb-001c.log.oracle.json",
+                "oracle_sha256": "b227ceaf339bc710044d7e258e449ccc3d03aa5493917a15aca6767417236151",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "checkMesh.log",
+                "sha256": "a1f0e2d51618cff92b8014110dd9c56f9a31d59954d7db6cbe1c6ca908e50da1",
+                "bytes": 2949,
+                "source_url": "https://raw.githubusercontent.com/yushan-lab/openfoam-cfd-minilab/5cbdecffe519f889975375fbc27c4ac04faf5907/results/logs/checkMesh.log",
+                "publisher": "yushan-lab/openfoam-cfd-minilab",
+                "source_family": "yushan-lab/openfoam-cfd-minilab results/logs/checkMesh.log",
+                "producer_version": "Exact public repository commit 5cbdecffe519f889975375fbc27c4ac04faf5907",
+                "language": "English or native literal codes",
+                "complexity": "CFD actual mesh execution output",
+                "class_id": "A01",
+                "slot": 2,
+                "publisher_git_blob": "47a8d4a5b65c606f3a7f0bd655b3375627fafede",
+                "oracle_file": "checkMesh.log.oracle.json",
+                "oracle_sha256": "d349867c87bcee1b3aba1de63ea3caf555a22402f7ac84cf624e18dac775a213",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "rate1-5.csv",
+                "sha256": "efabfbd6a22766e4a2e7540a07d1d9753412ffc407c86edf9c2d9308bbcae0ca",
+                "bytes": 346,
+                "source_url": "https://raw.githubusercontent.com/openenergydashboard/OED/2af1a9ce01c41b22f5a6c6929285168a3d8f90b5/src/server/data/unit/rate1-5.csv",
+                "publisher": "openenergydashboard/OED",
+                "source_family": "openenergydashboard/OED src/server/data/unit/rate1-5.csv",
+                "producer_version": "Exact public repository commit 2af1a9ce01c41b22f5a6c6929285168a3d8f90b5",
+                "language": "English or native literal codes",
+                "complexity": "Energy meter unit-rate data",
+                "class_id": "A02",
+                "slot": 1,
+                "publisher_git_blob": "67556b1def8542a97672a4518d153edd3aed84a9",
+                "oracle_file": "rate1-5.csv.oracle.json",
+                "oracle_sha256": "f95ef13cfd3eea5f478e1832e0b992a0b7ce47e8756934acca940b70704f723f",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "clothes_washer_duration_dist.csv",
+                "sha256": "2e162180ed98e8cd950e0ed8af78f1f14c30ecaf8cdfe4df6ac9bc3c0c65915e",
+                "bytes": 39825,
+                "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio-HPXML/1879e8f517b8c9926ee92168debb27f813da89f1/BuildResidentialScheduleFile/resources/clothes_washer_duration_dist.csv",
+                "publisher": "NatLabRockies/OpenStudio-HPXML",
+                "source_family": "NatLabRockies/OpenStudio-HPXML BuildResidentialScheduleFile/resources/clothes_washer_duration_dist.csv",
+                "producer_version": "Exact public repository commit 1879e8f517b8c9926ee92168debb27f813da89f1",
+                "language": "English or native literal codes",
+                "complexity": "Residential appliance schedule distribution",
+                "class_id": "A02",
+                "slot": 1,
+                "publisher_git_blob": "d82046d52f341edc04aa041c3d7714b5093845a6",
+                "oracle_file": "clothes_washer_duration_dist.csv.oracle.json",
+                "oracle_sha256": "f60f14249acd687a0a6d33571e7b7401e96b108fa5222387526bcaa2bca0694a",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "appliance_clothes_washer.tsv",
+                "sha256": "e4e5436bc17d296f3aa91e2515335a9c7bebbfe172932ce27b5d77b51a6e576e",
+                "bytes": 4295,
+                "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio-HPXML/1879e8f517b8c9926ee92168debb27f813da89f1/BuildResidentialHPXML/resources/options/appliance_clothes_washer.tsv",
+                "publisher": "NatLabRockies/OpenStudio-HPXML",
+                "source_family": "NatLabRockies/OpenStudio-HPXML BuildResidentialHPXML/resources/options/appliance_clothes_washer.tsv",
+                "producer_version": "Exact public repository commit 1879e8f517b8c9926ee92168debb27f813da89f1",
+                "language": "English or native literal codes",
+                "complexity": "Building energy model characteristic table",
+                "class_id": "A02",
+                "slot": 1,
+                "publisher_git_blob": "fa8aed847133e8d7aad2d5b84ed7497b3c699e53",
+                "oracle_file": "appliance_clothes_washer.tsv.oracle.json",
+                "oracle_sha256": "b8c65936ac93c06e2df8ac30309f6a606f35a0d2008c5449ba1720aab2fd65e5",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "C3S_SouthAfrica_Bathurst_18210301-18221130_ta.tsv",
+                "sha256": "d8e7fb296f3a81dc99a86394471762e65340411785ee60594fc1716d6f2cd0ee",
+                "bytes": 15091,
+                "source_url": "https://raw.githubusercontent.com/C3S-Data-Rescue-Lot1-WP3/Rescued-Data/5befa2fdf5889aad6194a35a3af2a0c1275a9957/SouthAfrica/data/formatted/C3S_SouthAfrica_Bathurst_18210301-18221130_ta.tsv",
+                "publisher": "C3S-Data-Rescue-Lot1-WP3/Rescued-Data",
+                "source_family": "C3S-Data-Rescue-Lot1-WP3/Rescued-Data SouthAfrica/data/formatted/C3S_SouthAfrica_Bathurst_18210301-18221130_ta.tsv",
+                "producer_version": "Exact public repository commit 5befa2fdf5889aad6194a35a3af2a0c1275a9957",
+                "language": "English or native literal codes",
+                "complexity": "Published meteorological engineering observations, SEF",
+                "class_id": "A02",
+                "slot": 1,
+                "publisher_git_blob": "4f19cd3d224901302b66c396870102b87661fb82",
+                "oracle_file": "C3S_SouthAfrica_Bathurst_18210301-18221130_ta.tsv.oracle.json",
+                "oracle_sha256": "8b1a78257795d38fd092f2fa71181899dfdc33a1ae2b4affb8cae1ff135fc8ce",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "SmallOffice_GHE_Input_v2.1.1_COP4.json",
+                "sha256": "6e7c0153155f0e8df0fb6cbaa2a964461c3226bb79754af3ebd09b8864feefd2",
+                "bytes": 176353,
+                "source_url": "https://raw.githubusercontent.com/arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner/dab8a146147f07e9f3b782317eabb2c1ed4761d1/ghedesigner/SmallOffice_GHE_Input_v2.1.1_COP4.json",
+                "publisher": "arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner",
+                "source_family": "arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner ghedesigner/SmallOffice_GHE_Input_v2.1.1_COP4.json",
+                "producer_version": "Exact public repository commit dab8a146147f07e9f3b782317eabb2c1ed4761d1",
+                "language": "English or native literal codes",
+                "complexity": "Office ground heat exchanger simulation model input",
+                "class_id": "A03",
+                "slot": 1,
+                "publisher_git_blob": "0790b86a511d81301430e41529b97dd475f4e3ac",
+                "oracle_file": "SmallOffice_GHE_Input_v2.1.1_COP4.json.oracle.json",
+                "oracle_sha256": "e738b1d16deab3c4ee29c41165faa1a2596eccae00a3c885f9769a12372b16c3",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "MaterialTemplates.json",
+                "sha256": "9ecedf8bbc14d72f920b70f86a79247789de69d3b6cba98c9d412c70d26e5c0c",
+                "bytes": 199194,
+                "source_url": "https://raw.githubusercontent.com/BIM2SIM/bim2sim/270cd0a36fa9cd0181503702dcb50f8e7f4bbf39/bim2sim/assets/enrichment/material/MaterialTemplates.json",
+                "publisher": "BIM2SIM/bim2sim",
+                "source_family": "BIM2SIM/bim2sim bim2sim/assets/enrichment/material/MaterialTemplates.json",
+                "producer_version": "Exact public repository commit 270cd0a36fa9cd0181503702dcb50f8e7f4bbf39",
+                "language": "English or native literal codes",
+                "complexity": "Building material engineering template data",
+                "class_id": "A03",
+                "slot": 1,
+                "publisher_git_blob": "b7ae4a76b5d0a3f8488f79e56eacb3049dd7ff05",
+                "oracle_file": "MaterialTemplates.json.oracle.json",
+                "oracle_sha256": "7fc77fe236fe9a0f961115a258a839e68865e1686855c643cd71e37606238458",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "building_config_example.yaml",
+                "sha256": "a8d6cca93fbb7e185af1babb19f0fe1288da55addb61c8b0874d554f8e3c6909",
+                "bytes": 6742,
+                "source_url": "https://raw.githubusercontent.com/google/digitalbuildings/128da7ce77543610cb80878506fee60f7cd298ae/tools/scoring/tests/samples/proposed/building_config_example.yaml",
+                "publisher": "google/digitalbuildings",
+                "source_family": "google/digitalbuildings tools/scoring/tests/samples/proposed/building_config_example.yaml",
+                "producer_version": "Exact public repository commit 128da7ce77543610cb80878506fee60f7cd298ae",
+                "language": "English or native literal codes",
+                "complexity": "Building automation engineering model",
+                "class_id": "A03",
+                "slot": 1,
+                "publisher_git_blob": "fc8793ed7816abd239503cc2e32b41f4ff6be51b",
+                "oracle_file": "building_config_example.yaml.oracle.json",
+                "oracle_sha256": "5fe11e943129a2abc1d5e65e05bf5486acc72fd47bfa93b3aef4788d7f540ba3",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "building.yml",
+                "sha256": "8f16a2a690ccfe8b14878bcab9197e376f942a703bbdf726eddf6435a50df3f0",
+                "bytes": 1047,
+                "source_url": "https://raw.githubusercontent.com/mitsustainabledesignlab/globi/b4f2dfa7b6b03b271c4a0e5e1b2096af2f43d2f8/examples/tutorial/building.yml",
+                "publisher": "mitsustainabledesignlab/globi",
+                "source_family": "mitsustainabledesignlab/globi examples/tutorial/building.yml",
+                "producer_version": "Exact public repository commit b4f2dfa7b6b03b271c4a0e5e1b2096af2f43d2f8",
+                "language": "English or native literal codes",
+                "complexity": "Building energy configuration",
+                "class_id": "A03",
+                "slot": 1,
+                "publisher_git_blob": "4f634f8bc35264bffd0a6c4c0e56ff2e6fc6f521",
+                "oracle_file": "building.yml.oracle.json",
+                "oracle_sha256": "3c91c430251004af73cd0f1b81e47f6a130a2bec26d3d3ffe8e1681ff80277bf",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "base-bldgtype-mf-whole-building-detailed-electric-panel.xml",
+                "sha256": "a833082dd9adb1a0e8ae7202c1e51e95b40f3bf09301363011b41e5cf6e0671d",
+                "bytes": 99997,
+                "source_url": "https://raw.githubusercontent.com/NatLabRockies/OpenStudio-HPXML/1879e8f517b8c9926ee92168debb27f813da89f1/workflow/sample_files/base-bldgtype-mf-whole-building-detailed-electric-panel.xml",
+                "publisher": "NatLabRockies/OpenStudio-HPXML",
+                "source_family": "NatLabRockies/OpenStudio-HPXML workflow/sample_files/base-bldgtype-mf-whole-building-detailed-electric-panel.xml",
+                "producer_version": "Exact public repository commit 1879e8f517b8c9926ee92168debb27f813da89f1",
+                "language": "English or native literal codes",
+                "complexity": "Whole-building residential detailed electrical panel model",
+                "class_id": "A04",
+                "slot": 1,
+                "publisher_git_blob": "80b0d3e7a0f6172391d5ba858efc639e236c9de0",
+                "oracle_file": "base-bldgtype-mf-whole-building-detailed-electric-panel.xml.oracle.json",
+                "oracle_sha256": "439a1713dc66de4fb9a425810b21c2aff44a33a642c283f434a8107cfe92db33",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "measure.xml",
+                "sha256": "ec678713b33d64b1fe9ccb5ea65bb72ffd2de67f7ec8c3bdd55049d44c056550",
+                "bytes": 47497,
+                "source_url": "https://raw.githubusercontent.com/arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner/dab8a146147f07e9f3b782317eabb2c1ed4761d1/measure/add_ideal_load_hourly_outputs/measure.xml",
+                "publisher": "arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner",
+                "source_family": "arijitsen-dipto/SmallOffice-EnergyPlus-GHEDesigner measure/add_ideal_load_hourly_outputs/measure.xml",
+                "producer_version": "Exact public repository commit dab8a146147f07e9f3b782317eabb2c1ed4761d1",
+                "language": "English or native literal codes",
+                "complexity": "OpenStudio model measure authored XML",
+                "class_id": "A04",
+                "slot": 1,
+                "publisher_git_blob": "8f9a9b9bc83f1f5cd251c8ba102a111ee643c885",
+                "oracle_file": "measure.xml.oracle.json",
+                "oracle_sha256": "52b1240b4af8a5739d19423f0490eb953d0476d2150807c423dfc2b9466f2b87",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              },
+              {
+                "file": "README.ar.md",
+                "sha256": "336532ee39998b373fd67b1ddd191107ffc08f2e98ce25f3c7a175b2e49f8f4a",
+                "bytes": 28301,
+                "source_url": "https://raw.githubusercontent.com/datadrivenconstruction/cad2data-Revit-IFC-DWG-DGN/c7477eefbc6684749533a324c9447d9622215fec/README.ar.md",
+                "publisher": "datadrivenconstruction/cad2data-Revit-IFC-DWG-DGN",
+                "source_family": "datadrivenconstruction/cad2data-Revit-IFC-DWG-DGN Arabic CAD/BIM interoperability guide",
+                "producer_version": "Exact public repository commit c7477eefbc6684749533a324c9447d9622215fec",
+                "language": "Arabic and English",
+                "complexity": "Genuine Arabic BIM interoperability documentation",
+                "class_id": "A01",
+                "slot": 1,
+                "publisher_git_blob": "70d98fa7e701ef07a2eb8cbfb0f07fa2aba573d0",
+                "oracle_file": "README.ar.md.oracle.json",
+                "oracle_sha256": "5a5a1350209b1614fcda3fcea4269501035d063ab3c1728e1868b842c7d35cab",
+                "oracle_scope": "Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.",
+                "independence_audit": "Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers."
+              }
+            ]
+          },
+          "freeze_sha256": "c34fe3b83a3fee680c627d4679d0af3f80997d2580d6181f4c55060b122e41cc",
+          "first_holdout": {
+            "sources": [
+              {
+                "file": "C3S_SouthAfrica_inventory.txt",
+                "source_sha256": "4e1ed78b89847382d28f7a2ffc7d5c7a80b275604e0b8d11a01c3e321b62b632",
+                "native_records": 13,
+                "scoped_literal_items": 13,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 13,
+                    "observed": 13,
+                    "correct": 13,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 446,
+                  "correct_position_covered": 0,
+                  "missing": 446,
+                  "recall_pct": 0.0,
+                  "emitted_blocks": 1,
+                  "exact_blocks": 0,
+                  "block_precision_pct": 0.0,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 1-14, chars 1-527",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 1
+              },
+              {
+                "file": "tmplModel.txt",
+                "source_sha256": "a2a5b31bf66c74f3373c99713bb629b6e6ee552d98031d99da44b8ef8b3a04c5",
+                "native_records": 45,
+                "scoped_literal_items": 45,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 45,
+                    "observed": 45,
+                    "correct": 45,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 1109,
+                  "correct_position_covered": 1109,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 2,
+                  "exact_blocks": 2,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 2
+              },
+              {
+                "file": "overheating_metrics.md",
+                "source_sha256": "4e8da75abddd49462bba61b00d45c1947ee68281a4d1cfd32ce107cdfd943420",
+                "native_records": 218,
+                "scoped_literal_items": 218,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 218,
+                    "observed": 218,
+                    "correct": 218,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 11612,
+                  "correct_position_covered": 8980,
+                  "missing": 2632,
+                  "recall_pct": 77.33379262831554,
+                  "emitted_blocks": 17,
+                  "exact_blocks": 12,
+                  "block_precision_pct": 70.58823529411765,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 1-13, chars 1-1000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 57-69, chars 4501-5500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 139-157, chars 9001-10000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 207-218, chars 13501-14500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 218-219, chars 14401-14517",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 17
+              },
+              {
+                "file": "attribute.md",
+                "source_sha256": "9284278a4a12187fcdbf8aad3588a2fd4938a74aba689ea885756976a09fb58a",
+                "native_records": 133,
+                "scoped_literal_items": 133,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 133,
+                    "observed": 133,
+                    "correct": 133,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 4570,
+                  "correct_position_covered": 3161,
+                  "missing": 1409,
+                  "recall_pct": 69.16849015317287,
+                  "emitted_blocks": 7,
+                  "exact_blocks": 4,
+                  "block_precision_pct": 57.142857142857146,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 15-40, chars 901-1900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 99-131, chars 4501-5500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 128-134, chars 5401-5551",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 7
+              },
+              {
+                "file": "mb-001c.log",
+                "source_sha256": "fe1868de6b09a51eeab779f7962927702092a18c8e502f338199cac818c1fa60",
+                "native_records": 72,
+                "scoped_literal_items": 72,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 72,
+                    "observed": 72,
+                    "correct": 72,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 9830,
+                  "correct_position_covered": 8969,
+                  "missing": 861,
+                  "recall_pct": 91.2410986775178,
+                  "emitted_blocks": 11,
+                  "exact_blocks": 10,
+                  "block_precision_pct": 90.9090909090909,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 65-73, chars 9001-9974",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 11
+              },
+              {
+                "file": "checkMesh.log",
+                "source_sha256": "a1f0e2d51618cff92b8014110dd9c56f9a31d59954d7db6cbe1c6ca908e50da1",
+                "native_records": 84,
+                "scoped_literal_items": 84,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 84,
+                    "observed": 84,
+                    "correct": 84,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 2039,
+                  "correct_position_covered": 768,
+                  "missing": 1271,
+                  "recall_pct": 37.665522314860226,
+                  "emitted_blocks": 4,
+                  "exact_blocks": 1,
+                  "block_precision_pct": 25.0,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 21-60, chars 901-1900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 59-76, chars 1801-2800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 74-85, chars 2701-2949",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 4
+              },
+              {
+                "file": "rate1-5.csv",
+                "source_sha256": "efabfbd6a22766e4a2e7540a07d1d9753412ffc407c86edf9c2d9308bbcae0ca",
+                "native_records": 8,
+                "scoped_literal_items": 32,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "row_identity_and_physical_span": {
+                    "expected": 8,
+                    "observed": 8,
+                    "correct": 8,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "literal_cells": {
+                    "expected": 24,
+                    "observed": 24,
+                    "correct": 24,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 324,
+                  "correct_position_covered": 0,
+                  "missing": 324,
+                  "recall_pct": 0.0,
+                  "emitted_blocks": 1,
+                  "exact_blocks": 0,
+                  "block_precision_pct": 0.0,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 1-9, chars 1-346",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 1
+              },
+              {
+                "file": "clothes_washer_duration_dist.csv",
+                "source_sha256": "2e162180ed98e8cd950e0ed8af78f1f14c30ecaf8cdfe4df6ac9bc3c0c65915e",
+                "native_records": 93,
+                "scoped_literal_items": 19962,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "row_identity_and_physical_span": {
+                    "expected": 93,
+                    "observed": 93,
+                    "correct": 93,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "literal_cells": {
+                    "expected": 19869,
+                    "observed": 19869,
+                    "correct": 19869,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 39732,
+                  "correct_position_covered": 39608,
+                  "missing": 124,
+                  "recall_pct": 99.68790899023458,
+                  "emitted_blocks": 45,
+                  "exact_blocks": 44,
+                  "block_precision_pct": 97.77777777777777,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 93-94, chars 39601-39825",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 45
+              },
+              {
+                "file": "appliance_clothes_washer.tsv",
+                "source_sha256": "e4e5436bc17d296f3aa91e2515335a9c7bebbfe172932ce27b5d77b51a6e576e",
+                "native_records": 42,
+                "scoped_literal_items": 504,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "row_identity_and_physical_span": {
+                    "expected": 42,
+                    "observed": 42,
+                    "correct": 42,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "literal_cells": {
+                    "expected": 462,
+                    "observed": 462,
+                    "correct": 462,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 3560,
+                  "correct_position_covered": 1696,
+                  "missing": 1864,
+                  "recall_pct": 47.640449438202246,
+                  "emitted_blocks": 5,
+                  "exact_blocks": 2,
+                  "block_precision_pct": 40.0,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 9-19, chars 901-1900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 28-38, chars 2701-3700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 36-43, chars 3601-4295",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 5
+              },
+              {
+                "file": "C3S_SouthAfrica_Bathurst_18210301-18221130_ta.tsv",
+                "source_sha256": "d8e7fb296f3a81dc99a86394471762e65340411785ee60594fc1716d6f2cd0ee",
+                "native_records": 350,
+                "scoped_literal_items": 3078,
+                "chunks": 2,
+                "all_match": true,
+                "category_metrics": {
+                  "row_identity_and_physical_span": {
+                    "expected": 350,
+                    "observed": 350,
+                    "correct": 350,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "literal_cells": {
+                    "expected": 2728,
+                    "observed": 2728,
+                    "correct": 2728,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 12360,
+                  "correct_position_covered": 8420,
+                  "missing": 3940,
+                  "recall_pct": 68.12297734627832,
+                  "emitted_blocks": 17,
+                  "exact_blocks": 11,
+                  "block_precision_pct": 64.70588235294117,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 57-80, chars 1801-2800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 78-100, chars 2701-3700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 98-120, chars 3601-4600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 217-239, chars 9001-10000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 296-318, chars 12601-13600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 335-351, chars 14401-15091",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 17
+              },
+              {
+                "file": "SmallOffice_GHE_Input_v2.1.1_COP4.json",
+                "source_sha256": "6e7c0153155f0e8df0fb6cbaa2a964461c3226bb79754af3ebd09b8864feefd2",
+                "native_records": 8810,
+                "scoped_literal_items": 8810,
+                "chunks": 36,
+                "all_match": true,
+                "category_metrics": {
+                  "typed_node_and_path": {
+                    "expected": 8810,
+                    "observed": 8810,
+                    "correct": 8810,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 79507,
+                  "correct_position_covered": 17911,
+                  "missing": 61596,
+                  "recall_pct": 22.527576188260152,
+                  "emitted_blocks": 196,
+                  "exact_blocks": 40,
+                  "block_precision_pct": 20.408163265306122,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 42-88, chars 901-1900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 83-128, chars 1801-2800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 123-169, chars 2701-3700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 165-211, chars 3601-4600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 207-253, chars 4501-5500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 249-294, chars 5401-6400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 290-334, chars 6301-7300",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 329-374, chars 7201-8200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 369-419, chars 8101-9100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 414-459, chars 9001-10000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 454-499, chars 9901-10900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 494-541, chars 10801-11800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 537-584, chars 11701-12700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 580-627, chars 12601-13600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 621-668, chars 13501-14500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 663-709, chars 14401-15400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 757-803, chars 16201-17200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 798-849, chars 17101-18100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 843-897, chars 18001-19000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 891-940, chars 18901-19900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 975-1019, chars 20701-21700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1014-1058, chars 21601-22600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1054-1099, chars 22501-23500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1095-1140, chars 23401-24400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1135-1185, chars 24301-25300",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1224-1279, chars 26101-27100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1315-1362, chars 27901-28900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1357-1408, chars 28801-29800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1402-1455, chars 29701-30700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1450-1497, chars 30601-31600",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 196
+              },
+              {
+                "file": "MaterialTemplates.json",
+                "source_sha256": "9ecedf8bbc14d72f920b70f86a79247789de69d3b6cba98c9d412c70d26e5c0c",
+                "native_records": 6850,
+                "scoped_literal_items": 6850,
+                "chunks": 28,
+                "all_match": true,
+                "category_metrics": {
+                  "typed_node_and_path": {
+                    "expected": 6850,
+                    "observed": 6850,
+                    "correct": 6850,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 119091,
+                  "correct_position_covered": 53776,
+                  "missing": 65315,
+                  "recall_pct": 45.155385377568415,
+                  "emitted_blocks": 222,
+                  "exact_blocks": 93,
+                  "block_precision_pct": 41.891891891891895,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 1-39, chars 1-1000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 33-78, chars 901-1900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 74-122, chars 1801-2800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 117-162, chars 2701-3700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 159-206, chars 3601-4600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 201-247, chars 4501-5500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 284-331, chars 6301-7300",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 367-417, chars 8101-9100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 411-452, chars 9001-10000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 449-490, chars 9901-10900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 486-529, chars 10801-11800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 562-600, chars 12601-13600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 595-635, chars 13501-14500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 631-668, chars 14401-15400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 771-816, chars 18001-19000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 811-852, chars 18901-19900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 851-882, chars 19801-20800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 879-911, chars 20701-21700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 942-985, chars 22501-23500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 981-1020, chars 23401-24400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1016-1060, chars 24301-25300",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1057-1100, chars 25201-26200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1096-1134, chars 26101-27100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1160-1199, chars 27901-28900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1193-1236, chars 28801-29800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1231-1272, chars 29701-30700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1269-1305, chars 30601-31600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1301-1338, chars 31501-32500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1335-1373, chars 32401-33400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1409-1453, chars 34201-35200",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 222
+              },
+              {
+                "file": "building_config_example.yaml",
+                "source_sha256": "a8d6cca93fbb7e185af1babb19f0fe1288da55addb61c8b0874d554f8e3c6909",
+                "native_records": 390,
+                "scoped_literal_items": 246,
+                "chunks": 2,
+                "all_match": true,
+                "category_metrics": {
+                  "source_scalar_type_value_span": {
+                    "expected": 244,
+                    "observed": 244,
+                    "correct": 244,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "source_container_document_counts": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 5467,
+                  "correct_position_covered": 2309,
+                  "missing": 3158,
+                  "recall_pct": 42.23522955917322,
+                  "emitted_blocks": 8,
+                  "exact_blocks": 3,
+                  "block_precision_pct": 37.5,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 23-48, chars 901-1900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 93-121, chars 3601-4600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 118-144, chars 4501-5500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 143-167, chars 5401-6400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 162-181, chars 6301-6742",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 8
+              },
+              {
+                "file": "building.yml",
+                "source_sha256": "8f16a2a690ccfe8b14878bcab9197e376f942a703bbdf726eddf6435a50df3f0",
+                "native_records": 43,
+                "scoped_literal_items": 37,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "source_scalar_type_value_span": {
+                    "expected": 35,
+                    "observed": 35,
+                    "correct": 35,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "source_container_document_counts": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 915,
+                  "correct_position_covered": 0,
+                  "missing": 915,
+                  "recall_pct": 0.0,
+                  "emitted_blocks": 2,
+                  "exact_blocks": 0,
+                  "block_precision_pct": 0.0,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 1-19, chars 1-1000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 15-20, chars 901-1047",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 2
+              },
+              {
+                "file": "base-bldgtype-mf-whole-building-detailed-electric-panel.xml",
+                "source_sha256": "a833082dd9adb1a0e8ae7202c1e51e95b40f3bf09301363011b41e5cf6e0671d",
+                "native_records": 1992,
+                "scoped_literal_items": 2404,
+                "chunks": 8,
+                "all_match": true,
+                "category_metrics": {
+                  "node_tag_text_tail": {
+                    "expected": 1992,
+                    "observed": 1992,
+                    "correct": 1992,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "ordered_attributes": {
+                    "expected": 411,
+                    "observed": 411,
+                    "correct": 411,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "namespace_declarations": {
+                    "expected": 1,
+                    "observed": 1,
+                    "correct": 1,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 67971,
+                  "correct_position_covered": 38971,
+                  "missing": 29000,
+                  "recall_pct": 57.33474570037222,
+                  "emitted_blocks": 111,
+                  "exact_blocks": 60,
+                  "block_precision_pct": 54.054054054054056,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 24-52, chars 901-1900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 119-144, chars 4501-5500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 166-189, chars 6301-7300",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 187-211, chars 7201-8200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 231-256, chars 9001-10000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 254-282, chars 9901-10900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 350-375, chars 13501-14500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 372-397, chars 14401-15400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 438-467, chars 17101-18100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 489-524, chars 18901-19900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 588-611, chars 22501-23500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 609-635, chars 23401-24400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 634-658, chars 24301-25300",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 676-701, chars 26101-27100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 699-725, chars 27001-28000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 771-801, chars 29701-30700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 798-820, chars 30601-31600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 883-906, chars 34201-35200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 905-932, chars 35101-36100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 953-983, chars 36901-37900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1079-1106, chars 41401-42400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1200-1222, chars 45901-46900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1264-1289, chars 48601-49600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1309-1337, chars 50401-51400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1359-1393, chars 52201-53200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1390-1412, chars 53101-54100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1507-1535, chars 57601-58600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1533-1561, chars 58501-59500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1603-1626, chars 61201-62200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1624-1648, chars 62101-63100",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 111
+              },
+              {
+                "file": "measure.xml",
+                "source_sha256": "ec678713b33d64b1fe9ccb5ea65bb72ffd2de67f7ec8c3bdd55049d44c056550",
+                "native_records": 1214,
+                "scoped_literal_items": 1214,
+                "chunks": 5,
+                "all_match": true,
+                "category_metrics": {
+                  "node_tag_text_tail": {
+                    "expected": 1214,
+                    "observed": 1214,
+                    "correct": 1214,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "ordered_attributes": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "namespace_declarations": {
+                    "expected": 0,
+                    "observed": 0,
+                    "correct": 0,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": null,
+                    "precision_pct": null,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 37145,
+                  "correct_position_covered": 20885,
+                  "missing": 16260,
+                  "recall_pct": 56.22560236909409,
+                  "emitted_blocks": 53,
+                  "exact_blocks": 28,
+                  "block_precision_pct": 52.83018867924528,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 27-61, chars 1801-2800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 57-91, chars 2701-3700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 89-123, chars 3601-4600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 119-153, chars 4501-5500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 211-245, chars 7201-8200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 334-369, chars 10801-11800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 365-398, chars 11701-12700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 396-430, chars 12601-13600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 426-454, chars 13501-14500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 478-508, chars 15301-16300",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 672-701, chars 21601-22600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 725-758, chars 23401-24400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 782-814, chars 25201-26200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 810-840, chars 26101-27100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 838-869, chars 27001-28000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 864-896, chars 27901-28900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 923-950, chars 29701-30700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1032-1062, chars 33301-34300",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1058-1092, chars 34201-35200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1146-1176, chars 36901-37900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1174-1206, chars 37801-38800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1232-1262, chars 39601-40600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1259-1291, chars 40501-41500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1343-1374, chars 43201-44200",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 1463-1488, chars 46801-47497",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 53
+              },
+              {
+                "file": "README.ar.md",
+                "source_sha256": "336532ee39998b373fd67b1ddd191107ffc08f2e98ce25f3c7a175b2e49f8f4a",
+                "native_records": 348,
+                "scoped_literal_items": 348,
+                "chunks": 2,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 348,
+                    "observed": 348,
+                    "correct": 348,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 18370,
+                  "correct_position_covered": 10102,
+                  "missing": 8268,
+                  "recall_pct": 54.99183451279259,
+                  "emitted_blocks": 24,
+                  "exact_blocks": 12,
+                  "block_precision_pct": 50.0,
+                  "wrong_blocks": [
+                    {
+                      "heading": "Lines 1-15, chars 1-1000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 28-46, chars 1801-2800",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 44-55, chars 2701-3700",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 54-71, chars 3601-4600",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 83-90, chars 5401-6400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 127-150, chars 9001-10000",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 149-165, chars 9901-10900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 227-240, chars 13501-14500",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 239-259, chars 14401-15400",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 283-301, chars 17101-18100",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 312-330, chars 18901-19900",
+                      "reason": "range, line or text mismatch"
+                    },
+                    {
+                      "heading": "Lines 338-349, chars 20701-21077",
+                      "reason": "range, line or text mismatch"
+                    }
+                  ]
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 24
+              }
+            ],
+            "restore_exact_chunks": 93,
+            "oracle_sha256": "9708b187fd6f4cd4c03de9f6d2245a2734f25767f58441e9d080640651a8d531"
+          },
+          "whole_first": {
+            "expected": 44050,
+            "observed": 44050,
+            "correct": 44050,
+            "index_expected": 414048,
+            "index_correct": 216665,
+            "index_blocks": 726,
+            "index_blocks_exact": 322
+          },
+          "first_restore": "All 17 source archives, 93 literal chunks, raw text pages and all index rows restored exactly; SQLite integrity and FK checks passed. Source matching is not engineering facts.",
+          "root_cause": "Of 726 emitted retrieval spans, 322 exact, 404 mismatched. Every one of 404 mismatches equals exact declared source slice.strip(); no missing content in raw source. DatabaseManager intentionally strips outer whitespace for search index, old headings were computed before stripping. First sealed score 216,665/414,048 nonwhitespace characters qualified against exact source ranges (52.33%); 322/726 exact block precision (44.35%). This is a citation position defect, not lost raw extraction.",
+          "code_fix": "Single shared literal source index helper computes headings after trimming, linear line tracking; existing database trim semantic unchanged. Exact source byte equivalence from saved decoded text and declared BOM/encoding before one-time reindex of older accepted source versions without re-extraction. Marker prevents repeating accepted index. No retest of the frozen cohort after correction.",
+          "development_regression": {
+            "sources": [
+              {
+                "file": "project.yaml",
+                "source_sha256": "0f3055434ece1406210a7c1c8872abe54e90d9aa5cf8509f30d44d40ceed8efb",
+                "native_records": 125,
+                "scoped_literal_items": 119,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "source_scalar_type_value_span": {
+                    "expected": 117,
+                    "observed": 117,
+                    "correct": 117,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "source_container_document_counts": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 13895,
+                  "correct_position_covered": 13895,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 22,
+                  "exact_blocks": 22,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 22
+              },
+              {
+                "file": "designbuilder_gb.xml",
+                "source_sha256": "2b8bef56ac1ab5b56b3db2bf5b18228150228f201456b4a050d91b9eb20a8e12",
+                "native_records": 8017,
+                "scoped_literal_items": 8944,
+                "chunks": 33,
+                "all_match": true,
+                "category_metrics": {
+                  "node_tag_text_tail": {
+                    "expected": 8017,
+                    "observed": 8017,
+                    "correct": 8017,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "ordered_attributes": {
+                    "expected": 926,
+                    "observed": 926,
+                    "correct": 926,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "namespace_declarations": {
+                    "expected": 1,
+                    "observed": 1,
+                    "correct": 1,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 266498,
+                  "correct_position_covered": 266498,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 373,
+                  "exact_blocks": 373,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 373
+              },
+              {
+                "file": "HEAT_PUMPS.csv",
+                "source_sha256": "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
+                "native_records": 11,
+                "scoped_literal_items": 264,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "row_identity_and_physical_span": {
+                    "expected": 11,
+                    "observed": 11,
+                    "correct": 11,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "literal_cells": {
+                    "expected": 253,
+                    "observed": 253,
+                    "correct": 253,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 1662,
+                  "correct_position_covered": 1662,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 2,
+                  "exact_blocks": 2,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 2
+              },
+              {
+                "file": "bathybase_summary.tsv",
+                "source_sha256": "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
+                "native_records": 1323,
+                "scoped_literal_items": 9261,
+                "chunks": 6,
+                "all_match": true,
+                "category_metrics": {
+                  "row_identity_and_physical_span": {
+                    "expected": 1323,
+                    "observed": 1323,
+                    "correct": 1323,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "literal_cells": {
+                    "expected": 7938,
+                    "observed": 7938,
+                    "correct": 7938,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 69379,
+                  "correct_position_covered": 69379,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 87,
+                  "exact_blocks": 87,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 87
+              },
+              {
+                "file": "national_baseline.yml",
+                "source_sha256": "4efccb7cc88b5c818b757a4900d442dfefc93011afb50d83c825dc42f835bb11",
+                "native_records": 127,
+                "scoped_literal_items": 96,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "source_scalar_type_value_span": {
+                    "expected": 93,
+                    "observed": 93,
+                    "correct": 93,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  },
+                  "source_container_document_counts": {
+                    "expected": 3,
+                    "observed": 3,
+                    "correct": 3,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 2890,
+                  "correct_position_covered": 2890,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 4,
+                  "exact_blocks": 4,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 4
+              },
+              {
+                "file": "run.log",
+                "source_sha256": "6c1f7da6bad2f63f8abc2618c5f430c675926da2a96df55c7965a2b719f1197a",
+                "native_records": 2,
+                "scoped_literal_items": 2,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 2,
+                    "observed": 2,
+                    "correct": 2,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 260,
+                  "correct_position_covered": 260,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 1,
+                  "exact_blocks": 1,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 1
+              },
+              {
+                "file": "Text.txt",
+                "source_sha256": "854e138facbe49028e8b4008d65a7e4ef9174aa5bba692799f858a7e1fdf6938",
+                "native_records": 38,
+                "scoped_literal_items": 38,
+                "chunks": 1,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 38,
+                    "observed": 38,
+                    "correct": 38,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 1021,
+                  "correct_position_covered": 1021,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 2,
+                  "exact_blocks": 2,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 2
+              },
+              {
+                "file": "program_type_office.json",
+                "source_sha256": "a58db9c725c392da692828f6c405360cdf03b2a940a6a73af04a32126dae5427",
+                "native_records": 961,
+                "scoped_literal_items": 961,
+                "chunks": 4,
+                "all_match": true,
+                "category_metrics": {
+                  "typed_node_and_path": {
+                    "expected": 961,
+                    "observed": 961,
+                    "correct": 961,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 12871,
+                  "correct_position_covered": 12871,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 46,
+                  "exact_blocks": 46,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 46
+              },
+              {
+                "file": "04-demand-forecasting.md",
+                "source_sha256": "e3a7a3553895ed78295fcc6dafeeb5df68437d8ff8952536f14115383e43d27c",
+                "native_records": 405,
+                "scoped_literal_items": 405,
+                "chunks": 2,
+                "all_match": true,
+                "category_metrics": {
+                  "line_value_and_location": {
+                    "expected": 405,
+                    "observed": 405,
+                    "correct": 405,
+                    "missing_or_wrong": 0,
+                    "unexpected_or_wrong": 0,
+                    "recall_pct": 100.0,
+                    "precision_pct": 100.0,
+                    "mismatched_ids": [],
+                    "unexpected_ids": []
+                  }
+                },
+                "index_coverage": {
+                  "expected_nonwhitespace_characters": 13353,
+                  "correct_position_covered": 13353,
+                  "missing": 0,
+                  "recall_pct": 100.0,
+                  "emitted_blocks": 18,
+                  "exact_blocks": 18,
+                  "block_precision_pct": 100.0,
+                  "wrong_blocks": []
+                },
+                "raw_decoded_text_exact": true,
+                "inspector_visible": true,
+                "block_count": 18
+              }
+            ],
+            "restore_exact_chunks": 50,
+            "oracle_sha256": "d34c23b946df53699d5a4417a26262ef737095354b0997df56047c3e2671fb3e"
+          },
+          "whole_development_regression": {
+            "expected": 20090,
+            "observed": 20090,
+            "correct": 20090,
+            "index_expected": 381829,
+            "index_correct": 381829,
+            "index_blocks": 555,
+            "index_blocks_exact": 555
+          },
+          "focused_tests": {
+            "passed": 13,
+            "skips": 0,
+            "scope": "Existing nine-format regression and distinct synthetic exact trim/Unicode/long-line case; mounted old index repair preserves native records and does not create new extraction run."
+          },
+          "remaining": "New sealed index verification on different sources for all nine routes; fill original required UTF16/Windows125x genuine source, CRLF/multiline CSV/TSV, duplicate-key/alias/multidoc and non-ASCII/mixed XML source variant slots. Existing controlled regression preserved; csv-spectrum control attempted but raw URL 404 so no result. YAML alias/etc synthetic EV297 tests not new engineering publisher. Arabic UTF8 BIM documentation now independently verified raw literal; 17 real sources across all nine routes.",
+          "reproducibility": {
+            "verifier_source": "import hashlib,json,pathlib,csv,io,collections,sqlite3,shutil\nfrom xml.dom import minidom,Node\nimport yaml\nP=pathlib.Path('/tmp/ev298')\nsha=lambda b:hashlib.sha256(b).hexdigest()\ndef scan(path):\n text=path.read_bytes().decode('utf-8');ext=path.suffix\n if ext in ('.txt','.md','.log'):\n  pos=offset=0;rows=[]\n  for i,line in enumerate(text.splitlines(keepends=True),1):\n   size=len(line.encode('utf-8'));rows.append({'line':i,'char_span':[pos,pos+len(line)],'byte_span':[offset,offset+size],'text':line});pos+=len(line);offset+=size\n  return {'lines':rows}\n if ext in ('.csv','.tsv'):\n  reader=csv.reader(io.StringIO(text,newline=''),delimiter=',' if ext=='.csv' else '\\t',strict=True)\n  rows=[];prev=0\n  for i,r in enumerate(reader,1):\n   rows.append({'row':i,'line_start':prev+1,'line_end':reader.line_num,'cells':r});prev=reader.line_num\n  return {'rows':rows}\n if ext=='.json':\n  class Number(str):pass\n  obj=json.loads(text,parse_int=Number,parse_float=Number)\n  vals=[]\n  def visit(x,path):\n   if isinstance(x,dict):\n    vals.append({'path':path,'kind':'object','member_count':len(x)})\n    for i,(k,v) in enumerate(x.items()):visit(v,path+[{'member':i,'key':k}])\n   elif isinstance(x,list):\n    vals.append({'path':path,'kind':'array','member_count':len(x)})\n    for i,v in enumerate(x):visit(v,path+[{'index':i}])\n   else:\n    kind='number' if isinstance(x,Number) else 'boolean' if type(x)==bool else 'null' if x is None else 'string'\n    vals.append({'path':path,'kind':kind,'value':str(x) if kind=='number' else x})\n  visit(obj,[]);return {'nodes':vals}\n if ext in ('.yaml','.yml'):\n  # Independent composed nodes rather than application event projection.\n  scalars=[];starts=collections.Counter()\n  def visit(x):\n   if isinstance(x,yaml.ScalarNode):\n    scalars.append([x.value,x.tag,x.start_mark.index,x.end_mark.index])\n   elif isinstance(x,yaml.MappingNode):\n    starts['MappingStartEvent']+=1\n    for k,v in x.value:visit(k);visit(v)\n   elif isinstance(x,yaml.SequenceNode):\n    starts['SequenceStartEvent']+=1\n    for v in x.value:visit(v)\n  for doc in yaml.compose_all(text,Loader=yaml.SafeLoader):\n   starts['DocumentStartEvent']+=1\n   if doc is not None:visit(doc)\n  return {'scalars':scalars,'starts':dict(starts)}\n if ext=='.xml':\n  rows=[]\n  def name(n):return '{'+n.namespaceURI+'}'+n.localName if n.namespaceURI else n.tagName if n.nodeType==Node.ELEMENT_NODE else n.name\n  def visit(n,path):\n   attributes=[];ns=[]\n   for a in n.attributes.values():\n    if a.namespaceURI=='http://www.w3.org/2000/xmlns/':ns.append(['' if a.name=='xmlns' else a.localName,a.value])\n    else:attributes.append([name(a),a.value])\n   row={'path':path,'tag':name(n),'attributes':attributes,'namespaces':ns,'text':None,'tail':None};rows.append(row)\n   tail_target=None;ix=0\n   for c in n.childNodes:\n    if c.nodeType==Node.ELEMENT_NODE:\n     tail_target=visit(c,path+[ix]);ix+=1\n    elif c.nodeType in (Node.TEXT_NODE,Node.CDATA_SECTION_NODE):\n     dest=tail_target or row;k='tail' if tail_target is not None else 'text';dest[k]=(dest[k] or '')+c.data\n   return row\n  visit(minidom.parseString(path.read_bytes()).documentElement,[]);return {'nodes':rows}\n\nimport datetime,sys\nsources=json.loads((P/'sources.json').read_text())\ndef categories(expected,ext):\n def key(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'))\n if ext in ('.txt','.md','.log'):\n  return {'line_value_and_location':{str(x['line']):x for x in expected['lines']}}\n if ext in ('.csv','.tsv'):\n  rows=expected['rows'];return {'row_identity_and_physical_span':{str(x['row']):{k:v for k,v in x.items() if k!='cells'} for x in rows},\n    'literal_cells':{f'{x[\"row\"]}:{j+1}':v for x in rows for j,v in enumerate(x['cells'])}}\n if ext=='.json':\n  return {'typed_node_and_path':{key(x['path']):x for x in expected['nodes']}}\n if ext in ('.yaml','.yml'):\n  return {'source_scalar_type_value_span':{f'{x[2]}:{x[3]}':x for x in expected['scalars']},'source_container_document_counts':expected['starts']}\n if ext=='.xml':\n  rows=expected['nodes'];return {'node_tag_text_tail':{key(x['path']):[x['tag'],x['text'],x['tail']] for x in rows},\n    'ordered_attributes':{key(x['path'])+':'+str(i):a for x in rows for i,a in enumerate(x['attributes'])},\n    'namespace_declarations':{key(x['path'])+':'+str(i):v for x in rows for i,v in enumerate(x['namespaces'])}}\ndef score(a,b):\n hits=sum(k in b and b[k]==v for k,v in a.items())\n return {'expected':len(a),'observed':len(b),'correct':hits,'missing_or_wrong':len(a)-hits,'unexpected_or_wrong':len(b)-hits,'recall_pct':100*hits/len(a) if a else None,'precision_pct':100*hits/len(b) if b else None,\n 'mismatched_ids':[k for k,v in a.items() if k not in b or b[k]!=v][:10],'unexpected_ids':[k for k in b if k not in a][:10]}\nif sys.argv[1]=='freeze':\n g=json.load(open('benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json'))['general_qualification']['qualification_matrix_v2']\n prior={q['sha256'] for q in g['inventory']['prior_receipt_index']}|set(g['inventory']['prior_observed_source_sha_exclusion'])\n oracle={};batch=[]\n for f in sources:\n  p=P/'corpus'/f['file'];assert sha(p.read_bytes())==f['sha256'] and p.stat().st_size==f['bytes'] and f['sha256'] not in prior\n  text=p.read_bytes().decode('utf-8');expected=scan(p)\n  oracle[p.name]={'source_sha256':f['sha256'],'expected':expected,'text_sha256':sha(text.encode()),'categories':categories(expected,p.suffix)}\n  of=p.with_name(p.name+'.oracle.json');of.write_text(json.dumps(oracle[p.name],ensure_ascii=False,indent=2)+'\\n')\n  batch.append({**f,'oracle_file':of.name,'oracle_sha256':sha(of.read_bytes()),'oracle_scope':'Whole original source literal records, scalar values and logical/physical locations, independent source parser before application mount. Text and chars checked separately. UTF-8 source; controls not counted as independent engineering publishers.',\n    'independence_audit':'Source repository/author family and SHA not in previous structured-development source families; exact Git blob for engineering sources. CSV-spectrum explicit conformance controls, not AECO publishers.'})\n (P/'oracle.json').write_text(json.dumps(oracle,ensure_ascii=False,indent=2))\n (P/'batch.json').write_text(json.dumps({'schema':'serapeum.qualification.batch/v1','purpose':'holdout','frozen_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'inputs':batch},indent=2)+'\\n')\n print('FROZEN',sha((P/'oracle.json').read_bytes()),sha((P/'batch.json').read_bytes()),len(batch),flush=True)\n sys.exit(0)\noracle=json.loads((P/'oracle.json').read_text())\nbatch=json.loads((P/'batch.json').read_text())\nfor f in batch['inputs']:\n p=P/'corpus'/f['file'];of=P/'corpus'/f['oracle_file'];assert sha(p.read_bytes())==f['sha256'] and sha(of.read_bytes())==f['oracle_sha256'] and json.loads(of.read_text())==oracle[p.name]\nfrom tools.benchmark_new_structured_corpus import index_coverage\nfrom src.tests.test_real_legacy_office import run_ingest\nfrom src.application.services.project_backup import create_backup,restore_backup\nfrom src.application.services.file_inspector_presentation import resolve_inspector_version,build_versioned_inspector_payload\nroot=P/'project';root.mkdir()\npaths=[]\nfor f in sources:\n p=root/f['file'];shutil.copy2(P/'corpus'/f['file'],p);paths.append(p)\ndb=run_ingest(root,paths)\nresult=[]\nfor name,o in oracle.items():\n vid=o['source_sha256'];info=json.loads(db.execute('select diagnostics_json from extraction_runs where file_version_id=?',(vid,)).fetchone()[0]);m=info['structured_literal_source']\n assert m['source_sha256']==vid\n raw=db.execute(\"select ordinal,raw_json,derivative_sha256 from native_reader_records where file_version_id=? and record_type='structured_literal_source_chunk' order by ordinal\",(vid,)).fetchall()\n assert len(raw)==m['chunks'];a=[];total=0\n for i,row,digest in raw:\n  x=json.loads(row);assert x['chunk']==i and x['source_sha256']==vid and x['first_item']==len(a)\n  enc=json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode()\n  assert sha(enc)==digest;total+=len(enc);a+=x['items']\n assert len(a)==m['items'] and total==m['encoded_bytes']\n expected=o['expected'];ext=pathlib.Path(name).suffix\n if ext in ('.yaml','.yml'):\n  observed={'scalars':[[x['value'],x['scalar_tag'],*x['char_span']] for x in a if x['event']=='ScalarEvent'],\n            'starts':dict(collections.Counter(x['event'] for x in a if x['event'] in ('MappingStartEvent','SequenceStartEvent','DocumentStartEvent')))}\n else:observed={next(iter(expected)):a}\n expected_c=o['categories'];observed_c=categories(observed,ext)\n metrics={k:score(v,observed_c.get(k,{})) for k,v in expected_c.items()}\n page=db.execute('select text_content from pdf_pages where file_version_id=?',(vid,)).fetchone()[0];assert sha(page.encode())==o['text_sha256']\n version=resolve_inspector_version(db,file_version_id=vid)\n payload=build_versioned_inspector_payload(db,version);assert 'Literal source records:' in str(payload)\n scored=sum(v['expected'] for v in metrics.values())\n idx=index_coverage((P/'corpus'/name).read_bytes().decode('utf-8'),list(db.execute('select heading_title,text from doc_blocks where file_version_id=?',(vid,))))\n result.append({'file':name,'source_sha256':vid,'native_records':len(a),'scoped_literal_items':scored,'chunks':len(raw),'all_match':expected==observed,'category_metrics':metrics,'index_coverage':idx,'raw_decoded_text_exact':True,'inspector_visible':True,'block_count':db.execute('select count(*) from doc_blocks where file_version_id=?',(vid,)).fetchone()[0]})\n print(name,result[-1],flush=True)\nbefore=[tuple(r) for r in db.execute('select file_version_id,ordinal,raw_json,derivative_sha256 from native_reader_records order by file_version_id,ordinal')]\nbefore_pages=[tuple(x) for x in db.execute('select file_version_id,page_no,text_content from pdf_pages order by file_version_id,page_no')]\nbefore_index=[tuple(x) for x in db.execute('select file_version_id,heading_title,text from doc_blocks order by file_version_id,block_id')]\nbackup=create_backup(root,db.db_path,P);db.close_all_connections();root.rename(P/'displaced');restore_backup(backup,root)\nwith sqlite3.connect(root/'.serapeum'/pathlib.Path(db.db_path).name) as c:\n assert c.execute('select file_version_id,ordinal,raw_json,derivative_sha256 from native_reader_records order by file_version_id,ordinal').fetchall()==before\n assert c.execute('select file_version_id,page_no,text_content from pdf_pages order by file_version_id,page_no').fetchall()==before_pages\n assert c.execute('select file_version_id,heading_title,text from doc_blocks order by file_version_id,block_id').fetchall()==before_index\n assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n for digest,rel in c.execute('select sha256,archive_relpath from file_versions'):assert sha((root/'.serapeum'/rel).read_bytes())==digest\n(P/'result.json').write_text(json.dumps({'sources':result,'restore_exact_chunks':len(before),'oracle_sha256':sha((P/'oracle.json').read_bytes())},indent=2))\nprint('RESTORE',len(before),flush=True)\n",
+            "verifier_sha256": "a0549b4da1d05f9f370bff417e12eeb125b71260104c2670d104e66116c3b067",
+            "oracle_sha256": "9708b187fd6f4cd4c03de9f6d2245a2734f25767f58441e9d080640651a8d531",
+            "first_result_sha256": "1fead907630afd8599c8238d4b0e11aa6ea48f2df37a606fe522d4f3a7674d30",
+            "development_result_sha256": "4eec6d6d827a56e890a55502c6a71ff1ea104d1cd7f40c2a4887140cce956080",
+            "tests_log_sha256": "e11c49f1d82a29049b1a96cacf76104b3fe3a9369bb7d9ab527750e52ea548d9",
+            "source_sha_exclusion": "exact source digests checked against existing excluded receipts and source-family metadata before execution."
+          }
         }
       }
     }

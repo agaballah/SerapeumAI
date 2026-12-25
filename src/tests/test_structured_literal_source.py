@@ -95,3 +95,37 @@ def test_existing_source_backfill_once(tmp_path):
         assert not any(isinstance(j,ExtractJob) for j in jobs)
         assert db.execute("SELECT COUNT(*) FROM extraction_runs").fetchone()[0]==2
     finally:db.close_all_connections()
+
+
+def test_exact_trimmed_index_and_one_time_repair(tmp_path):
+    from uuid import uuid4
+    from types import SimpleNamespace
+    from src.application.jobs.ingest_file_job import IngestFileJob
+    from src.application.jobs.extract_job import ExtractJob
+    from src.tests.test_real_legacy_office import run_ingest
+    from tools.benchmark_new_structured_corpus import index_coverage
+    raw="  \n"+"    "+("Value 123 mm\n    "*100)+"\n\t"+" العربية \u2003\n"+("A"*1900)+"\n "
+    p=tmp_path/"source.txt";p.write_bytes(raw.encode("utf-8"))
+    db=run_ingest(tmp_path,[p])
+    try:
+        def check():
+            score=index_coverage(raw,list(db.execute("SELECT heading_title,text FROM doc_blocks")))
+            assert score["recall_pct"]==score["block_precision_pct"]==100
+        check()
+        run=db.execute("SELECT run_id,diagnostics_json FROM extraction_runs").fetchone()
+        info=json.loads(run[1]);assert info.pop("structured_index_version")==2
+        db.execute("UPDATE extraction_runs SET diagnostics_json=? WHERE run_id=?",(json.dumps(info),run[0]))
+        db.execute("UPDATE doc_blocks SET heading_title='stale source span'");db.commit()
+        original=[tuple(r) for r in db.execute("SELECT raw_json,derivative_sha256 FROM native_reader_records ORDER BY ordinal")]
+        jobs=[];ctx={"db":db,"manager":SimpleNamespace(submit=jobs.append)}
+        IngestFileJob(uuid4().hex,"offline",str(p)).run(ctx)
+        assert not any(isinstance(j,ExtractJob) for j in jobs)
+        check()
+        assert [tuple(r) for r in db.execute("SELECT raw_json,derivative_sha256 FROM native_reader_records ORDER BY ordinal")]==original
+        assert db.execute("SELECT COUNT(*) FROM extraction_runs").fetchone()[0]==1
+        assert json.loads(db.execute("SELECT diagnostics_json FROM extraction_runs").fetchone()[0])["structured_index_version"]==2
+        jobs.clear()
+        IngestFileJob(uuid4().hex,"offline",str(p)).run(ctx)
+        assert not any(isinstance(j,ExtractJob) for j in jobs)
+        check()
+    finally:db.close_all_connections()
