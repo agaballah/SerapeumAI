@@ -1,0 +1,1917 @@
+{
+  "oracle": "DRAWING_COMPREHENSION_EV344_EXPECTED.json",
+  "source_sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+  "pages": [
+    {
+      "page": 6,
+      "source_baseline": {
+        "located_exact_labels": 7,
+        "label_checks": [
+          {
+            "label": "LIVING ROOM",
+            "matches": [
+              {
+                "native_char_range": [
+                  0,
+                  11
+                ],
+                "bbox_pdf_user_points": [
+                  357.9113464355469,
+                  510.031494140625,
+                  418.93853759765625,
+                  517.0983276367188
+                ],
+                "distance_to_render_oracle_pt": 0.6199207912515002
+              }
+            ]
+          },
+          {
+            "label": "WC",
+            "matches": [
+              {
+                "native_char_range": [
+                  58,
+                  60
+                ],
+                "bbox_pdf_user_points": [
+                  646.5497436523438,
+                  565.3515014648438,
+                  661.6099853515625,
+                  572.4182739257812
+                ],
+                "distance_to_render_oracle_pt": 0.33093688284203393
+              }
+            ]
+          },
+          {
+            "label": "UTILITY",
+            "matches": [
+              {
+                "native_char_range": [
+                  42,
+                  49
+                ],
+                "bbox_pdf_user_points": [
+                  646.5394287109375,
+                  456.8714904785156,
+                  680.5162353515625,
+                  463.7604675292969
+                ],
+                "distance_to_render_oracle_pt": 1.8628390445763905
+              }
+            ]
+          },
+          {
+            "label": "COATS",
+            "matches": [
+              {
+                "native_char_range": [
+                  51,
+                  56
+                ],
+                "bbox_pdf_user_points": [
+                  646.4518432617188,
+                  405.031494140625,
+                  677.8452758789062,
+                  412.0982971191406
+                ],
+                "distance_to_render_oracle_pt": 0.4108277741321377
+              }
+            ]
+          },
+          {
+            "label": "LAUNDRY",
+            "matches": [
+              {
+                "native_char_range": [
+                  564,
+                  571
+                ],
+                "bbox_pdf_user_points": [
+                  505.0313415527344,
+                  421.23150634765625,
+                  548.9110107421875,
+                  428.1204833984375
+                ],
+                "distance_to_render_oracle_pt": 0.8827458658754871
+              }
+            ]
+          },
+          {
+            "label": "KITCHEN",
+            "matches": [
+              {
+                "native_char_range": [
+                  12,
+                  19
+                ],
+                "bbox_pdf_user_points": [
+                  752.351318359375,
+                  510.031494140625,
+                  792.0096435546875,
+                  517.0983276367188
+                ],
+                "distance_to_render_oracle_pt": 1.8910225647343921
+              }
+            ]
+          },
+          {
+            "label": "DINING",
+            "matches": [
+              {
+                "native_char_range": [
+                  21,
+                  27
+                ],
+                "bbox_pdf_user_points": [
+                  756.4781494140625,
+                  389.0715026855469,
+                  787.787353515625,
+                  396.1383056640625
+                ],
+                "distance_to_render_oracle_pt": 3.1793611903212615
+              }
+            ]
+          }
+        ],
+        "selected_positions_with_source_pairs": 6,
+        "wall_checks": [
+          {
+            "manual_selected_wall_position": "west exterior",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.28000625759364084,
+                "separation_page_pt": 8.159999817609787,
+                "overlap_page_pt": 120.71999730169773,
+                "source_edges": [
+                  {
+                    "occurrence": "158",
+                    "segment": 1,
+                    "points": [
+                      [
+                        286.03999365121126,
+                        489.76000671088696
+                      ],
+                      [
+                        286.03999365121126,
+                        212.2000129148364
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "1408",
+                    "segment": 1,
+                    "points": [
+                      [
+                        277.8799938336015,
+                        332.92001021653414
+                      ],
+                      [
+                        277.8799938336015,
+                        203.92001309990883
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.3199937289953141,
+                "separation_page_pt": 9.359999790787697,
+                "overlap_page_pt": 119.63999732583761,
+                "source_edges": [
+                  {
+                    "occurrence": "204",
+                    "segment": 1,
+                    "points": [
+                      [
+                        287.2399936243892,
+                        213.28001289069653
+                      ],
+                      [
+                        287.2399936243892,
+                        488.56000673770905
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "1408",
+                    "segment": 1,
+                    "points": [
+                      [
+                        277.8799938336015,
+                        332.92001021653414
+                      ],
+                      [
+                        277.8799938336015,
+                        203.92001309990883
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 1.2199937088787465,
+                "separation_page_pt": 5.159999884665012,
+                "overlap_page_pt": 277.55999379605055,
+                "source_edges": [
+                  {
+                    "occurrence": "36",
+                    "segment": 1,
+                    "points": [
+                      [
+                        280.87999376654625,
+                        494.92000659555197
+                      ],
+                      [
+                        280.87999376654625,
+                        206.9200130328536
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "158",
+                    "segment": 1,
+                    "points": [
+                      [
+                        286.03999365121126,
+                        489.76000671088696
+                      ],
+                      [
+                        286.03999365121126,
+                        212.2000129148364
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "east exterior",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.16001907050610953,
+                "separation_page_pt": 9.359999790787697,
+                "overlap_page_pt": 115.19999742507935,
+                "source_edges": [
+                  {
+                    "occurrence": "180",
+                    "segment": 2,
+                    "points": [
+                      [
+                        859.8799808248878,
+                        203.92001309990883
+                      ],
+                      [
+                        859.8799808248878,
+                        328.48001031577587
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "304",
+                    "segment": 1,
+                    "points": [
+                      [
+                        850.5199810341,
+                        328.48001031577587
+                      ],
+                      [
+                        850.5199810341,
+                        213.28001289069653
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.4399809160828454,
+                "separation_page_pt": 8.159999817609787,
+                "overlap_page_pt": 115.07999742776155,
+                "source_edges": [
+                  {
+                    "occurrence": "180",
+                    "segment": 2,
+                    "points": [
+                      [
+                        859.8799808248878,
+                        203.92001309990883
+                      ],
+                      [
+                        859.8799808248878,
+                        328.48001031577587
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "305",
+                    "segment": 1,
+                    "points": [
+                      [
+                        851.719981007278,
+                        212.2000129148364
+                      ],
+                      [
+                        851.719981007278,
+                        327.28001034259796
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 1.060019050389542,
+                "separation_page_pt": 5.159999884665012,
+                "overlap_page_pt": 115.07999742776155,
+                "source_edges": [
+                  {
+                    "occurrence": "305",
+                    "segment": 1,
+                    "points": [
+                      [
+                        851.719981007278,
+                        212.2000129148364
+                      ],
+                      [
+                        851.719981007278,
+                        327.28001034259796
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "307",
+                    "segment": 1,
+                    "points": [
+                      [
+                        856.879980891943,
+                        327.28001034259796
+                      ],
+                      [
+                        856.879980891943,
+                        206.9200130328536
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "north exterior",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.019986992627366362,
+                "separation_page_pt": 8.279999814927578,
+                "overlap_page_pt": 92.63999792933464,
+                "source_edges": [
+                  {
+                    "occurrence": "13",
+                    "segment": 1,
+                    "points": [
+                      [
+                        378.6799915805459,
+                        212.2000129148364
+                      ],
+                      [
+                        286.03999365121126,
+                        212.2000129148364
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "167",
+                    "segment": 1,
+                    "points": [
+                      [
+                        277.8799938336015,
+                        203.92001309990883
+                      ],
+                      [
+                        379.8799915537238,
+                        203.92001309990883
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.5200129953026931,
+                "separation_page_pt": 9.359999790787697,
+                "overlap_page_pt": 92.63999792933464,
+                "source_edges": [
+                  {
+                    "occurrence": "167",
+                    "segment": 1,
+                    "points": [
+                      [
+                        277.8799938336015,
+                        203.92001309990883
+                      ],
+                      [
+                        379.8799915537238,
+                        203.92001309990883
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "288",
+                    "segment": 1,
+                    "points": [
+                      [
+                        379.8799915537238,
+                        213.28001289069653
+                      ],
+                      [
+                        287.2399936243892,
+                        213.28001289069653
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 1.480012973845021,
+                "separation_page_pt": 5.279999881982803,
+                "overlap_page_pt": 92.63999792933464,
+                "source_edges": [
+                  {
+                    "occurrence": "13",
+                    "segment": 1,
+                    "points": [
+                      [
+                        378.6799915805459,
+                        212.2000129148364
+                      ],
+                      [
+                        286.03999365121126,
+                        212.2000129148364
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "290",
+                    "segment": 1,
+                    "points": [
+                      [
+                        280.87999376654625,
+                        206.9200130328536
+                      ],
+                      [
+                        378.6799915805459,
+                        206.9200130328536
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "south exterior",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.0400066331029052,
+                "separation_page_pt": 9.359999790787697,
+                "overlap_page_pt": 63.35999858379364,
+                "source_edges": [
+                  {
+                    "occurrence": "208",
+                    "segment": 1,
+                    "points": [
+                      [
+                        375.31999165564775,
+                        497.92000652849674
+                      ],
+                      [
+                        311.9599930718541,
+                        497.92000652849674
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "257",
+                    "segment": 1,
+                    "points": [
+                      [
+                        375.31999165564775,
+                        488.56000673770905
+                      ],
+                      [
+                        287.2399936243892,
+                        488.56000673770905
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.6400066196918601,
+                "separation_page_pt": 8.159999817609787,
+                "overlap_page_pt": 62.27999860793352,
+                "source_edges": [
+                  {
+                    "occurrence": "208",
+                    "segment": 1,
+                    "points": [
+                      [
+                        375.31999165564775,
+                        497.92000652849674
+                      ],
+                      [
+                        311.9599930718541,
+                        497.92000652849674
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "258",
+                    "segment": 1,
+                    "points": [
+                      [
+                        374.23999167978764,
+                        489.76000671088696
+                      ],
+                      [
+                        286.03999365121126,
+                        489.76000671088696
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.8599933467805272,
+                "separation_page_pt": 5.159999884665012,
+                "overlap_page_pt": 88.19999802857637,
+                "source_edges": [
+                  {
+                    "occurrence": "256",
+                    "segment": 1,
+                    "points": [
+                      [
+                        374.23999167978764,
+                        494.92000659555197
+                      ],
+                      [
+                        280.87999376654625,
+                        494.92000659555197
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "258",
+                    "segment": 1,
+                    "points": [
+                      [
+                        374.23999167978764,
+                        489.76000671088696
+                      ],
+                      [
+                        286.03999365121126,
+                        489.76000671088696
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "stair side",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.16001112043858257,
+                "separation_page_pt": 5.279999881982803,
+                "overlap_page_pt": 200.27999552339315,
+                "source_edges": [
+                  {
+                    "occurrence": "29",
+                    "segment": 1,
+                    "points": [
+                      [
+                        502.1599888205528,
+                        212.2000129148364
+                      ],
+                      [
+                        502.1599888205528,
+                        412.48000843822956
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "118",
+                    "segment": 1,
+                    "points": [
+                      [
+                        496.87998893857,
+                        422.9200082048774
+                      ],
+                      [
+                        496.87998893857,
+                        212.2000129148364
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.16001112043858257,
+                "separation_page_pt": 7.439999833703041,
+                "overlap_page_pt": 197.99999557435513,
+                "source_edges": [
+                  {
+                    "occurrence": "178",
+                    "segment": 1,
+                    "points": [
+                      [
+                        495.7999889627099,
+                        424.1200081780553
+                      ],
+                      [
+                        495.7999889627099,
+                        213.28001289069653
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "1282",
+                    "segment": 1,
+                    "points": [
+                      [
+                        503.23998879641294,
+                        411.28000846505165
+                      ],
+                      [
+                        503.23998879641294,
+                        213.28001289069653
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.37998886749147687,
+                "separation_page_pt": 6.359999857842922,
+                "overlap_page_pt": 197.99999557435513,
+                "source_edges": [
+                  {
+                    "occurrence": "118",
+                    "segment": 1,
+                    "points": [
+                      [
+                        496.87998893857,
+                        422.9200082048774
+                      ],
+                      [
+                        496.87998893857,
+                        212.2000129148364
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "1282",
+                    "segment": 1,
+                    "points": [
+                      [
+                        503.23998879641294,
+                        411.28000846505165
+                      ],
+                      [
+                        503.23998879641294,
+                        213.28001289069653
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "WC east side",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.1399845598638194,
+                "separation_page_pt": 6.359999857842922,
+                "overlap_page_pt": 101.63999772816896,
+                "source_edges": [
+                  {
+                    "occurrence": "104",
+                    "segment": 1,
+                    "points": [
+                      [
+                        689.5999846309423,
+                        212.2000129148364
+                      ],
+                      [
+                        689.5999846309423,
+                        314.9200106188655
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "185",
+                    "segment": 1,
+                    "points": [
+                      [
+                        695.9599844887853,
+                        213.28001289069653
+                      ],
+                      [
+                        695.9599844887853,
+                        424.1200081780553
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.40001542806624,
+                "separation_page_pt": 5.279999881982803,
+                "overlap_page_pt": 102.71999770402908,
+                "source_edges": [
+                  {
+                    "occurrence": "0",
+                    "segment": 1,
+                    "points": [
+                      [
+                        694.8799845129251,
+                        212.2000129148364
+                      ],
+                      [
+                        694.8799845129251,
+                        422.9200082048774
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "104",
+                    "segment": 1,
+                    "points": [
+                      [
+                        689.5999846309423,
+                        212.2000129148364
+                      ],
+                      [
+                        689.5999846309423,
+                        314.9200106188655
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.40001542806624,
+                "separation_page_pt": 7.439999833703041,
+                "overlap_page_pt": 100.55999775230885,
+                "source_edges": [
+                  {
+                    "occurrence": "184",
+                    "segment": 1,
+                    "points": [
+                      [
+                        688.5199846550822,
+                        213.28001289069653
+                      ],
+                      [
+                        688.5199846550822,
+                        313.84001064300537
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "185",
+                    "segment": 1,
+                    "points": [
+                      [
+                        695.9599844887853,
+                        213.28001289069653
+                      ],
+                      [
+                        695.9599844887853,
+                        424.1200081780553
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "source_path_count": 1800,
+        "text_manifest_sha": "1c7cc1b8d6d8ff7a65212c1cf7a7280eac7020eeb2bbf05f7e2316fc1fa2c310",
+        "vector_manifest_sha": "660d8c0a06dc817a749ae40430b34e0dd2a0b6e492ac9b8bc150ef948253de70",
+        "authority": "UNSCALED_NATIVE_EVIDENCE_SELECTED_POSITIONS_ONLY_NOT_AUTOMATIC_WALLS"
+      },
+      "roomgraph": {
+        "default": {
+          "scale": {
+            "mm_per_pt": 66.657475,
+            "drawing_scale": "1:189",
+            "source": "door",
+            "confidence": 0.35,
+            "support": 14,
+            "detail": "14 door arc(s), assumed 900 mm leaf"
+          },
+          "summary": {
+            "rooms": 364,
+            "walls": 499,
+            "openings": 460,
+            "total_area_m2": 1551.72,
+            "by_kind": {
+              "opening": 278,
+              "window": 21,
+              "door": 161
+            }
+          },
+          "correct_located_room_labels": 2,
+          "expected_named_zones": 7,
+          "room_label_checks": [
+            {
+              "label": "LIVING ROOM",
+              "match_ids": []
+            },
+            {
+              "label": "WC",
+              "match_ids": [
+                "R155"
+              ]
+            },
+            {
+              "label": "UTILITY",
+              "match_ids": []
+            },
+            {
+              "label": "COATS",
+              "match_ids": []
+            },
+            {
+              "label": "LAUNDRY",
+              "match_ids": [
+                "R131"
+              ]
+            },
+            {
+              "label": "KITCHEN",
+              "match_ids": []
+            },
+            {
+              "label": "DINING",
+              "match_ids": []
+            }
+          ],
+          "selected_door_candidates_located": 3,
+          "selected_door_witnesses": 6,
+          "door_checks": [
+            {
+              "manual_selected_door": "front exterior",
+              "match": null
+            },
+            {
+              "manual_selected_door": "back exterior",
+              "match": null
+            },
+            {
+              "manual_selected_door": "WC",
+              "match": [
+                1.0453067816273094,
+                "O107"
+              ]
+            },
+            {
+              "manual_selected_door": "utility",
+              "match": [
+                6.779601462859569,
+                "O105"
+              ]
+            },
+            {
+              "manual_selected_door": "coats",
+              "match": [
+                2.3210454581147024,
+                "O113"
+              ]
+            },
+            {
+              "manual_selected_door": "laundry",
+              "match": null
+            }
+          ],
+          "wall_centrelines_near_selected_positions": 5,
+          "wall_checks": [
+            {
+              "manual_selected_pair_position": "west exterior",
+              "candidate_count_near_position": 1
+            },
+            {
+              "manual_selected_pair_position": "east exterior",
+              "candidate_count_near_position": 1
+            },
+            {
+              "manual_selected_pair_position": "north exterior",
+              "candidate_count_near_position": 0
+            },
+            {
+              "manual_selected_pair_position": "south exterior",
+              "candidate_count_near_position": 1
+            },
+            {
+              "manual_selected_pair_position": "stair side",
+              "candidate_count_near_position": 1
+            },
+            {
+              "manual_selected_pair_position": "WC east side",
+              "candidate_count_near_position": 1
+            }
+          ],
+          "warnings_count": 3,
+          "authority": "DIAGNOSTIC_ONLY_NO_MEASUREMENT"
+        },
+        "nominal": {
+          "scale": {
+            "mm_per_pt": 16.933333,
+            "drawing_scale": "1:48",
+            "source": "explicit",
+            "confidence": 1.0,
+            "support": 1,
+            "detail": "--scale 1:48"
+          },
+          "summary": {
+            "rooms": 34,
+            "walls": 268,
+            "openings": 289,
+            "total_area_m2": 127.27,
+            "by_kind": {
+              "opening": 161,
+              "door": 96,
+              "window": 32
+            }
+          },
+          "correct_located_room_labels": 0,
+          "expected_named_zones": 7,
+          "room_label_checks": [
+            {
+              "label": "LIVING ROOM",
+              "match_ids": []
+            },
+            {
+              "label": "WC",
+              "match_ids": []
+            },
+            {
+              "label": "UTILITY",
+              "match_ids": []
+            },
+            {
+              "label": "COATS",
+              "match_ids": []
+            },
+            {
+              "label": "LAUNDRY",
+              "match_ids": []
+            },
+            {
+              "label": "KITCHEN",
+              "match_ids": []
+            },
+            {
+              "label": "DINING",
+              "match_ids": []
+            }
+          ],
+          "selected_door_candidates_located": 1,
+          "selected_door_witnesses": 6,
+          "door_checks": [
+            {
+              "manual_selected_door": "front exterior",
+              "match": null
+            },
+            {
+              "manual_selected_door": "back exterior",
+              "match": null
+            },
+            {
+              "manual_selected_door": "WC",
+              "match": null
+            },
+            {
+              "manual_selected_door": "utility",
+              "match": [
+                14.086097599500812,
+                "O068"
+              ]
+            },
+            {
+              "manual_selected_door": "coats",
+              "match": null
+            },
+            {
+              "manual_selected_door": "laundry",
+              "match": null
+            }
+          ],
+          "wall_centrelines_near_selected_positions": 2,
+          "wall_checks": [
+            {
+              "manual_selected_pair_position": "west exterior",
+              "candidate_count_near_position": 0
+            },
+            {
+              "manual_selected_pair_position": "east exterior",
+              "candidate_count_near_position": 2
+            },
+            {
+              "manual_selected_pair_position": "north exterior",
+              "candidate_count_near_position": 0
+            },
+            {
+              "manual_selected_pair_position": "south exterior",
+              "candidate_count_near_position": 1
+            },
+            {
+              "manual_selected_pair_position": "stair side",
+              "candidate_count_near_position": 0
+            },
+            {
+              "manual_selected_pair_position": "WC east side",
+              "candidate_count_near_position": 0
+            }
+          ],
+          "warnings_count": 2,
+          "authority": "DIAGNOSTIC_ONLY_NO_MEASUREMENT"
+        }
+      }
+    },
+    {
+      "page": 7,
+      "source_baseline": {
+        "located_exact_labels": 4,
+        "label_checks": [
+          {
+            "label": "MAIN BEDROOM",
+            "matches": [
+              {
+                "native_char_range": [
+                  281,
+                  293
+                ],
+                "bbox_pdf_user_points": [
+                  355.7232666015625,
+                  439.9515075683594,
+                  428.73126220703125,
+                  447.018310546875
+                ],
+                "distance_to_render_oracle_pt": 0.7745966158533635
+              }
+            ]
+          },
+          {
+            "label": "STAIR HALL",
+            "matches": [
+              {
+                "native_char_range": [
+                  741,
+                  751
+                ],
+                "bbox_pdf_user_points": [
+                  538.6185913085938,
+                  561.8715209960938,
+                  591.5587768554688,
+                  568.9382934570312
+                ],
+                "distance_to_render_oracle_pt": 0.5269836798619298
+              }
+            ]
+          },
+          {
+            "label": "BATHROOM",
+            "matches": [
+              {
+                "native_char_range": [
+                  304,
+                  312
+                ],
+                "bbox_pdf_user_points": [
+                  723.172607421875,
+                  561.8715209960938,
+                  775.8881225585938,
+                  568.9382934570312
+                ],
+                "distance_to_render_oracle_pt": 1.4442448658883489
+              }
+            ]
+          },
+          {
+            "label": "BEDROOM",
+            "matches": [
+              {
+                "native_char_range": [
+                  295,
+                  302
+                ],
+                "bbox_pdf_user_points": [
+                  725.0925903320312,
+                  387.6315002441406,
+                  772.0891723632812,
+                  394.69830322265625
+                ],
+                "distance_to_render_oracle_pt": 1.3343144742765756
+              }
+            ]
+          }
+        ],
+        "selected_positions_with_source_pairs": 6,
+        "wall_checks": [
+          {
+            "manual_selected_wall_position": "west exterior",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.28000625759364084,
+                "separation_page_pt": 8.159999817609787,
+                "overlap_page_pt": 57.719998709857464,
+                "source_edges": [
+                  {
+                    "occurrence": "87",
+                    "segment": 1,
+                    "points": [
+                      [
+                        277.8799938336015,
+                        332.92001021653414
+                      ],
+                      [
+                        277.8799938336015,
+                        203.92001309990883
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "922",
+                    "segment": 1,
+                    "points": [
+                      [
+                        286.03999365121126,
+                        426.7600081190467
+                      ],
+                      [
+                        286.03999365121126,
+                        275.2000115066767
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.3199937289953141,
+                "separation_page_pt": 9.359999790787697,
+                "overlap_page_pt": 56.639998733997345,
+                "source_edges": [
+                  {
+                    "occurrence": "87",
+                    "segment": 1,
+                    "points": [
+                      [
+                        277.8799938336015,
+                        332.92001021653414
+                      ],
+                      [
+                        277.8799938336015,
+                        203.92001309990883
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "921",
+                    "segment": 1,
+                    "points": [
+                      [
+                        287.2399936243892,
+                        425.5600081458688
+                      ],
+                      [
+                        287.2399936243892,
+                        276.2800114825368
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 1.2199937088787465,
+                "separation_page_pt": 5.159999884665012,
+                "overlap_page_pt": 151.55999661237,
+                "source_edges": [
+                  {
+                    "occurrence": "31",
+                    "segment": 1,
+                    "points": [
+                      [
+                        280.87999376654625,
+                        206.9200130328536
+                      ],
+                      [
+                        280.87999376654625,
+                        494.92000659555197
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "922",
+                    "segment": 1,
+                    "points": [
+                      [
+                        286.03999365121126,
+                        426.7600081190467
+                      ],
+                      [
+                        286.03999365121126,
+                        275.2000115066767
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "east exterior",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.4399809160828454,
+                "separation_page_pt": 8.159999817609787,
+                "overlap_page_pt": 94.4399978891015,
+                "source_edges": [
+                  {
+                    "occurrence": "27",
+                    "segment": 1,
+                    "points": [
+                      [
+                        851.719981007278,
+                        212.2000129148364
+                      ],
+                      [
+                        851.719981007278,
+                        306.6400108039379
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "233",
+                    "segment": 1,
+                    "points": [
+                      [
+                        859.8799808248878,
+                        328.48001031577587
+                      ],
+                      [
+                        859.8799808248878,
+                        203.92001309990883
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.700019058436169,
+                "separation_page_pt": 10.439999766647816,
+                "overlap_page_pt": 89.99999798834324,
+                "source_edges": [
+                  {
+                    "occurrence": "233",
+                    "segment": 1,
+                    "points": [
+                      [
+                        859.8799808248878,
+                        328.48001031577587
+                      ],
+                      [
+                        859.8799808248878,
+                        203.92001309990883
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "741",
+                    "segment": 2,
+                    "points": [
+                      [
+                        849.4399810582399,
+                        304.4800108522177
+                      ],
+                      [
+                        849.4399810582399,
+                        214.48001286387444
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 1.060019050389542,
+                "separation_page_pt": 5.159999884665012,
+                "overlap_page_pt": 94.4399978891015,
+                "source_edges": [
+                  {
+                    "occurrence": "27",
+                    "segment": 1,
+                    "points": [
+                      [
+                        851.719981007278,
+                        212.2000129148364
+                      ],
+                      [
+                        851.719981007278,
+                        306.6400108039379
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "238",
+                    "segment": 1,
+                    "points": [
+                      [
+                        856.879980891943,
+                        327.28001034259796
+                      ],
+                      [
+                        856.879980891943,
+                        206.9200130328536
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "north exterior",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.019986992627366362,
+                "separation_page_pt": 8.279999814927578,
+                "overlap_page_pt": 57.839998707175255,
+                "source_edges": [
+                  {
+                    "occurrence": "63",
+                    "segment": 1,
+                    "points": [
+                      [
+                        343.8799923583865,
+                        212.2000129148364
+                      ],
+                      [
+                        286.03999365121126,
+                        212.2000129148364
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "87",
+                    "segment": 2,
+                    "points": [
+                      [
+                        277.8799938336015,
+                        203.92001309990883
+                      ],
+                      [
+                        379.8799915537238,
+                        203.92001309990883
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.5200129953026931,
+                "separation_page_pt": 9.359999790787697,
+                "overlap_page_pt": 55.439998760819435,
+                "source_edges": [
+                  {
+                    "occurrence": "62",
+                    "segment": 1,
+                    "points": [
+                      [
+                        342.6799923852086,
+                        213.28001289069653
+                      ],
+                      [
+                        287.2399936243892,
+                        213.28001289069653
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "87",
+                    "segment": 2,
+                    "points": [
+                      [
+                        277.8799938336015,
+                        203.92001309990883
+                      ],
+                      [
+                        379.8799915537238,
+                        203.92001309990883
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 1.480012973845021,
+                "separation_page_pt": 5.279999881982803,
+                "overlap_page_pt": 57.839998707175255,
+                "source_edges": [
+                  {
+                    "occurrence": "63",
+                    "segment": 1,
+                    "points": [
+                      [
+                        343.8799923583865,
+                        212.2000129148364
+                      ],
+                      [
+                        286.03999365121126,
+                        212.2000129148364
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "88",
+                    "segment": 1,
+                    "points": [
+                      [
+                        280.87999376654625,
+                        206.9200130328536
+                      ],
+                      [
+                        378.6799915805459,
+                        206.9200130328536
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "south exterior",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.0400066331029052,
+                "separation_page_pt": 9.359999790787697,
+                "overlap_page_pt": 55.439998760819435,
+                "source_edges": [
+                  {
+                    "occurrence": "154",
+                    "segment": 1,
+                    "points": [
+                      [
+                        375.31999165564775,
+                        497.92000652849674
+                      ],
+                      [
+                        277.8799938336015,
+                        497.92000652849674
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "920",
+                    "segment": 1,
+                    "points": [
+                      [
+                        342.6799923852086,
+                        488.56000673770905
+                      ],
+                      [
+                        287.2399936243892,
+                        488.56000673770905
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.6400066196918601,
+                "separation_page_pt": 8.159999817609787,
+                "overlap_page_pt": 57.839998707175255,
+                "source_edges": [
+                  {
+                    "occurrence": "144",
+                    "segment": 1,
+                    "points": [
+                      [
+                        286.03999365121126,
+                        489.76000671088696
+                      ],
+                      [
+                        343.8799923583865,
+                        489.76000671088696
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "154",
+                    "segment": 1,
+                    "points": [
+                      [
+                        375.31999165564775,
+                        497.92000652849674
+                      ],
+                      [
+                        277.8799938336015,
+                        497.92000652849674
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.8599933467805272,
+                "separation_page_pt": 5.159999884665012,
+                "overlap_page_pt": 57.839998707175255,
+                "source_edges": [
+                  {
+                    "occurrence": "142",
+                    "segment": 1,
+                    "points": [
+                      [
+                        374.23999167978764,
+                        494.92000659555197
+                      ],
+                      [
+                        280.87999376654625,
+                        494.92000659555197
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "144",
+                    "segment": 1,
+                    "points": [
+                      [
+                        286.03999365121126,
+                        489.76000671088696
+                      ],
+                      [
+                        343.8799923583865,
+                        489.76000671088696
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "main/stair partition",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.16001112043858257,
+                "separation_page_pt": 5.279999881982803,
+                "overlap_page_pt": 225.47999496012926,
+                "source_edges": [
+                  {
+                    "occurrence": "263",
+                    "segment": 1,
+                    "points": [
+                      [
+                        496.87998893857,
+                        489.76000671088696
+                      ],
+                      [
+                        496.87998893857,
+                        264.2800117507577
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "265",
+                    "segment": 1,
+                    "points": [
+                      [
+                        502.1599888205528,
+                        489.76000671088696
+                      ],
+                      [
+                        502.1599888205528,
+                        264.2800117507577
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.16001112043858257,
+                "separation_page_pt": 7.439999833703041,
+                "overlap_page_pt": 225.35999496281147,
+                "source_edges": [
+                  {
+                    "occurrence": "264",
+                    "segment": 1,
+                    "points": [
+                      [
+                        503.23998879641294,
+                        488.56000673770905
+                      ],
+                      [
+                        503.23998879641294,
+                        263.2000117748976
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "266",
+                    "segment": 1,
+                    "points": [
+                      [
+                        495.7999889627099,
+                        488.56000673770905
+                      ],
+                      [
+                        495.7999889627099,
+                        263.2000117748976
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.37998886749147687,
+                "separation_page_pt": 6.359999857842922,
+                "overlap_page_pt": 224.27999498695135,
+                "source_edges": [
+                  {
+                    "occurrence": "263",
+                    "segment": 1,
+                    "points": [
+                      [
+                        496.87998893857,
+                        489.76000671088696
+                      ],
+                      [
+                        496.87998893857,
+                        264.2800117507577
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "264",
+                    "segment": 1,
+                    "points": [
+                      [
+                        503.23998879641294,
+                        488.56000673770905
+                      ],
+                      [
+                        503.23998879641294,
+                        263.2000117748976
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "manual_selected_wall_position": "bathroom/bedroom partition",
+            "source_pair_candidates": [
+              {
+                "distance_to_selected_midpoint_pt": 0.07998927652835164,
+                "separation_page_pt": 9.359999790787697,
+                "overlap_page_pt": 109.55999755114317,
+                "source_edges": [
+                  {
+                    "occurrence": "247",
+                    "segment": 1,
+                    "points": [
+                      [
+                        685.5199847221375,
+                        314.9200106188655
+                      ],
+                      [
+                        851.719981007278,
+                        314.9200106188655
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "275",
+                    "segment": 1,
+                    "points": [
+                      [
+                        695.9599844887853,
+                        305.5600108280778
+                      ],
+                      [
+                        805.5199820399284,
+                        305.5600108280778
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.4600107114017078,
+                "separation_page_pt": 8.279999814927578,
+                "overlap_page_pt": 156.83999649435282,
+                "source_edges": [
+                  {
+                    "occurrence": "12",
+                    "segment": 1,
+                    "points": [
+                      [
+                        851.719981007278,
+                        306.6400108039379
+                      ],
+                      [
+                        694.8799845129251,
+                        306.6400108039379
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "247",
+                    "segment": 1,
+                    "points": [
+                      [
+                        685.5199847221375,
+                        314.9200106188655
+                      ],
+                      [
+                        851.719981007278,
+                        314.9200106188655
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "distance_to_selected_midpoint_pt": 0.5200107100606033,
+                "separation_page_pt": 10.559999763965607,
+                "overlap_page_pt": 109.55999755114317,
+                "source_edges": [
+                  {
+                    "occurrence": "249",
+                    "segment": 1,
+                    "points": [
+                      [
+                        850.5199810341,
+                        316.1200105920434
+                      ],
+                      [
+                        684.4399847462773,
+                        316.1200105920434
+                      ]
+                    ]
+                  },
+                  {
+                    "occurrence": "275",
+                    "segment": 1,
+                    "points": [
+                      [
+                        695.9599844887853,
+                        305.5600108280778
+                      ],
+                      [
+                        805.5199820399284,
+                        305.5600108280778
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "source_path_count": 1632,
+        "text_manifest_sha": "180ae05907ac52212bd82f9524c75a5002ee8b3373530648fdf8e3d137af28df",
+        "vector_manifest_sha": "faa44e2711d5ac02d7f081ffb2554af48d002ae281830555826280a27e27758f",
+        "authority": "UNSCALED_NATIVE_EVIDENCE_SELECTED_POSITIONS_ONLY_NOT_AUTOMATIC_WALLS"
+      },
+      "roomgraph": {
+        "default": {
+          "status": "NO_COMPLETED_OUTPUT"
+        },
+        "nominal": {
+          "scale": {
+            "mm_per_pt": 16.933333,
+            "drawing_scale": "1:48",
+            "source": "explicit",
+            "confidence": 1.0,
+            "support": 1,
+            "detail": "--scale 1:48"
+          },
+          "summary": {
+            "rooms": 30,
+            "walls": 266,
+            "openings": 271,
+            "total_area_m2": 65.59,
+            "by_kind": {
+              "opening": 163,
+              "window": 25,
+              "door": 83
+            }
+          },
+          "correct_located_room_labels": 0,
+          "expected_named_zones": 4,
+          "room_label_checks": [
+            {
+              "label": "MAIN BEDROOM",
+              "match_ids": []
+            },
+            {
+              "label": "STAIR HALL",
+              "match_ids": []
+            },
+            {
+              "label": "BATHROOM",
+              "match_ids": []
+            },
+            {
+              "label": "BEDROOM",
+              "match_ids": []
+            }
+          ],
+          "selected_door_candidates_located": 2,
+          "selected_door_witnesses": 6,
+          "door_checks": [
+            {
+              "manual_selected_door": "main bedroom",
+              "match": null
+            },
+            {
+              "manual_selected_door": "bathroom",
+              "match": [
+                13.665398884799112,
+                "O198"
+              ]
+            },
+            {
+              "manual_selected_door": "bedroom",
+              "match": null
+            },
+            {
+              "manual_selected_door": "upper main closet",
+              "match": [
+                12.952330914982259,
+                "O161"
+              ]
+            },
+            {
+              "manual_selected_door": "lower main closet",
+              "match": null
+            },
+            {
+              "manual_selected_door": "bedroom closet",
+              "match": null
+            }
+          ],
+          "wall_centrelines_near_selected_positions": 2,
+          "wall_checks": [
+            {
+              "manual_selected_pair_position": "west exterior",
+              "candidate_count_near_position": 0
+            },
+            {
+              "manual_selected_pair_position": "east exterior",
+              "candidate_count_near_position": 1
+            },
+            {
+              "manual_selected_pair_position": "north exterior",
+              "candidate_count_near_position": 0
+            },
+            {
+              "manual_selected_pair_position": "south exterior",
+              "candidate_count_near_position": 2
+            },
+            {
+              "manual_selected_pair_position": "main/stair partition",
+              "candidate_count_near_position": 0
+            },
+            {
+              "manual_selected_pair_position": "bathroom/bedroom partition",
+              "candidate_count_near_position": 0
+            }
+          ],
+          "warnings_count": 2,
+          "authority": "DIAGNOSTIC_ONLY_NO_MEASUREMENT"
+        }
+      }
+    }
+  ],
+  "candidate": {
+    "repository": "https://github.com/aec-platform/roomgraph",
+    "commit": "772f0954a33d7930c5a9c5e3a48335831cc06ba7",
+    "version": "0.1.0",
+    "license": "MIT",
+    "assessment": "selected witnesses, not full object precision/recall or generalization"
+  },
+  "physical_quantity_authority": "NONE: source explicitly prohibits scaling",
+  "source_scope": "Complete original PDF sheets p6 and p7; selected manual source label, door and wall-pair witnesses, not exhaustively annotated rooms. Native evidence baseline is literal retrieval and selected geometry, not automatic wall or room recognition.",
+  "candidate_decision": "REJECT whole integration: false and incomplete semantic candidates, assumed scale, missing native provenance.",
+  "candidate_output_sha256": {
+    "nominal-6/Farmhouse.json": "047a81b1b26a9b9560251ce1238d8659cb691e77497802ab8df39969bc694c67",
+    "nominal-5/Farmhouse.json": "1477c061daa13f027d26f875ee6829b79df374bc1ed09436d5c4221b79652f8e",
+    "default-5/Farmhouse.json": "f21cbf3a95731542b54d5e4cc0fb0f3efa0457c7a646bff8c65bc212be27a003"
+  },
+  "p7_default": "60 second timeout, no completed output"
+}

@@ -1,0 +1,219 @@
+{
+  "source": "Farmhouse Drawing Set V-001, original author Amatect / Jay Osborne",
+  "license": "CC BY-SA 3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Farmhouse_Drawing_Set_V-001.pdf",
+  "source_sha256": "5d3c5552f4fc5710e1bef0b92c6c5f35f460da47b22e7a80e9e4183b56dbfdbf",
+  "scope": "Manual visible source labels and representative wall-pair centerline/door opening pixel anchors on complete original sheets; no scaled areas or true physical geometry. Ground plan open named zones are not independent enclosed rooms.",
+  "render_dpi": 100,
+  "pixel_to_page_pt": 0.72,
+  "pages": [
+    {
+      "page": 6,
+      "labels": [
+        [
+          "LIVING ROOM",
+          539,
+          386
+        ],
+        [
+          "WC",
+          908,
+          310
+        ],
+        [
+          "UTILITY",
+          919,
+          461
+        ],
+        [
+          "COATS",
+          920,
+          533
+        ],
+        [
+          "LAUNDRY",
+          731,
+          511
+        ],
+        [
+          "KITCHEN",
+          1075,
+          386
+        ],
+        [
+          "DINING",
+          1068,
+          555
+        ]
+      ],
+      "walls": [
+        [
+          "west exterior",
+          392,
+          350
+        ],
+        [
+          "east exterior",
+          1188,
+          350
+        ],
+        [
+          "north exterior",
+          450,
+          289
+        ],
+        [
+          "south exterior",
+          450,
+          685
+        ],
+        [
+          "stair side",
+          694,
+          385
+        ],
+        [
+          "WC east side",
+          962,
+          350
+        ]
+      ],
+      "doors": [
+        [
+          "front exterior",
+          790,
+          685
+        ],
+        [
+          "back exterior",
+          835,
+          289
+        ],
+        [
+          "WC",
+          885,
+          356
+        ],
+        [
+          "utility",
+          885,
+          474
+        ],
+        [
+          "coats",
+          924,
+          585
+        ],
+        [
+          "laundry",
+          724,
+          585
+        ]
+      ],
+      "render_sha256": "7f7e62f486d2a09d67ac2231debe583ad20867186340a70784c9fdd5c9242f4a"
+    },
+    {
+      "page": 7,
+      "labels": [
+        [
+          "MAIN BEDROOM",
+          545,
+          483
+        ],
+        [
+          "STAIR HALL",
+          785,
+          314
+        ],
+        [
+          "BATHROOM",
+          1043,
+          315
+        ],
+        [
+          "BEDROOM",
+          1038,
+          556
+        ]
+      ],
+      "walls": [
+        [
+          "west exterior",
+          392,
+          440
+        ],
+        [
+          "east exterior",
+          1188,
+          350
+        ],
+        [
+          "north exterior",
+          450,
+          289
+        ],
+        [
+          "south exterior",
+          450,
+          685
+        ],
+        [
+          "main/stair partition",
+          694,
+          500
+        ],
+        [
+          "bathroom/bedroom partition",
+          1060,
+          431
+        ]
+      ],
+      "doors": [
+        [
+          "main bedroom",
+          694,
+          332
+        ],
+        [
+          "bathroom",
+          885,
+          335
+        ],
+        [
+          "bedroom",
+          885,
+          635
+        ],
+        [
+          "upper main closet",
+          478,
+          346
+        ],
+        [
+          "lower main closet",
+          478,
+          625
+        ],
+        [
+          "bedroom closet",
+          927,
+          434
+        ]
+      ],
+      "render_sha256": "b5c93004132720d89b4ee780aa2a9934357ba7c3c35e83e7b21afac3595f6469"
+    }
+  ],
+  "page_size_points": [
+    1224,
+    792
+  ],
+  "source_direct_url": "https://upload.wikimedia.org/wikipedia/commons/5/57/Farmhouse_Drawing_Set_V-001.pdf",
+  "source_scale_authority": "DO NOT SCALE, page 3. No physical quantities are accepted.",
+  "evaluation_candidate": {
+    "repository": "https://github.com/aec-platform/roomgraph",
+    "commit": "772f0954a33d7930c5a9c5e3a48335831cc06ba7",
+    "version": "0.1.0",
+    "license": "MIT",
+    "assessment": "selected witnesses, not full object precision/recall or generalization"
+  }
+}
