@@ -8414,7 +8414,7 @@
           ],
           "independent_oracle": "Independent original PDF operator/subpath parse with transformed points; source visible glyph literal/regions pre-enumerated by independent text/render review; no source model inferred.",
           "mounted_scoring_runner": "benchmark_pdf_source_coordinates.py; benchmark_pdfium_disk_source.py; benchmark_pdf_written_dimensions.py; benchmark_pdf_base_stopped_review.py",
-          "known_failure_mechanism": "Paint grouping differs by producer; full-page OCR loses small glyphs; geometry proof and label transcript are separate A fields.",
+          "known_failure_mechanism": "Paint grouping differs by producer; full-page OCR loses small glyphs; geometry proof and label transcript are separate A fields. EV301: distinct CRAFT local diagnostic rejected (10/106, 23.26% mapped precision; 4096 lane killed), preserve OCR literal uncertainty; no adoption or repeat.",
           "required_B_or_C": [
             "B01 dimensional associations, viewport scale and cross-view relationships"
           ],
@@ -8458,7 +8458,7 @@
           ],
           "independent_oracle": "Independent source rendered/pixel decode and double-reviewed complete region labels, compare exact literal and source boxes. OCR alternatives never unioned.",
           "mounted_scoring_runner": "benchmark_new_raster_corpus.py; benchmark_localized_ocr_retest.py; benchmark_bounded_tiff.py",
-          "known_failure_mechanism": "OCR sparse/rotated/low-resolution Arabic and poor contrast; localized OCR helped but false positives increased; no successful engine-specific generalization yet.",
+          "known_failure_mechanism": "OCR sparse/rotated/low-resolution Arabic and poor contrast; localized OCR helped but false positives increased; no successful engine-specific generalization yet. EV301: distinct CRAFT local diagnostic rejected (10/106, 23.26% mapped precision; 4096 lane killed), preserve OCR literal uncertainty; no adoption or repeat.",
           "required_B_or_C": [
             "B01 image drawing dimension/scale relationships"
           ],
@@ -10722,18 +10722,18 @@
       "next_execution": {
         "batch": 4,
         "suites": [
-          "A10",
-          "A09",
-          "A11",
-          "A12",
-          "A14",
           "A05",
           "A06",
           "A07",
+          "A11",
+          "A12",
+          "A14",
           "A08",
-          "A16"
+          "A16",
+          "A10",
+          "A09"
         ],
-        "action": "Focus remaining MATERIAL basic-source extraction defects. A01–04/A13/A15 scoped independent evidence recorded; remaining variant gaps held, no repeat. Next bounded investigation of genuinely different local open source OCR mechanism for full scanned engineering drawings, using existing source oracle evidence and deterministic source-aligned locator verification (no model replacing source truth, no semantic drawing inference). If no promising practical candidate, hold accurately and move to Office or native CAD source holdouts. No endless tuning."
+        "action": "EV301 full-source CRAFT diagnostic rejected. Advance fresh native Office source suite qualification A05/A06/A07, freeze exact distinct AECO publisher examples with independently established expected native package fields, compare actual restored records and scope holds. Preserve all prior accepted evidence incl EV260 array membership and EV289/290 chart/review markup. Then remaining native CAD/BIM/schedule source variants. A10/A09 held unresolved; do not silently drop or continuously retune OCR. Stage2/3/4 remain mandatory."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -72532,7 +72532,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV294 original Revit project metadata, version identity and parameter groups retained, source geometry/material completeness remains held. Next MPP literal native field coverage. Keep stage1 basic source extraction distinct from authored-fact semantics, quantities and engineering method.",
+        "current_focus": "EV301 rejected CRAFT/EasyOCR after exact same full source diagnostic, high-resolution killed and default 10/106 versus 41/106 incumbent. Explicit OCR literal holds preserved; no more repeated diagnostics. Next fresh native Office literal-source holdout using frozen independent package/native references; A05/A06/A07, then native CAD/BIM/schedules outstanding. Scope separation unchanged.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -110656,6 +110656,3643 @@
             "test_log_sha256": "0b8c2985182b95058e346f14a2976a289ddebeee245838651c60163a89b88d16",
             "oracle_definition": "Physical CRLF/LF/CR source byte lines, table and column order, row/cell identity and original code page not inferred; full category row/field metrics."
           }
+        },
+        "ocr_craft_rejection_ev301": {
+          "status": "REJECTED_NO_PRODUCTION_ADOPTION; A09/A10 remain OPEN/HOLD",
+          "source_scope": "Same unchanged EV285 development scan; 106 independently enumerated readable engineering source labels, five source illegibility/uncertainty holds. Not independent final holdout, not engineering semantic inference. Original and independently frozen oracle hashes exact; existing oracle not complete for decorative/illegible text, so report mapped-region precision and count outside observations; conservative all-emission precision separately.",
+          "research": {
+            "EasyOCR": "https://github.com/JaidedAI/EasyOCR/tree/v1.7.2",
+            "CRAFT": "https://github.com/clovaai/CRAFT-pytorch",
+            "CRAFT_paper": "https://arxiv.org/abs/1904.01941",
+            "license_note": "EasyOCR code Apache-2.0 and CRAFT inference code MIT, separate pretrained weights redistribution rights not established; CRAFT training code not released according to official README. Official release MD5 verified for both assets; no production license approval implied. Official EasyOCR discussion #1467 on CRAFT and recognizer weights unanswered at review. A diagnostic only, no distribution.",
+            "license_clarification": "https://github.com/JaidedAI/EasyOCR/discussions/1467",
+            "reason": "Character-region and affinity scene-text detection materially distinct from incumbent DB/Paddle; CTC greedy recognizer, CPU, exact original image box coordinates, no generative text or network at inference."
+          },
+          "initial_readonly_config_error": {
+            "hold": "OSError(30, 'Read-only file system')",
+            "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+            "oracle_local_json_sha256": "e2034a10f17789a0b6f4225e432001ff3ef798a07db32ccde3e8d3e85e93e9bf",
+            "original_oracle_registered_sha256": "699e06b1554c243c1f5758e1b16a2d084a0d8c7db1c86fe5d51ab22231535245",
+            "source_rgb_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+            "canvas": [
+              4963,
+              3512
+            ],
+            "seconds": 0.14,
+            "peak_rss_mib": 516.4,
+            "versions": {
+              "torch": "2.16.0+cpu",
+              "torchvision": "0.29.2+cpu",
+              "easyocr": "1.7.2",
+              "opencv-python-headless": "5.1.0.95"
+            },
+            "models": {
+              "craft_mlt_25k.pth": "4a5efbfb48b4081100544e75e1e2b57f8de3d84f213004b14b85fd4b3748db17",
+              "english_g2.pth": "e2272681d9d67a04e2dff396b6e95077bc19001f8f6d3593c307b9852e1c29e8"
+            },
+            "settings": {
+              "device": "CPU",
+              "threads": 4,
+              "canvas_size": 4096,
+              "languages": [
+                "en"
+              ],
+              "decoder": "greedy",
+              "rotation": null,
+              "network_disabled": true
+            }
+          },
+          "high_resolution_failure": {
+            "canvas_size": 4096,
+            "exit_code": 137,
+            "observed_system_ram_used_mib": 8611,
+            "observed_system_ram_available_mib": 1355,
+            "status": "process killed before result; no accuracy score, no exact process RSS available; incompatible with conservative laptop resource target",
+            "raw_log_sha256": "ab2b62a18840fd95bca344a0dfbc5c2a56422f0693337b3e61095ddbb740e07f"
+          },
+          "default_canvas_receipt": {
+            "raw": [
+              {
+                "text": "DN,",
+                "bbox_px": [
+                  1730.0,
+                  524.0,
+                  1778.0,
+                  569.0
+                ],
+                "polygon": [
+                  [
+                    1730.0,
+                    524.0
+                  ],
+                  [
+                    1778.0,
+                    524.0
+                  ],
+                  [
+                    1778.0,
+                    569.0
+                  ],
+                  [
+                    1730.0,
+                    569.0
+                  ]
+                ],
+                "confidence": 0.6071462184817467
+              },
+              {
+                "text": "BUFET",
+                "bbox_px": [
+                  1382.0,
+                  676.0,
+                  1463.0,
+                  707.0
+                ],
+                "polygon": [
+                  [
+                    1382.0,
+                    676.0
+                  ],
+                  [
+                    1463.0,
+                    676.0
+                  ],
+                  [
+                    1463.0,
+                    707.0
+                  ],
+                  [
+                    1382.0,
+                    707.0
+                  ]
+                ],
+                "confidence": 0.552425042651081
+              },
+              {
+                "text": "SECRETARY",
+                "bbox_px": [
+                  3064.0,
+                  680.0,
+                  3251.0,
+                  711.0
+                ],
+                "polygon": [
+                  [
+                    3064.0,
+                    680.0
+                  ],
+                  [
+                    3251.0,
+                    680.0
+                  ],
+                  [
+                    3251.0,
+                    711.0
+                  ],
+                  [
+                    3064.0,
+                    711.0
+                  ]
+                ],
+                "confidence": 0.674849603444688
+              },
+              {
+                "text": "RECEPTION To_",
+                "bbox_px": [
+                  2500.0,
+                  864.0,
+                  2705.0,
+                  906.0
+                ],
+                "polygon": [
+                  [
+                    2500.0,
+                    864.0
+                  ],
+                  [
+                    2705.0,
+                    864.0
+                  ],
+                  [
+                    2705.0,
+                    906.0
+                  ],
+                  [
+                    2500.0,
+                    906.0
+                  ]
+                ],
+                "confidence": 0.21333990067375197
+              },
+              {
+                "text": "GEN",
+                "bbox_px": [
+                  2758.0,
+                  878.0,
+                  2832.0,
+                  909.0
+                ],
+                "polygon": [
+                  [
+                    2758.0,
+                    878.0
+                  ],
+                  [
+                    2832.0,
+                    878.0
+                  ],
+                  [
+                    2832.0,
+                    909.0
+                  ],
+                  [
+                    2758.0,
+                    909.0
+                  ]
+                ],
+                "confidence": 0.7414546800604239
+              },
+              {
+                "text": "MANAGEE",
+                "bbox_px": [
+                  2843.0,
+                  878.0,
+                  2995.0,
+                  909.0
+                ],
+                "polygon": [
+                  [
+                    2843.0,
+                    878.0
+                  ],
+                  [
+                    2995.0,
+                    878.0
+                  ],
+                  [
+                    2995.0,
+                    909.0
+                  ],
+                  [
+                    2843.0,
+                    909.0
+                  ]
+                ],
+                "confidence": 0.33880392270930937
+              },
+              {
+                "text": "TLATS",
+                "bbox_px": [
+                  2502.0,
+                  893.0,
+                  2584.0,
+                  924.0
+                ],
+                "polygon": [
+                  [
+                    2502.0,
+                    893.0
+                  ],
+                  [
+                    2584.0,
+                    893.0
+                  ],
+                  [
+                    2584.0,
+                    924.0
+                  ],
+                  [
+                    2502.0,
+                    924.0
+                  ]
+                ],
+                "confidence": 0.7634049632301162
+              },
+              {
+                "text": "FLoOR",
+                "bbox_px": [
+                  2603.0,
+                  893.0,
+                  2696.0,
+                  924.0
+                ],
+                "polygon": [
+                  [
+                    2603.0,
+                    893.0
+                  ],
+                  [
+                    2696.0,
+                    893.0
+                  ],
+                  [
+                    2696.0,
+                    924.0
+                  ],
+                  [
+                    2603.0,
+                    924.0
+                  ]
+                ],
+                "confidence": 0.2699215270086199
+              },
+              {
+                "text": "Bu",
+                "bbox_px": [
+                  1984.0,
+                  914.0,
+                  2024.0,
+                  935.0
+                ],
+                "polygon": [
+                  [
+                    1984.0,
+                    914.0
+                  ],
+                  [
+                    2024.0,
+                    914.0
+                  ],
+                  [
+                    2024.0,
+                    935.0
+                  ],
+                  [
+                    1984.0,
+                    935.0
+                  ]
+                ],
+                "confidence": 0.8729661477706482
+              },
+              {
+                "text": "(R}",
+                "bbox_px": [
+                  1374.0,
+                  1157.0,
+                  1518.0,
+                  1231.0
+                ],
+                "polygon": [
+                  [
+                    1374.0,
+                    1157.0
+                  ],
+                  [
+                    1518.0,
+                    1157.0
+                  ],
+                  [
+                    1518.0,
+                    1231.0
+                  ],
+                  [
+                    1374.0,
+                    1231.0
+                  ]
+                ],
+                "confidence": 0.07015148789634428
+              },
+              {
+                "text": "+0.00",
+                "bbox_px": [
+                  1181.0,
+                  1282.0,
+                  1257.0,
+                  1303.0
+                ],
+                "polygon": [
+                  [
+                    1181.0,
+                    1282.0
+                  ],
+                  [
+                    1257.0,
+                    1282.0
+                  ],
+                  [
+                    1257.0,
+                    1303.0
+                  ],
+                  [
+                    1181.0,
+                    1303.0
+                  ]
+                ],
+                "confidence": 0.8464234700717924
+              },
+              {
+                "text": "looo",
+                "bbox_px": [
+                  3452.0,
+                  1273.0,
+                  3545.0,
+                  1304.0
+                ],
+                "polygon": [
+                  [
+                    3452.0,
+                    1273.0
+                  ],
+                  [
+                    3545.0,
+                    1273.0
+                  ],
+                  [
+                    3545.0,
+                    1304.0
+                  ],
+                  [
+                    3452.0,
+                    1304.0
+                  ]
+                ],
+                "confidence": 0.7843526601791382
+              },
+              {
+                "text": "BPukiN9",
+                "bbox_px": [
+                  3073.0,
+                  1410.0,
+                  3269.0,
+                  1470.0
+                ],
+                "polygon": [
+                  [
+                    3073.0,
+                    1410.0
+                  ],
+                  [
+                    3269.0,
+                    1410.0
+                  ],
+                  [
+                    3269.0,
+                    1470.0
+                  ],
+                  [
+                    3073.0,
+                    1470.0
+                  ]
+                ],
+                "confidence": 0.10751360028573327
+              },
+              {
+                "text": "Mey",
+                "bbox_px": [
+                  3317.0,
+                  1406.0,
+                  3417.0,
+                  1474.0
+                ],
+                "polygon": [
+                  [
+                    3317.0,
+                    1406.0
+                  ],
+                  [
+                    3417.0,
+                    1406.0
+                  ],
+                  [
+                    3417.0,
+                    1474.0
+                  ],
+                  [
+                    3317.0,
+                    1474.0
+                  ]
+                ],
+                "confidence": 0.1011406815221023
+              },
+              {
+                "text": "ZEFEF)",
+                "bbox_px": [
+                  1662.0,
+                  1441.0,
+                  1796.0,
+                  1501.0
+                ],
+                "polygon": [
+                  [
+                    1662.0,
+                    1441.0
+                  ],
+                  [
+                    1796.0,
+                    1441.0
+                  ],
+                  [
+                    1796.0,
+                    1501.0
+                  ],
+                  [
+                    1662.0,
+                    1501.0
+                  ]
+                ],
+                "confidence": 0.06700405299585178
+              },
+              {
+                "text": "Nartht:",
+                "bbox_px": [
+                  4279.0,
+                  1437.0,
+                  4429.0,
+                  1497.0
+                ],
+                "polygon": [
+                  [
+                    4279.0,
+                    1437.0
+                  ],
+                  [
+                    4429.0,
+                    1437.0
+                  ],
+                  [
+                    4429.0,
+                    1497.0
+                  ],
+                  [
+                    4279.0,
+                    1497.0
+                  ]
+                ],
+                "confidence": 0.22380828706327005
+              },
+              {
+                "text": "BOOKING",
+                "bbox_px": [
+                  1130.0,
+                  1645.0,
+                  1258.0,
+                  1673.0
+                ],
+                "polygon": [
+                  [
+                    1130.0,
+                    1645.0
+                  ],
+                  [
+                    1258.0,
+                    1645.0
+                  ],
+                  [
+                    1258.0,
+                    1673.0
+                  ],
+                  [
+                    1130.0,
+                    1673.0
+                  ]
+                ],
+                "confidence": 0.9976593114565856
+              },
+              {
+                "text": "OFFICE",
+                "bbox_px": [
+                  1134.0,
+                  1673.0,
+                  1242.0,
+                  1700.0
+                ],
+                "polygon": [
+                  [
+                    1134.0,
+                    1673.0
+                  ],
+                  [
+                    1242.0,
+                    1673.0
+                  ],
+                  [
+                    1242.0,
+                    1700.0
+                  ],
+                  [
+                    1134.0,
+                    1700.0
+                  ]
+                ],
+                "confidence": 0.938973015375625
+              },
+              {
+                "text": "(NlSF",
+                "bbox_px": [
+                  1530.0,
+                  1646.0,
+                  1676.0,
+                  1711.0
+                ],
+                "polygon": [
+                  [
+                    1530.0,
+                    1646.0
+                  ],
+                  [
+                    1676.0,
+                    1646.0
+                  ],
+                  [
+                    1676.0,
+                    1711.0
+                  ],
+                  [
+                    1530.0,
+                    1711.0
+                  ]
+                ],
+                "confidence": 0.18148598971246394
+              },
+              {
+                "text": "(CINEMA}",
+                "bbox_px": [
+                  1135.0,
+                  1682.0,
+                  1260.0,
+                  1726.0
+                ],
+                "polygon": [
+                  [
+                    1135.0,
+                    1682.0
+                  ],
+                  [
+                    1260.0,
+                    1682.0
+                  ],
+                  [
+                    1260.0,
+                    1726.0
+                  ],
+                  [
+                    1135.0,
+                    1726.0
+                  ]
+                ],
+                "confidence": 0.6875647628479123
+              },
+              {
+                "text": "elve>",
+                "bbox_px": [
+                  1626.0,
+                  1769.0,
+                  1746.0,
+                  1797.0
+                ],
+                "polygon": [
+                  [
+                    1626.0,
+                    1769.0
+                  ],
+                  [
+                    1746.0,
+                    1769.0
+                  ],
+                  [
+                    1746.0,
+                    1797.0
+                  ],
+                  [
+                    1626.0,
+                    1797.0
+                  ]
+                ],
+                "confidence": 0.273527457733799
+              },
+              {
+                "text": "Service",
+                "bbox_px": [
+                  1579.0,
+                  1831.0,
+                  1704.0,
+                  1859.0
+                ],
+                "polygon": [
+                  [
+                    1579.0,
+                    1831.0
+                  ],
+                  [
+                    1704.0,
+                    1831.0
+                  ],
+                  [
+                    1704.0,
+                    1859.0
+                  ],
+                  [
+                    1579.0,
+                    1859.0
+                  ]
+                ],
+                "confidence": 0.45911790061085633
+              },
+              {
+                "text": "COUNTER",
+                "bbox_px": [
+                  1727.0,
+                  1831.0,
+                  1847.0,
+                  1859.0
+                ],
+                "polygon": [
+                  [
+                    1727.0,
+                    1831.0
+                  ],
+                  [
+                    1847.0,
+                    1831.0
+                  ],
+                  [
+                    1847.0,
+                    1859.0
+                  ],
+                  [
+                    1727.0,
+                    1859.0
+                  ]
+                ],
+                "confidence": 0.7672614006788766
+              },
+              {
+                "text": "DEARTMENTAL",
+                "bbox_px": [
+                  1532.0,
+                  1947.0,
+                  1856.0,
+                  1992.0
+                ],
+                "polygon": [
+                  [
+                    1532.0,
+                    1947.0
+                  ],
+                  [
+                    1856.0,
+                    1947.0
+                  ],
+                  [
+                    1856.0,
+                    1992.0
+                  ],
+                  [
+                    1532.0,
+                    1992.0
+                  ]
+                ],
+                "confidence": 0.8504045026154277
+              },
+              {
+                "text": "Store",
+                "bbox_px": [
+                  1889.0,
+                  1947.0,
+                  2038.0,
+                  1984.0
+                ],
+                "polygon": [
+                  [
+                    1889.0,
+                    1947.0
+                  ],
+                  [
+                    2038.0,
+                    1947.0
+                  ],
+                  [
+                    2038.0,
+                    1984.0
+                  ],
+                  [
+                    1889.0,
+                    1984.0
+                  ]
+                ],
+                "confidence": 0.4428689751818759
+              },
+              {
+                "text": "Ervice",
+                "bbox_px": [
+                  1591.0,
+                  2076.0,
+                  1696.0,
+                  2103.0
+                ],
+                "polygon": [
+                  [
+                    1591.0,
+                    2076.0
+                  ],
+                  [
+                    1696.0,
+                    2076.0
+                  ],
+                  [
+                    1696.0,
+                    2103.0
+                  ],
+                  [
+                    1591.0,
+                    2103.0
+                  ]
+                ],
+                "confidence": 0.7915713400879535
+              },
+              {
+                "text": "COUNTED",
+                "bbox_px": [
+                  1723.0,
+                  2076.0,
+                  1843.0,
+                  2103.0
+                ],
+                "polygon": [
+                  [
+                    1723.0,
+                    2076.0
+                  ],
+                  [
+                    1843.0,
+                    2076.0
+                  ],
+                  [
+                    1843.0,
+                    2103.0
+                  ],
+                  [
+                    1723.0,
+                    2103.0
+                  ]
+                ],
+                "confidence": 0.5175489146806631
+              },
+              {
+                "text": "Sh_",
+                "bbox_px": [
+                  1701.0,
+                  2135.0,
+                  1734.0,
+                  2156.0
+                ],
+                "polygon": [
+                  [
+                    1701.0,
+                    2135.0
+                  ],
+                  [
+                    1734.0,
+                    2135.0
+                  ],
+                  [
+                    1734.0,
+                    2156.0
+                  ],
+                  [
+                    1701.0,
+                    2156.0
+                  ]
+                ],
+                "confidence": 0.9103295583230671
+              },
+              {
+                "text": "Sh.",
+                "bbox_px": [
+                  1972.0,
+                  2135.0,
+                  2005.0,
+                  2152.0
+                ],
+                "polygon": [
+                  [
+                    1972.0,
+                    2135.0
+                  ],
+                  [
+                    2005.0,
+                    2135.0
+                  ],
+                  [
+                    2005.0,
+                    2152.0
+                  ],
+                  [
+                    1972.0,
+                    2152.0
+                  ]
+                ],
+                "confidence": 0.2994338185170292
+              },
+              {
+                "text": "7o",
+                "bbox_px": [
+                  1165.0,
+                  2483.0,
+                  1203.0,
+                  2510.0
+                ],
+                "polygon": [
+                  [
+                    1165.0,
+                    2483.0
+                  ],
+                  [
+                    1203.0,
+                    2483.0
+                  ],
+                  [
+                    1203.0,
+                    2510.0
+                  ],
+                  [
+                    1165.0,
+                    2510.0
+                  ]
+                ],
+                "confidence": 0.3375905157030572
+              },
+              {
+                "text": "70",
+                "bbox_px": [
+                  2293.0,
+                  2483.0,
+                  2332.0,
+                  2510.0
+                ],
+                "polygon": [
+                  [
+                    2293.0,
+                    2483.0
+                  ],
+                  [
+                    2332.0,
+                    2483.0
+                  ],
+                  [
+                    2332.0,
+                    2510.0
+                  ],
+                  [
+                    2293.0,
+                    2510.0
+                  ]
+                ],
+                "confidence": 0.9242214151252179
+              },
+              {
+                "text": "4.70",
+                "bbox_px": [
+                  2549.0,
+                  2479.0,
+                  2615.0,
+                  2510.0
+                ],
+                "polygon": [
+                  [
+                    2549.0,
+                    2479.0
+                  ],
+                  [
+                    2615.0,
+                    2479.0
+                  ],
+                  [
+                    2615.0,
+                    2510.0
+                  ],
+                  [
+                    2549.0,
+                    2510.0
+                  ]
+                ],
+                "confidence": 0.9397738688333032
+              },
+              {
+                "text": "70",
+                "bbox_px": [
+                  2851.0,
+                  2479.0,
+                  2890.0,
+                  2510.0
+                ],
+                "polygon": [
+                  [
+                    2851.0,
+                    2479.0
+                  ],
+                  [
+                    2890.0,
+                    2479.0
+                  ],
+                  [
+                    2890.0,
+                    2510.0
+                  ],
+                  [
+                    2851.0,
+                    2510.0
+                  ]
+                ],
+                "confidence": 0.8820663471561146
+              },
+              {
+                "text": "470",
+                "bbox_px": [
+                  3375.0,
+                  2479.0,
+                  3441.0,
+                  2510.0
+                ],
+                "polygon": [
+                  [
+                    3375.0,
+                    2479.0
+                  ],
+                  [
+                    3441.0,
+                    2479.0
+                  ],
+                  [
+                    3441.0,
+                    2510.0
+                  ],
+                  [
+                    3375.0,
+                    2510.0
+                  ]
+                ],
+                "confidence": 0.49489246628481526
+              },
+              {
+                "text": "2.zo",
+                "bbox_px": [
+                  3596.0,
+                  2479.0,
+                  3662.0,
+                  2506.0
+                ],
+                "polygon": [
+                  [
+                    3596.0,
+                    2479.0
+                  ],
+                  [
+                    3662.0,
+                    2479.0
+                  ],
+                  [
+                    3662.0,
+                    2506.0
+                  ],
+                  [
+                    3596.0,
+                    2506.0
+                  ]
+                ],
+                "confidence": 0.5356218218803406
+              },
+              {
+                "text": "GROUND",
+                "bbox_px": [
+                  989.0,
+                  2614.0,
+                  1173.0,
+                  2655.0
+                ],
+                "polygon": [
+                  [
+                    989.0,
+                    2614.0
+                  ],
+                  [
+                    1173.0,
+                    2614.0
+                  ],
+                  [
+                    1173.0,
+                    2655.0
+                  ],
+                  [
+                    989.0,
+                    2655.0
+                  ]
+                ],
+                "confidence": 0.9946634287013382
+              },
+              {
+                "text": "ELOOR",
+                "bbox_px": [
+                  1205.0,
+                  2609.0,
+                  1349.0,
+                  2663.0
+                ],
+                "polygon": [
+                  [
+                    1205.0,
+                    2609.0
+                  ],
+                  [
+                    1349.0,
+                    2609.0
+                  ],
+                  [
+                    1349.0,
+                    2663.0
+                  ],
+                  [
+                    1205.0,
+                    2663.0
+                  ]
+                ],
+                "confidence": 0.763135270567606
+              },
+              {
+                "text": "PROPO SED",
+                "bbox_px": [
+                  3538.0,
+                  2740.0,
+                  3812.0,
+                  2800.0
+                ],
+                "polygon": [
+                  [
+                    3538.0,
+                    2740.0
+                  ],
+                  [
+                    3812.0,
+                    2740.0
+                  ],
+                  [
+                    3812.0,
+                    2800.0
+                  ],
+                  [
+                    3538.0,
+                    2800.0
+                  ]
+                ],
+                "confidence": 0.9883023641072861
+              },
+              {
+                "text": "SAVINGS",
+                "bbox_px": [
+                  3837.0,
+                  2740.0,
+                  4045.0,
+                  2800.0
+                ],
+                "polygon": [
+                  [
+                    3837.0,
+                    2740.0
+                  ],
+                  [
+                    4045.0,
+                    2740.0
+                  ],
+                  [
+                    4045.0,
+                    2800.0
+                  ],
+                  [
+                    3837.0,
+                    2800.0
+                  ]
+                ],
+                "confidence": 0.9998613568883752
+              },
+              {
+                "text": "BANK HEAD OFFICE",
+                "bbox_px": [
+                  4058.0,
+                  2740.0,
+                  4541.0,
+                  2804.0
+                ],
+                "polygon": [
+                  [
+                    4058.0,
+                    2740.0
+                  ],
+                  [
+                    4541.0,
+                    2740.0
+                  ],
+                  [
+                    4541.0,
+                    2804.0
+                  ],
+                  [
+                    4058.0,
+                    2804.0
+                  ]
+                ],
+                "confidence": 0.7288801402351256
+              },
+              {
+                "text": "AT WADMEDANL",
+                "bbox_px": [
+                  3535.0,
+                  2806.0,
+                  3893.0,
+                  2866.0
+                ],
+                "polygon": [
+                  [
+                    3535.0,
+                    2806.0
+                  ],
+                  [
+                    3893.0,
+                    2806.0
+                  ],
+                  [
+                    3893.0,
+                    2866.0
+                  ],
+                  [
+                    3535.0,
+                    2866.0
+                  ]
+                ],
+                "confidence": 0.9928420668274092
+              },
+              {
+                "text": "PLOLNo",
+                "bbox_px": [
+                  3942.0,
+                  2809.0,
+                  4149.0,
+                  2870.0
+                ],
+                "polygon": [
+                  [
+                    3942.0,
+                    2809.0
+                  ],
+                  [
+                    4149.0,
+                    2809.0
+                  ],
+                  [
+                    4149.0,
+                    2870.0
+                  ],
+                  [
+                    3942.0,
+                    2870.0
+                  ]
+                ],
+                "confidence": 0.9615556027067798
+              },
+              {
+                "text": "BLOCK_No",
+                "bbox_px": [
+                  4243.0,
+                  2807.0,
+                  4487.0,
+                  2875.0
+                ],
+                "polygon": [
+                  [
+                    4243.0,
+                    2807.0
+                  ],
+                  [
+                    4487.0,
+                    2807.0
+                  ],
+                  [
+                    4487.0,
+                    2875.0
+                  ],
+                  [
+                    4243.0,
+                    2875.0
+                  ]
+                ],
+                "confidence": 0.5642203654484438
+              },
+              {
+                "text": "PROP",
+                "bbox_px": [
+                  3530.0,
+                  2867.0,
+                  3604.0,
+                  2898.0
+                ],
+                "polygon": [
+                  [
+                    3530.0,
+                    2867.0
+                  ],
+                  [
+                    3604.0,
+                    2867.0
+                  ],
+                  [
+                    3604.0,
+                    2898.0
+                  ],
+                  [
+                    3530.0,
+                    2898.0
+                  ]
+                ],
+                "confidence": 0.9182177186012268
+              },
+              {
+                "text": "OF",
+                "bbox_px": [
+                  3631.0,
+                  2867.0,
+                  3669.0,
+                  2898.0
+                ],
+                "polygon": [
+                  [
+                    3631.0,
+                    2867.0
+                  ],
+                  [
+                    3669.0,
+                    2867.0
+                  ],
+                  [
+                    3669.0,
+                    2898.0
+                  ],
+                  [
+                    3631.0,
+                    2898.0
+                  ]
+                ],
+                "confidence": 0.98225342765316
+              },
+              {
+                "text": "SCALE",
+                "bbox_px": [
+                  4158.0,
+                  2882.0,
+                  4247.0,
+                  2913.0
+                ],
+                "polygon": [
+                  [
+                    4158.0,
+                    2882.0
+                  ],
+                  [
+                    4247.0,
+                    2882.0
+                  ],
+                  [
+                    4247.0,
+                    2913.0
+                  ],
+                  [
+                    4158.0,
+                    2913.0
+                  ]
+                ],
+                "confidence": 0.985218287458699
+              },
+              {
+                "text": "1:100",
+                "bbox_px": [
+                  4266.0,
+                  2886.0,
+                  4336.0,
+                  2913.0
+                ],
+                "polygon": [
+                  [
+                    4266.0,
+                    2886.0
+                  ],
+                  [
+                    4336.0,
+                    2886.0
+                  ],
+                  [
+                    4336.0,
+                    2913.0
+                  ],
+                  [
+                    4266.0,
+                    2913.0
+                  ]
+                ],
+                "confidence": 0.8451418338218349
+              },
+              {
+                "text": "DRAWING",
+                "bbox_px": [
+                  4375.0,
+                  2874.0,
+                  4503.0,
+                  2906.0
+                ],
+                "polygon": [
+                  [
+                    4375.0,
+                    2874.0
+                  ],
+                  [
+                    4503.0,
+                    2874.0
+                  ],
+                  [
+                    4503.0,
+                    2906.0
+                  ],
+                  [
+                    4375.0,
+                    2906.0
+                  ]
+                ],
+                "confidence": 0.9910528124674041
+              },
+              {
+                "text": "N?",
+                "bbox_px": [
+                  4515.0,
+                  2878.0,
+                  4554.0,
+                  2906.0
+                ],
+                "polygon": [
+                  [
+                    4515.0,
+                    2878.0
+                  ],
+                  [
+                    4554.0,
+                    2878.0
+                  ],
+                  [
+                    4554.0,
+                    2906.0
+                  ],
+                  [
+                    4515.0,
+                    2906.0
+                  ]
+                ],
+                "confidence": 0.3757039885194575
+              },
+              {
+                "text": "SAVINGS",
+                "bbox_px": [
+                  3717.0,
+                  2906.0,
+                  3924.0,
+                  2967.0
+                ],
+                "polygon": [
+                  [
+                    3717.0,
+                    2906.0
+                  ],
+                  [
+                    3924.0,
+                    2906.0
+                  ],
+                  [
+                    3924.0,
+                    2967.0
+                  ],
+                  [
+                    3717.0,
+                    2967.0
+                  ]
+                ],
+                "confidence": 0.7501287236293629
+              },
+              {
+                "text": "BANK",
+                "bbox_px": [
+                  3953.0,
+                  2906.0,
+                  4099.0,
+                  2967.0
+                ],
+                "polygon": [
+                  [
+                    3953.0,
+                    2906.0
+                  ],
+                  [
+                    4099.0,
+                    2906.0
+                  ],
+                  [
+                    4099.0,
+                    2967.0
+                  ],
+                  [
+                    3953.0,
+                    2967.0
+                  ]
+                ],
+                "confidence": 0.5512456096893122
+              },
+              {
+                "text": "DATE",
+                "bbox_px": [
+                  4150.0,
+                  2940.0,
+                  4220.0,
+                  2968.0
+                ],
+                "polygon": [
+                  [
+                    4150.0,
+                    2940.0
+                  ],
+                  [
+                    4220.0,
+                    2940.0
+                  ],
+                  [
+                    4220.0,
+                    2968.0
+                  ],
+                  [
+                    4150.0,
+                    2968.0
+                  ]
+                ],
+                "confidence": 0.9993184804916382
+              },
+              {
+                "text": "2",
+                "bbox_px": [
+                  4437.0,
+                  2937.0,
+                  4468.0,
+                  2979.0
+                ],
+                "polygon": [
+                  [
+                    4437.0,
+                    2937.0
+                  ],
+                  [
+                    4468.0,
+                    2937.0
+                  ],
+                  [
+                    4468.0,
+                    2979.0
+                  ],
+                  [
+                    4437.0,
+                    2979.0
+                  ]
+                ],
+                "confidence": 0.9999966621426779
+              },
+              {
+                "text": "AR CHITECT",
+                "bbox_px": [
+                  3522.0,
+                  2983.0,
+                  3677.0,
+                  3014.0
+                ],
+                "polygon": [
+                  [
+                    3522.0,
+                    2983.0
+                  ],
+                  [
+                    3677.0,
+                    2983.0
+                  ],
+                  [
+                    3677.0,
+                    3014.0
+                  ],
+                  [
+                    3522.0,
+                    3014.0
+                  ]
+                ],
+                "confidence": 0.5695907729439506
+              },
+              {
+                "text": "DRAWN",
+                "bbox_px": [
+                  4135.0,
+                  2987.0,
+                  4232.0,
+                  3014.0
+                ],
+                "polygon": [
+                  [
+                    4135.0,
+                    2987.0
+                  ],
+                  [
+                    4232.0,
+                    2987.0
+                  ],
+                  [
+                    4232.0,
+                    3014.0
+                  ],
+                  [
+                    4135.0,
+                    3014.0
+                  ]
+                ],
+                "confidence": 0.9999469010666622
+              },
+              {
+                "text": "BY:",
+                "bbox_px": [
+                  4251.0,
+                  2987.0,
+                  4305.0,
+                  3018.0
+                ],
+                "polygon": [
+                  [
+                    4251.0,
+                    2987.0
+                  ],
+                  [
+                    4305.0,
+                    2987.0
+                  ],
+                  [
+                    4305.0,
+                    3018.0
+                  ],
+                  [
+                    4251.0,
+                    3018.0
+                  ]
+                ],
+                "confidence": 0.9480685229061119
+              },
+              {
+                "text": "ABOEL",
+                "bbox_px": [
+                  3673.0,
+                  3006.0,
+                  3755.0,
+                  3037.0
+                ],
+                "polygon": [
+                  [
+                    3673.0,
+                    3006.0
+                  ],
+                  [
+                    3755.0,
+                    3006.0
+                  ],
+                  [
+                    3755.0,
+                    3037.0
+                  ],
+                  [
+                    3673.0,
+                    3037.0
+                  ]
+                ],
+                "confidence": 0.6456052610119869
+              },
+              {
+                "text": "MONEIM",
+                "bbox_px": [
+                  3778.0,
+                  3006.0,
+                  3883.0,
+                  3037.0
+                ],
+                "polygon": [
+                  [
+                    3778.0,
+                    3006.0
+                  ],
+                  [
+                    3883.0,
+                    3006.0
+                  ],
+                  [
+                    3883.0,
+                    3037.0
+                  ],
+                  [
+                    3778.0,
+                    3037.0
+                  ]
+                ],
+                "confidence": 0.9997522781313851
+              },
+              {
+                "text": "MUSTAFA",
+                "bbox_px": [
+                  3894.0,
+                  3006.0,
+                  4011.0,
+                  3037.0
+                ],
+                "polygon": [
+                  [
+                    3894.0,
+                    3006.0
+                  ],
+                  [
+                    4011.0,
+                    3006.0
+                  ],
+                  [
+                    4011.0,
+                    3037.0
+                  ],
+                  [
+                    3894.0,
+                    3037.0
+                  ]
+                ],
+                "confidence": 0.9928954705228444
+              },
+              {
+                "text": "YAKIA",
+                "bbox_px": [
+                  4038.0,
+                  3006.0,
+                  4119.0,
+                  3037.0
+                ],
+                "polygon": [
+                  [
+                    4038.0,
+                    3006.0
+                  ],
+                  [
+                    4119.0,
+                    3006.0
+                  ],
+                  [
+                    4119.0,
+                    3037.0
+                  ],
+                  [
+                    4038.0,
+                    3037.0
+                  ]
+                ],
+                "confidence": 0.8809716664185657
+              }
+            ],
+            "scoped_score": {
+              "expected": 106,
+              "observed": 43,
+              "correct": 10,
+              "missing": 63,
+              "wrong": 33,
+              "unexpected": 0,
+              "held": 0,
+              "recall_pct": 9.433962264150944,
+              "precision_pct": 23.25581395348837,
+              "critical_failures": [
+                "1",
+                "10",
+                "102",
+                "104",
+                "105",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "2",
+                "20",
+                "21",
+                "22",
+                "23",
+                "24",
+                "25",
+                "26",
+                "27",
+                "28",
+                "29",
+                "3",
+                "30",
+                "31",
+                "32",
+                "33",
+                "34",
+                "35",
+                "36",
+                "37",
+                "38",
+                "39",
+                "4",
+                "40",
+                "41",
+                "42",
+                "44",
+                "45",
+                "46",
+                "47",
+                "48",
+                "5",
+                "50",
+                "51",
+                "52",
+                "53",
+                "54",
+                "55",
+                "56",
+                "59",
+                "6",
+                "60",
+                "61",
+                "62",
+                "63",
+                "64",
+                "65",
+                "66",
+                "67",
+                "68",
+                "69",
+                "7",
+                "70",
+                "71",
+                "72",
+                "73",
+                "74",
+                "75",
+                "76",
+                "77",
+                "78",
+                "79",
+                "8",
+                "80",
+                "81",
+                "82",
+                "83",
+                "84",
+                "85",
+                "86",
+                "87",
+                "88",
+                "89",
+                "9",
+                "90",
+                "91",
+                "92",
+                "93",
+                "94",
+                "95",
+                "96",
+                "97",
+                "98"
+              ],
+              "passed": false,
+              "negative_control": false,
+              "unmatched_expected_ids": [
+                "1",
+                "10",
+                "102",
+                "104",
+                "105",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "2",
+                "20",
+                "21",
+                "22",
+                "23",
+                "24",
+                "25",
+                "26",
+                "27",
+                "28",
+                "29",
+                "3",
+                "30",
+                "31",
+                "32",
+                "33",
+                "34",
+                "35",
+                "36",
+                "37",
+                "38",
+                "39",
+                "4",
+                "40",
+                "41",
+                "42",
+                "44",
+                "45",
+                "46",
+                "47",
+                "48",
+                "5",
+                "50",
+                "51",
+                "52",
+                "53",
+                "54",
+                "55",
+                "56",
+                "59",
+                "6",
+                "60",
+                "61",
+                "62",
+                "63",
+                "64",
+                "65",
+                "66",
+                "67",
+                "68",
+                "69",
+                "7",
+                "70",
+                "71",
+                "72",
+                "73",
+                "74",
+                "75",
+                "76",
+                "77",
+                "78",
+                "79",
+                "8",
+                "80",
+                "81",
+                "82",
+                "83",
+                "84",
+                "85",
+                "86",
+                "87",
+                "88",
+                "89",
+                "9",
+                "90",
+                "91",
+                "92",
+                "93",
+                "94",
+                "95",
+                "96",
+                "97",
+                "98"
+              ],
+              "unmatched_observed_ids": [
+                "102",
+                "104",
+                "105",
+                "14",
+                "18",
+                "20",
+                "22",
+                "23",
+                "45",
+                "48",
+                "50",
+                "51",
+                "52",
+                "53",
+                "55",
+                "59",
+                "60",
+                "62",
+                "63",
+                "64",
+                "65",
+                "69",
+                "70",
+                "76",
+                "87",
+                "89",
+                "92",
+                "93",
+                "94",
+                "95",
+                "96",
+                "97",
+                "98"
+              ],
+              "scope": "SELECTED_REGIONS_ONLY",
+              "outside_word_count": 0,
+              "ambiguous_word_count": 0,
+              "typography_quotes": true,
+              "negative_regions": 3,
+              "negative_false_positive_regions": 0,
+              "negative_region_checks": [
+                {
+                  "id": "107",
+                  "observed": ""
+                },
+                {
+                  "id": "108",
+                  "observed": ""
+                },
+                {
+                  "id": "109",
+                  "observed": ""
+                }
+              ],
+              "qualification_eligible": false,
+              "checks": [
+                {
+                  "id": "1",
+                  "expected": "47.50",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "2",
+                  "expected": "29.00",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "3",
+                  "expected": ".40",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "4",
+                  "expected": "2.35",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "5",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "6",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "7",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "8",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "9",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "10",
+                  "expected": "2.35",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "11",
+                  "expected": ".40",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "12",
+                  "expected": ".40",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "13",
+                  "expected": "2.20",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "14",
+                  "expected": "4.70",
+                  "observed": "7o",
+                  "held": false
+                },
+                {
+                  "id": "15",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "16",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "17",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "18",
+                  "expected": "4.70",
+                  "observed": "70",
+                  "held": false
+                },
+                {
+                  "id": "19",
+                  "expected": "4.70",
+                  "observed": "4.70",
+                  "held": false
+                },
+                {
+                  "id": "20",
+                  "expected": "4.70",
+                  "observed": "70",
+                  "held": false
+                },
+                {
+                  "id": "21",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "22",
+                  "expected": "4.70",
+                  "observed": "470",
+                  "held": false
+                },
+                {
+                  "id": "23",
+                  "expected": "2.20",
+                  "observed": "2.zo",
+                  "held": false
+                },
+                {
+                  "id": "24",
+                  "expected": ".40",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "25",
+                  "expected": "B",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "26",
+                  "expected": "C",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "27",
+                  "expected": "D",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "28",
+                  "expected": "E",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "29",
+                  "expected": "F",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "30",
+                  "expected": "G",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "31",
+                  "expected": "H",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "32",
+                  "expected": "2",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "33",
+                  "expected": "3",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "34",
+                  "expected": "4",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "35",
+                  "expected": "5",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "36",
+                  "expected": "6",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "37",
+                  "expected": "7",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "38",
+                  "expected": "8",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "39",
+                  "expected": "9",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "40",
+                  "expected": "10",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "41",
+                  "expected": "11",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "42",
+                  "expected": "12",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "43",
+                  "expected": "BUFET",
+                  "observed": "BUFET",
+                  "held": false
+                },
+                {
+                  "id": "44",
+                  "expected": "SER. COUNTER",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "45",
+                  "expected": "BUFFET",
+                  "observed": "Bu",
+                  "held": false
+                },
+                {
+                  "id": "46",
+                  "expected": "VERANDAH",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "47",
+                  "expected": "FOYER",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "48",
+                  "expected": "(CINEMA)",
+                  "observed": "(R}",
+                  "held": false
+                },
+                {
+                  "id": "49",
+                  "expected": "SECRETARY",
+                  "observed": "SECRETARY",
+                  "held": false
+                },
+                {
+                  "id": "50",
+                  "expected": "RECEPTION TO",
+                  "observed": "RECEPTION To_",
+                  "held": false
+                },
+                {
+                  "id": "51",
+                  "expected": "FLATS FLOOR",
+                  "observed": "TLATS FLoOR",
+                  "held": false
+                },
+                {
+                  "id": "52",
+                  "expected": "GEN. MANAGER",
+                  "observed": "GEN MANAGEE",
+                  "held": false
+                },
+                {
+                  "id": "53",
+                  "expected": "BANKING HALL &",
+                  "observed": "BPukiN9 Mey",
+                  "held": false
+                },
+                {
+                  "id": "54",
+                  "expected": "PUBLIC SERVICE",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "55",
+                  "expected": "OFFICE",
+                  "observed": "ZEFEF)",
+                  "held": false
+                },
+                {
+                  "id": "56",
+                  "expected": "(CINEMA)",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "57",
+                  "expected": "BOOKING",
+                  "observed": "BOOKING",
+                  "held": false
+                },
+                {
+                  "id": "58",
+                  "expected": "OFFICE",
+                  "observed": "OFFICE",
+                  "held": false
+                },
+                {
+                  "id": "59",
+                  "expected": "(CINEMA)",
+                  "observed": "(CINEMA}",
+                  "held": false
+                },
+                {
+                  "id": "60",
+                  "expected": "OFFICE",
+                  "observed": "(NlSF",
+                  "held": false
+                },
+                {
+                  "id": "61",
+                  "expected": "(CINEMA)",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "62",
+                  "expected": "SHELVES",
+                  "observed": "elve>",
+                  "held": false
+                },
+                {
+                  "id": "63",
+                  "expected": "SERVICE COUNTER",
+                  "observed": "Service COUNTER",
+                  "held": false
+                },
+                {
+                  "id": "64",
+                  "expected": "DEPARTMENTAL STORE",
+                  "observed": "DEARTMENTAL Store",
+                  "held": false
+                },
+                {
+                  "id": "65",
+                  "expected": "SERVICE COUNTER",
+                  "observed": "Ervice COUNTED",
+                  "held": false
+                },
+                {
+                  "id": "66",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "67",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "68",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "69",
+                  "expected": "Sh. C.",
+                  "observed": "Sh_",
+                  "held": false
+                },
+                {
+                  "id": "70",
+                  "expected": "Sh. C.",
+                  "observed": "Sh.",
+                  "held": false
+                },
+                {
+                  "id": "71",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "72",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "73",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "74",
+                  "expected": "RAMP",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "75",
+                  "expected": "(TO BASEMENT)",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "76",
+                  "expected": "DN.",
+                  "observed": "DN,",
+                  "held": false
+                },
+                {
+                  "id": "77",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "78",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "79",
+                  "expected": "UP",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "80",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "81",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "82",
+                  "expected": "DN.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "83",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "84",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "85",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "86",
+                  "expected": "DN.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "87",
+                  "expected": "±0.00",
+                  "observed": "+0.00",
+                  "held": false
+                },
+                {
+                  "id": "88",
+                  "expected": "±0.00",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "89",
+                  "expected": "±0.00",
+                  "observed": "looo",
+                  "held": false
+                },
+                {
+                  "id": "90",
+                  "expected": "A",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "91",
+                  "expected": "A",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "92",
+                  "expected": "GROUND FLOOR",
+                  "observed": "GROUND ELOOR",
+                  "held": false
+                },
+                {
+                  "id": "93",
+                  "expected": "NORTH.",
+                  "observed": "Nartht:",
+                  "held": false
+                },
+                {
+                  "id": "94",
+                  "expected": "PROPOSED SAVINGS BANK HEAD OFFICE",
+                  "observed": "PROPO SED SAVINGS BANK HEAD OFFICE",
+                  "held": false
+                },
+                {
+                  "id": "95",
+                  "expected": "AT WADMEDANI",
+                  "observed": "AT WADMEDANL",
+                  "held": false
+                },
+                {
+                  "id": "96",
+                  "expected": "PLOT N°",
+                  "observed": "PLOLNo",
+                  "held": false
+                },
+                {
+                  "id": "97",
+                  "expected": "BLOCK N°",
+                  "observed": "BLOCK_No",
+                  "held": false
+                },
+                {
+                  "id": "98",
+                  "expected": "PROP. OF:",
+                  "observed": "PROP OF",
+                  "held": false
+                },
+                {
+                  "id": "99",
+                  "expected": "SAVINGS BANK",
+                  "observed": "SAVINGS BANK",
+                  "held": false
+                },
+                {
+                  "id": "100",
+                  "expected": "SCALE 1:100",
+                  "observed": "SCALE 1:100",
+                  "held": false
+                },
+                {
+                  "id": "101",
+                  "expected": "DATE",
+                  "observed": "DATE",
+                  "held": false
+                },
+                {
+                  "id": "102",
+                  "expected": "DRAWING N°",
+                  "observed": "DRAWING N?",
+                  "held": false
+                },
+                {
+                  "id": "103",
+                  "expected": "2",
+                  "observed": "2",
+                  "held": false
+                },
+                {
+                  "id": "104",
+                  "expected": "ARCHITECT",
+                  "observed": "AR CHITECT",
+                  "held": false
+                },
+                {
+                  "id": "105",
+                  "expected": "ABDEL MONEIM MUSTAFA & YAHIA",
+                  "observed": "ABOEL MONEIM MUSTAFA YAKIA",
+                  "held": false
+                },
+                {
+                  "id": "106",
+                  "expected": "DRAWN BY:",
+                  "observed": "DRAWN BY:",
+                  "held": false
+                }
+              ]
+            },
+            "conservative_unmatched_as_unqualified": {
+              "expected": 106,
+              "observed": 43,
+              "correct": 10,
+              "missing": 63,
+              "wrong": 33,
+              "unexpected": 0,
+              "held": 0,
+              "recall_pct": 9.433962264150944,
+              "precision_pct": 23.25581395348837,
+              "critical_failures": [
+                "1",
+                "10",
+                "102",
+                "104",
+                "105",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "2",
+                "20",
+                "21",
+                "22",
+                "23",
+                "24",
+                "25",
+                "26",
+                "27",
+                "28",
+                "29",
+                "3",
+                "30",
+                "31",
+                "32",
+                "33",
+                "34",
+                "35",
+                "36",
+                "37",
+                "38",
+                "39",
+                "4",
+                "40",
+                "41",
+                "42",
+                "44",
+                "45",
+                "46",
+                "47",
+                "48",
+                "5",
+                "50",
+                "51",
+                "52",
+                "53",
+                "54",
+                "55",
+                "56",
+                "59",
+                "6",
+                "60",
+                "61",
+                "62",
+                "63",
+                "64",
+                "65",
+                "66",
+                "67",
+                "68",
+                "69",
+                "7",
+                "70",
+                "71",
+                "72",
+                "73",
+                "74",
+                "75",
+                "76",
+                "77",
+                "78",
+                "79",
+                "8",
+                "80",
+                "81",
+                "82",
+                "83",
+                "84",
+                "85",
+                "86",
+                "87",
+                "88",
+                "89",
+                "9",
+                "90",
+                "91",
+                "92",
+                "93",
+                "94",
+                "95",
+                "96",
+                "97",
+                "98"
+              ],
+              "passed": false,
+              "negative_control": false,
+              "unmatched_expected_ids": [
+                "1",
+                "10",
+                "102",
+                "104",
+                "105",
+                "11",
+                "12",
+                "13",
+                "14",
+                "15",
+                "16",
+                "17",
+                "18",
+                "2",
+                "20",
+                "21",
+                "22",
+                "23",
+                "24",
+                "25",
+                "26",
+                "27",
+                "28",
+                "29",
+                "3",
+                "30",
+                "31",
+                "32",
+                "33",
+                "34",
+                "35",
+                "36",
+                "37",
+                "38",
+                "39",
+                "4",
+                "40",
+                "41",
+                "42",
+                "44",
+                "45",
+                "46",
+                "47",
+                "48",
+                "5",
+                "50",
+                "51",
+                "52",
+                "53",
+                "54",
+                "55",
+                "56",
+                "59",
+                "6",
+                "60",
+                "61",
+                "62",
+                "63",
+                "64",
+                "65",
+                "66",
+                "67",
+                "68",
+                "69",
+                "7",
+                "70",
+                "71",
+                "72",
+                "73",
+                "74",
+                "75",
+                "76",
+                "77",
+                "78",
+                "79",
+                "8",
+                "80",
+                "81",
+                "82",
+                "83",
+                "84",
+                "85",
+                "86",
+                "87",
+                "88",
+                "89",
+                "9",
+                "90",
+                "91",
+                "92",
+                "93",
+                "94",
+                "95",
+                "96",
+                "97",
+                "98"
+              ],
+              "unmatched_observed_ids": [
+                "102",
+                "104",
+                "105",
+                "14",
+                "18",
+                "20",
+                "22",
+                "23",
+                "45",
+                "48",
+                "50",
+                "51",
+                "52",
+                "53",
+                "55",
+                "59",
+                "60",
+                "62",
+                "63",
+                "64",
+                "65",
+                "69",
+                "70",
+                "76",
+                "87",
+                "89",
+                "92",
+                "93",
+                "94",
+                "95",
+                "96",
+                "97",
+                "98"
+              ],
+              "scope": "COMPLETE_ORACLE_REGIONS",
+              "outside_word_count": 0,
+              "ambiguous_word_count": 0,
+              "typography_quotes": true,
+              "negative_regions": 3,
+              "negative_false_positive_regions": 0,
+              "negative_region_checks": [
+                {
+                  "id": "107",
+                  "observed": ""
+                },
+                {
+                  "id": "108",
+                  "observed": ""
+                },
+                {
+                  "id": "109",
+                  "observed": ""
+                }
+              ],
+              "qualification_eligible": true,
+              "checks": [
+                {
+                  "id": "1",
+                  "expected": "47.50",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "2",
+                  "expected": "29.00",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "3",
+                  "expected": ".40",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "4",
+                  "expected": "2.35",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "5",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "6",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "7",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "8",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "9",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "10",
+                  "expected": "2.35",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "11",
+                  "expected": ".40",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "12",
+                  "expected": ".40",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "13",
+                  "expected": "2.20",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "14",
+                  "expected": "4.70",
+                  "observed": "7o",
+                  "held": false
+                },
+                {
+                  "id": "15",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "16",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "17",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "18",
+                  "expected": "4.70",
+                  "observed": "70",
+                  "held": false
+                },
+                {
+                  "id": "19",
+                  "expected": "4.70",
+                  "observed": "4.70",
+                  "held": false
+                },
+                {
+                  "id": "20",
+                  "expected": "4.70",
+                  "observed": "70",
+                  "held": false
+                },
+                {
+                  "id": "21",
+                  "expected": "4.70",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "22",
+                  "expected": "4.70",
+                  "observed": "470",
+                  "held": false
+                },
+                {
+                  "id": "23",
+                  "expected": "2.20",
+                  "observed": "2.zo",
+                  "held": false
+                },
+                {
+                  "id": "24",
+                  "expected": ".40",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "25",
+                  "expected": "B",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "26",
+                  "expected": "C",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "27",
+                  "expected": "D",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "28",
+                  "expected": "E",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "29",
+                  "expected": "F",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "30",
+                  "expected": "G",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "31",
+                  "expected": "H",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "32",
+                  "expected": "2",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "33",
+                  "expected": "3",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "34",
+                  "expected": "4",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "35",
+                  "expected": "5",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "36",
+                  "expected": "6",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "37",
+                  "expected": "7",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "38",
+                  "expected": "8",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "39",
+                  "expected": "9",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "40",
+                  "expected": "10",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "41",
+                  "expected": "11",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "42",
+                  "expected": "12",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "43",
+                  "expected": "BUFET",
+                  "observed": "BUFET",
+                  "held": false
+                },
+                {
+                  "id": "44",
+                  "expected": "SER. COUNTER",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "45",
+                  "expected": "BUFFET",
+                  "observed": "Bu",
+                  "held": false
+                },
+                {
+                  "id": "46",
+                  "expected": "VERANDAH",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "47",
+                  "expected": "FOYER",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "48",
+                  "expected": "(CINEMA)",
+                  "observed": "(R}",
+                  "held": false
+                },
+                {
+                  "id": "49",
+                  "expected": "SECRETARY",
+                  "observed": "SECRETARY",
+                  "held": false
+                },
+                {
+                  "id": "50",
+                  "expected": "RECEPTION TO",
+                  "observed": "RECEPTION To_",
+                  "held": false
+                },
+                {
+                  "id": "51",
+                  "expected": "FLATS FLOOR",
+                  "observed": "TLATS FLoOR",
+                  "held": false
+                },
+                {
+                  "id": "52",
+                  "expected": "GEN. MANAGER",
+                  "observed": "GEN MANAGEE",
+                  "held": false
+                },
+                {
+                  "id": "53",
+                  "expected": "BANKING HALL &",
+                  "observed": "BPukiN9 Mey",
+                  "held": false
+                },
+                {
+                  "id": "54",
+                  "expected": "PUBLIC SERVICE",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "55",
+                  "expected": "OFFICE",
+                  "observed": "ZEFEF)",
+                  "held": false
+                },
+                {
+                  "id": "56",
+                  "expected": "(CINEMA)",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "57",
+                  "expected": "BOOKING",
+                  "observed": "BOOKING",
+                  "held": false
+                },
+                {
+                  "id": "58",
+                  "expected": "OFFICE",
+                  "observed": "OFFICE",
+                  "held": false
+                },
+                {
+                  "id": "59",
+                  "expected": "(CINEMA)",
+                  "observed": "(CINEMA}",
+                  "held": false
+                },
+                {
+                  "id": "60",
+                  "expected": "OFFICE",
+                  "observed": "(NlSF",
+                  "held": false
+                },
+                {
+                  "id": "61",
+                  "expected": "(CINEMA)",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "62",
+                  "expected": "SHELVES",
+                  "observed": "elve>",
+                  "held": false
+                },
+                {
+                  "id": "63",
+                  "expected": "SERVICE COUNTER",
+                  "observed": "Service COUNTER",
+                  "held": false
+                },
+                {
+                  "id": "64",
+                  "expected": "DEPARTMENTAL STORE",
+                  "observed": "DEARTMENTAL Store",
+                  "held": false
+                },
+                {
+                  "id": "65",
+                  "expected": "SERVICE COUNTER",
+                  "observed": "Ervice COUNTED",
+                  "held": false
+                },
+                {
+                  "id": "66",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "67",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "68",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "69",
+                  "expected": "Sh. C.",
+                  "observed": "Sh_",
+                  "held": false
+                },
+                {
+                  "id": "70",
+                  "expected": "Sh. C.",
+                  "observed": "Sh.",
+                  "held": false
+                },
+                {
+                  "id": "71",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "72",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "73",
+                  "expected": "Sh. C.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "74",
+                  "expected": "RAMP",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "75",
+                  "expected": "(TO BASEMENT)",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "76",
+                  "expected": "DN.",
+                  "observed": "DN,",
+                  "held": false
+                },
+                {
+                  "id": "77",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "78",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "79",
+                  "expected": "UP",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "80",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "81",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "82",
+                  "expected": "DN.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "83",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "84",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "85",
+                  "expected": "UP.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "86",
+                  "expected": "DN.",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "87",
+                  "expected": "±0.00",
+                  "observed": "+0.00",
+                  "held": false
+                },
+                {
+                  "id": "88",
+                  "expected": "±0.00",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "89",
+                  "expected": "±0.00",
+                  "observed": "looo",
+                  "held": false
+                },
+                {
+                  "id": "90",
+                  "expected": "A",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "91",
+                  "expected": "A",
+                  "observed": null,
+                  "held": false
+                },
+                {
+                  "id": "92",
+                  "expected": "GROUND FLOOR",
+                  "observed": "GROUND ELOOR",
+                  "held": false
+                },
+                {
+                  "id": "93",
+                  "expected": "NORTH.",
+                  "observed": "Nartht:",
+                  "held": false
+                },
+                {
+                  "id": "94",
+                  "expected": "PROPOSED SAVINGS BANK HEAD OFFICE",
+                  "observed": "PROPO SED SAVINGS BANK HEAD OFFICE",
+                  "held": false
+                },
+                {
+                  "id": "95",
+                  "expected": "AT WADMEDANI",
+                  "observed": "AT WADMEDANL",
+                  "held": false
+                },
+                {
+                  "id": "96",
+                  "expected": "PLOT N°",
+                  "observed": "PLOLNo",
+                  "held": false
+                },
+                {
+                  "id": "97",
+                  "expected": "BLOCK N°",
+                  "observed": "BLOCK_No",
+                  "held": false
+                },
+                {
+                  "id": "98",
+                  "expected": "PROP. OF:",
+                  "observed": "PROP OF",
+                  "held": false
+                },
+                {
+                  "id": "99",
+                  "expected": "SAVINGS BANK",
+                  "observed": "SAVINGS BANK",
+                  "held": false
+                },
+                {
+                  "id": "100",
+                  "expected": "SCALE 1:100",
+                  "observed": "SCALE 1:100",
+                  "held": false
+                },
+                {
+                  "id": "101",
+                  "expected": "DATE",
+                  "observed": "DATE",
+                  "held": false
+                },
+                {
+                  "id": "102",
+                  "expected": "DRAWING N°",
+                  "observed": "DRAWING N?",
+                  "held": false
+                },
+                {
+                  "id": "103",
+                  "expected": "2",
+                  "observed": "2",
+                  "held": false
+                },
+                {
+                  "id": "104",
+                  "expected": "ARCHITECT",
+                  "observed": "AR CHITECT",
+                  "held": false
+                },
+                {
+                  "id": "105",
+                  "expected": "ABDEL MONEIM MUSTAFA & YAHIA",
+                  "observed": "ABOEL MONEIM MUSTAFA YAKIA",
+                  "held": false
+                },
+                {
+                  "id": "106",
+                  "expected": "DRAWN BY:",
+                  "observed": "DRAWN BY:",
+                  "held": false
+                }
+              ]
+            },
+            "source_sha256": "d6698c5c77ff80784d8ef31a11cce44f1d8d65cfd404090f70b76b91c82b6cda",
+            "oracle_local_json_sha256": "e2034a10f17789a0b6f4225e432001ff3ef798a07db32ccde3e8d3e85e93e9bf",
+            "original_oracle_registered_sha256": "699e06b1554c243c1f5758e1b16a2d084a0d8c7db1c86fe5d51ab22231535245",
+            "source_rgb_sha256": "b1a126cfc28893d2011faee2681ea7065eca6d569d80c539200782eeb582eb82",
+            "canvas": [
+              4963,
+              3512
+            ],
+            "seconds": 44.64,
+            "peak_rss_mib": 4162.6,
+            "versions": {
+              "torch": "2.16.0+cpu",
+              "torchvision": "0.29.2+cpu",
+              "easyocr": "1.7.2",
+              "opencv-python-headless": "5.1.0.95"
+            },
+            "models": {
+              "craft_mlt_25k.pth": "4a5efbfb48b4081100544e75e1e2b57f8de3d84f213004b14b85fd4b3748db17",
+              "english_g2.pth": "e2272681d9d67a04e2dff396b6e95077bc19001f8f6d3593c307b9852e1c29e8"
+            },
+            "settings": {
+              "device": "CPU",
+              "threads": 4,
+              "canvas_size": 2560,
+              "languages": [
+                "en"
+              ],
+              "decoder": "greedy",
+              "rotation": null,
+              "network_disabled": true
+            }
+          },
+          "raw_receipt_sha256": "af98f6540b7410ae2c6d108591abb2a1cb8de9dc6e61106a994345a4c16e8f95",
+          "source_geometry_valid": "60/60",
+          "category_results": {
+            "overall_dimension": {
+              "expected": 2,
+              "exact": 0,
+              "observed": 0
+            },
+            "written_dimension": {
+              "expected": 22,
+              "exact": 1,
+              "observed": 6
+            },
+            "grid": {
+              "expected": 18,
+              "exact": 0,
+              "observed": 0
+            },
+            "room_or_feature": {
+              "expected": 31,
+              "exact": 4,
+              "observed": 19
+            },
+            "circulation": {
+              "expected": 13,
+              "exact": 0,
+              "observed": 1
+            },
+            "level": {
+              "expected": 3,
+              "exact": 0,
+              "observed": 2
+            },
+            "section_marker": {
+              "expected": 2,
+              "exact": 0,
+              "observed": 0
+            },
+            "view": {
+              "expected": 1,
+              "exact": 0,
+              "observed": 1
+            },
+            "direction": {
+              "expected": 1,
+              "exact": 0,
+              "observed": 1
+            },
+            "sheet_id": {
+              "expected": 12,
+              "exact": 4,
+              "observed": 12
+            },
+            "scale": {
+              "expected": 1,
+              "exact": 1,
+              "observed": 1
+            }
+          },
+          "reproduction_script": "import os,json,hashlib,pathlib,time,resource,socket,signal,ast,collections\nfrom unittest.mock import patch\nimport numpy as np\nfrom PIL import Image\nimport torch\nimport easyocr\nfrom importlib.metadata import version\nroot=pathlib.Path('/tmp/ev301')\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\np=root/'corpus/sudan-plan.jpeg'; q=root/'corpus/oracle.json'; o=json.loads(q.read_text())\nassert sha(p)==o['source_sha256']\nsource=Image.open(p).convert('RGB')\nW,H=source.size\nassert [W,H]==o['source_dimensions']\n# Frozen existing score function; no source oracle used for OCR recognition.\ntree=ast.parse(pathlib.Path('/tmp/serapeum-ev301/tools/run_successor_operation.py').read_text())\nnodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('score_required_items','score_literal_regions')]\nexec(compile(ast.Module(body=nodes,type_ignores=[]),'score','exec'))\ndef block(*a,**k):raise RuntimeError('Network disabled')\ndef timed(*a):raise TimeoutError('120s full page ceiling')\ntorch.set_num_threads(4);torch.set_num_interop_threads(1)\nsignal.signal(signal.SIGALRM,timed)\nt=time.monotonic();r={}\ntry:\n with patch.object(socket.socket,'connect',block),patch.object(socket.socket,'connect_ex',block),patch.object(socket.socket,'sendto',block),patch.object(socket,'create_connection',block),patch.object(socket,'getaddrinfo',block):\n  signal.alarm(120)\n  reader=easyocr.Reader(['en'],gpu=False,model_storage_directory=str(root/'models'),download_enabled=False,user_network_directory=str(root/'user_network'),verbose=False)\n  print('loaded',round(time.monotonic()-t,2),flush=True)\n  # One fixed whole-image high-resolution CRAFT pass, source-coordinate output, greedy only.\n  raw=reader.readtext(np.asarray(source),detail=1,paragraph=False,decoder='greedy',canvas_size=2560,rotation_info=None)\n  signal.alarm(0)\n  words=[]\n  for poly,txt,conf in raw:\n   poly=[[float(x),float(y)] for x,y in poly];xs,ys=zip(*poly)\n   words.append(dict(text=txt,bbox_px=[min(xs),min(ys),max(xs),max(ys)],polygon=poly,confidence=float(conf)))\n  s=score_literal_regions(o['anchors'],words,(W/o['reference_dimensions'][0],H/o['reference_dimensions'][1]),typography_quotes=o['typography_quotes'],complete_scope=False)\n  strict=score_literal_regions(o['anchors'],words,(W/o['reference_dimensions'][0],H/o['reference_dimensions'][1]),typography_quotes=o['typography_quotes'],complete_scope=True)\n  r={'raw':words,'scoped_score':s,'conservative_unmatched_as_unqualified':strict}\nexcept Exception as e:r={'hold':repr(e)}\nfinally:signal.alarm(0)\nr.update(source_sha256=sha(p),oracle_local_json_sha256=sha(q),original_oracle_registered_sha256='699e06b1554c243c1f5758e1b16a2d084a0d8c7db1c86fe5d51ab22231535245',source_rgb_sha256=hashlib.sha256(source.tobytes()).hexdigest(),canvas=[W,H],seconds=round(time.monotonic()-t,2),peak_rss_mib=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,1),versions={k:version(k) for k in ['torch','torchvision','easyocr','opencv-python-headless']},models={m.name:sha(m) for m in (root/'models').glob('*.pth')},settings={'device':'CPU','threads':4,'canvas_size':2560,'languages':['en'],'decoder':'greedy','rotation':None,'network_disabled':True})\n(root/'result.json').write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\\n')\nprint({k:v for k,v in r.items() if k not in ['raw','scoped_score','conservative_unmatched_as_unqualified']},flush=True)\nif 'scoped_score' in r:print('SCOPED',{k:r['scoped_score'][k] for k in ['expected','observed','correct','recall_pct','precision_pct','outside_word_count','negative_false_positive_regions']},'strict',r['conservative_unmatched_as_unqualified']['precision_pct'],flush=True)\n",
+          "script_sha256": "bd68aaa8e4dba2f4c99a94f16e2f20929c7c6cf873516cf636d3476713c3ee8a",
+          "decision": "CRAFT 10/106 (9.43% recall), 10/43 mapped-region precision 23.26%, 44.64s, 4162.6 MiB peak RSS for default 2560; incumbent existing RapidOCR V6 candidate 41/106 (78.85% mapped precision), full-resolution existing V6 46/106, fixed tiles48/106 (not adopted). No meaningful improvement; no tuned repeat, no extra engine, no source truth from model. Keep source scan, OCR candidates and explicit uncertainty. Continue finite native/Office source suite qualification before Stage2. A09 native text source previous scoped result retained; outlined text remains OCR-dependent."
         }
       }
     }
