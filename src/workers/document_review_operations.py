@@ -8,7 +8,7 @@ import hashlib
 import math
 from src.engine.extractors.base import ExtractionResult
 
-PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_reference_text","pdf_native_text_set","pdf_quote_crop"}
+PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_reference_text","pdf_native_text_set","pdf_quote_crop","pdf_visual_region"}
 RASTER_EXTENSIONS={".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"}
 MAX_RASTER_PIXELS=32_000_000
 MAX_PIXEL_BYTES=3*MAX_RASTER_PIXELS
@@ -72,7 +72,7 @@ def validate_operation(route,op):
         zoom=op.get("zoom")
         if type(zoom) not in (int,float) or not math.isfinite(zoom) or not 1<=zoom<=3 or type(op.get("with_frame")) is not bool or type(op.get("review")) is not bool:
             raise ValueError("Invalid bounded PDF render request")
-        if op["backend"]=="pdfium" and (op["with_frame"] or zoom!=1):raise ValueError("Invalid PDFium preview coordinates")
+        if op["backend"]=="pdfium" and ((op["with_frame"] and not op["review"]) or zoom!=1):raise ValueError("Invalid PDFium preview coordinates")
         if op["review"] and op["backend"]!="pdfium":raise ValueError("Invalid review renderer")
     if kind=="pdf_native_text_set":
         fields.update(("pages","mode"));pages=op.get("pages")
@@ -82,6 +82,11 @@ def validate_operation(route,op):
             if op["backend"]!="pdfium" or not isinstance(pages,list) or not 1<=len(pages)<=1000 or any(type(n) is not int or not 1<=n<=4096 for n in pages) or pages!=sorted(set(pages)) or op["page"]!=pages[0]:
                 raise ValueError("Invalid selected native bid pages")
         else:raise ValueError("Invalid native text operation mode")
+    if kind=="pdf_visual_region":
+        fields.update(("region","rotation","psm","language"));r=op.get("region")
+        import re
+        if not isinstance(r,list) or len(r)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) or abs(v)>100000 for v in r) or not (r[0]<r[2] and r[1]<r[3]) or op.get("rotation") not in (0,90,180,270) or type(op.get("rotation")) is not int or type(op.get("psm")) is not int or op["psm"] not in (6,7) or not isinstance(op.get("language"),str) or len(op["language"])>128 or not re.fullmatch(r"[A-Za-z0-9_]+(?:\+[A-Za-z0-9_]+)*",op["language"]):
+            raise ValueError("Invalid bounded visual source region")
     if kind=="pdf_quote_crop":
         fields.add("regions");regions=op.get("regions")
         if not isinstance(regions,list) or not 1<=len(regions)<=100 or any(not isinstance(r,list) or len(r)!=4 or any(type(v) not in (float,int) or not math.isfinite(v) or abs(v)>100000 for v in r) for r in regions):
@@ -116,7 +121,10 @@ def _pdf_render(path,op):
                 try:
                     w,h=p.get_size()
                     bitmap=p.render(scale=checked_preview_scale(w,h,1620,1380,4))
-                    try:return bitmap.to_pil().convert("RGB").copy(),count,None
+                    try:
+                        crop=list(p.get_bbox())
+                        frame={"page_box":[0,0,crop[2]-crop[0],crop[3]-crop[1]],"rotation_degrees":p.get_rotation(),"crop_pdf_space":crop} if op["with_frame"] else None
+                        return bitmap.to_pil().convert("RGB").copy(),count,frame
                     finally:bitmap.close()
                 finally:p.close()
         from src.infra.adapters.pdfium_page_reader import render_reference_preview
@@ -216,6 +224,9 @@ def review_source(route,path,context):
             payload=native_measurement_frame(path,sha,page)
         elif kind=="pdf_native_text_set":
             payload=_native_text_set(path,op)
+        elif kind=="pdf_visual_region":
+            from src.engine.extractors.pdf_visual_region import read_region
+            payload,image=read_region(path,sha,op)
         elif kind=="pdf_quote_crop":
             from src.application.services.pdfium_raw_text_review import native_quote_crop
             image=native_quote_crop(path,page,op["regions"])

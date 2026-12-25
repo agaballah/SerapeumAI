@@ -213,6 +213,15 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         "5) there is no conflicting newer fact."
     )
 
+    if row.get("fact_type")=="project.observation.pdf_visual_region":
+        payload=_safe_json(row.get("value_json")) or {}
+        title="Selected PDF visual observation"
+        value_summary=payload.get("engineer_selected_literal","")
+        meaning="Engineer-selected visible transcription; exact original pixels retained for review. Not certified text or physical size."
+        review_question="Check the selected original against the transcription."
+        evidence_excerpt="Selected visible text: "+str(value_summary)+"\nUnverified OCR: "+str(payload.get("ocr_reading",""))
+        certification_checklist="Check the exact original source; no automatic certification or quantity."
+        status_meta={**status_meta,"explanation":"Visual observation only.","actions":"Review original source; certification unavailable."}
     if row.get("fact_type")=="project.observation.pdf_drawing_region":
         payload=_safe_json(row.get("value_json")) or {}
         labels=[q["literal"] for q in payload.get("labels",[]) if "literal" in q]

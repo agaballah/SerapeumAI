@@ -1,0 +1,107 @@
+{
+  "scope": "Actual engineer-selected PDF regions from independent original renders. Correct visible transcription separately supplied by simulated engineer. OCR result compared but never merged or certified; not automatic extraction accuracy.",
+  "sources": [
+    {
+      "file": "Raleigh_S26.pdf",
+      "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+      "source_url": "https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR25/S-26.pdf",
+      "image_size": [
+        1391,
+        1800
+      ],
+      "render_sha256": "03f53b5d4c734c0dffcc6e659a715d65defab3becf78a41c3819c8bf0f55a940",
+      "selections": [
+        {
+          "id": "weight",
+          "bbox_px": [
+            990,
+            114,
+            1275,
+            220
+          ],
+          "literal": "MINIMUM AVG. WEIGHT:\nFRAME 182 LBS\nCOVER 160 LBS\nTOTAL 342 LBS",
+          "psm": 6
+        },
+        {
+          "id": "notes",
+          "bbox_px": [
+            880,
+            930,
+            1298,
+            1213
+          ],
+          "literal": "GASKET IN VERTICAL\nFACE OF COVER\nFRAME MUST BE\nANCHORED IN\nACCORDANCE WITH\nDETAIL S-25\n5/8\" Ø STAINLESS\nSTEEL ROD",
+          "psm": 6
+        }
+      ]
+    },
+    {
+      "file": "Edmonds_GU420.pdf",
+      "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "source_url": "https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_16494932/File/Standard%20Details/General%20Utility/GU-420.pdf",
+      "image_size": [
+        1391,
+        1800
+      ],
+      "render_sha256": "1cb440aa0af9ed3ea80ae79943cf24efe3cb28d84bd26fc2ee050db6d9e4da46",
+      "selections": [
+        {
+          "id": "notes",
+          "bbox_px": [
+            782,
+            1120,
+            1302,
+            1434
+          ],
+          "literal": "NOTES:\n1. COVER SHALL HAVE THE WORD \"SEWER\" FOR\nSANITARY SEWER MANHOLES AND \"STORM\" OR\n\"DRAIN\" FOR STORM MANHOLES.\n2. RING AND COVER SHALL BE RATED HS-20.\n3. EAST JORDAN IRON WORKS 00371584 OR\nAPPROVED EQUAL.\n4. RING AND COVER IS CAST IRON, ASTM-48\nCLASS 35.",
+          "psm": 6
+        }
+      ]
+    },
+    {
+      "file": "Portland_P164.pdf",
+      "source_sha256": "6fa9c6b16878fbef3ff58bd0cf0724b066a255aa6500a1497c7b1228a0676a82",
+      "source_url": "https://www.portland.gov/bes/documents/enb-435-appb-standard-detail-p-164-sampling-manhole/download",
+      "image_size": [
+        1800,
+        1165
+      ],
+      "render_sha256": "8cefd711e429b23928fe7fbac9676719cc88ff7a70de71146bd169a6a3a2fb92",
+      "selections": [
+        {
+          "id": "grade_rings",
+          "bbox_px": [
+            999,
+            143,
+            1114,
+            199
+          ],
+          "literal": "GRADE RINGS\nMINIMUM 3\"\nMAXIMUM 12\"",
+          "psm": 6
+        },
+        {
+          "id": "notes1",
+          "bbox_px": [
+            1372,
+            330,
+            1720,
+            424
+          ],
+          "literal": "1. ALL PRECAST SECTIONS SHALL CONFORM\nTO THE REQUIREMENTS OF THE CITY OF\nPORTLAND MANUFACTURING STANDARDS\nFOR PRECAST CONCRETE PRODUCTS\n(MSPCP), AS REVISED.",
+          "psm": 6
+        },
+        {
+          "id": "notes2",
+          "bbox_px": [
+            1372,
+            433,
+            1660,
+            474
+          ],
+          "literal": "2. MANHOLE STEPS - REFER TO THE\nSTANDARD DETAIL P-168.",
+          "psm": 6
+        }
+      ]
+    }
+  ]
+}

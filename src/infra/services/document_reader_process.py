@@ -1,6 +1,7 @@
 """Parent-owned disposable source reader, bounded non-pickle IPC."""
 from __future__ import annotations
 import hashlib
+import math
 import os
 from pathlib import Path
 import re
@@ -275,7 +276,7 @@ def _validate_review_operation(work,req,result):
     data=result.records[0]["data"];op=req["operation"]
     if data["operation"]!=op or result.metadata.get("operation_status")!="OK":raise ValueError("Review operation identity mismatch")
     pixels=data["pixels"];path=work/"pixels.rgb";payload=data["payload"]
-    if op["kind"] in ("pdf_render","raster_frame","pdf_quote_crop"):
+    if op["kind"] in ("pdf_render","raster_frame","pdf_quote_crop","pdf_visual_region"):
         if not isinstance(pixels,dict) or set(pixels)!={"width","height","bytes","sha256"}:raise ValueError("Review pixel receipt invalid")
         w,h,size=pixels["width"],pixels["height"],pixels["bytes"]
         if (type(w) is not int or type(h) is not int or type(size) is not int or w<=0 or h<=0 or
@@ -290,14 +291,34 @@ def _validate_review_operation(work,req,result):
                     or not isinstance(frame.get("page_box"),list) or len(frame["page_box"])!=4
                     or frame["page_box"][:2]!=[0,0] or any(type(x) not in (int,float) or not 0<x<=100000 for x in frame["page_box"][2:])):
                     raise ValueError("PDF preview frame invalid")
+                if op["backend"]=="pdfium":
+                    crop=frame.get("crop_pdf_space")
+                    if not isinstance(crop,list) or len(crop)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) for v in crop) or any(abs(a-b)>.01 for a,b in zip((crop[2]-crop[0],crop[3]-crop[1]),frame["page_box"][2:])):
+                        raise ValueError("PDFium preview crop frame invalid")
             elif frame is not None:raise ValueError("Unexpected PDF preview frame")
-        if op["kind"]=="pdf_quote_crop":
+        if op["kind"]=="pdf_visual_region":
+            if (w*h>2_000_000 or max(w,h)>1602 or payload.get("source_sha256")!=req["context"]["source_sha256"] or payload.get("page")!=op["page"] or payload.get("region_user_points")!=op["region"] or payload.get("rotation")!=op["rotation"] or payload.get("language")!=op["language"] or payload.get("psm")!=op["psm"] or payload.get("can_govern_truth") is not False or payload.get("can_govern_quantity") is not False or payload.get("oriented_crop_size_px")!=[w,h] or payload.get("ocr_status") not in ("UNVERIFIED","HOLD") or not isinstance(payload.get("text"),str) or len(payload["text"])>4096 or not isinstance(payload.get("words"),list) or len(payload["words"])>200):
+                raise ValueError("Visual source region receipt invalid")
+            for word in payload["words"]:
+                box=word.get("bbox_px")
+                if not isinstance(box,list) or len(box)!=4 or any(type(x) is not int for x in box) or not 0<=box[0]<box[2]<=w or not 0<=box[1]<box[3]<=h or not isinstance(word.get("text"),str):raise ValueError("Visual OCR word outside exact crop")
+        elif op["kind"]=="pdf_quote_crop":
             if w>1602 or h>1002 or payload:raise ValueError("Native quote crop exceeds requested bounds")
         elif type(payload.get("count")) is not int or not op["page"]<=payload["count"]<=4096:
             raise ValueError("Review page count mismatch")
         if require_plain_file(path,MAX_PIXEL_BYTES)!=size:raise ValueError("Review pixel byte count mismatch")
         raw=path.read_bytes()
         if len(raw)!=size or hashlib.sha256(raw).hexdigest()!=pixels["sha256"]:raise ValueError("Review pixel digest mismatch")
+        if op["kind"]=="pdf_visual_region":
+            from PIL import Image
+            original=Image.frombytes("RGB",(w,h),raw)
+            try:
+                if op["rotation"]:
+                    restored=original.rotate(-op["rotation"],expand=True)
+                    original.close();original=restored
+                if list(original.size)!=payload.get("original_crop_size_px") or hashlib.sha256(original.tobytes()).hexdigest()!=payload.get("original_crop_rgb_sha256"):
+                    raise ValueError("Visual source crop digest mismatch")
+            finally:original.close()
         result.metadata["_pixels_rgb"]=raw
     elif pixels is not None or path.exists():raise ValueError("Unexpected review pixel payload")
     if op["kind"]=="pdf_native_text_set":

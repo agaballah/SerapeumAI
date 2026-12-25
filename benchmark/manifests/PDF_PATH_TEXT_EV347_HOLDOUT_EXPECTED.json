@@ -1,0 +1,232 @@
+{
+  "scope": "Frozen previously unexamined third-publisher complete text line regions on original stroke/vector-only P176 sheet with negative controls. Candidate implementation frozen after two development sources; never tune using P176 result. Not complete sheet qualification.",
+  "sources": [
+    {
+      "file": "Portland_P176.pdf",
+      "url": "https://www.portland.gov/transportation/engineering/documents/p-176/download",
+      "source_sha256": "9fd7faeeacbc41cc6598ca566a875d29688fd9e4ac2928f1cd5ccb94987e53d4",
+      "render_sha256": "8c55b0dd7d6cf238d106fd2d6875ab3059bede1ec4587696572e2802eff8039a",
+      "image_size": [
+        2000,
+        1295
+      ],
+      "regions": [
+        {
+          "id": "notes",
+          "bbox": [
+            1513,
+            555,
+            1935,
+            690
+          ],
+          "lines": [
+            {
+              "id": "notes",
+              "bbox": [
+                1513,
+                555,
+                1935,
+                590
+              ],
+              "literal": "NOTES:"
+            },
+            {
+              "id": "material",
+              "bbox": [
+                1513,
+                602,
+                1935,
+                629
+              ],
+              "literal": "1. MATERIAL TO BE GRAY CAST IRON, ASTM A48,"
+            },
+            {
+              "id": "class",
+              "bbox": [
+                1513,
+                629,
+                1935,
+                650
+              ],
+              "literal": "CLASS 30, WEIGHT APPROX. 139 LBS."
+            },
+            {
+              "id": "machine",
+              "bbox": [
+                1513,
+                660,
+                1935,
+                690
+              ],
+              "literal": "2. MACHINE TO A TRUE BEARING ALL AROUND."
+            }
+          ]
+        },
+        {
+          "id": "top_dimensions",
+          "bbox": [
+            540,
+            89,
+            595,
+            260
+          ],
+          "lines": [
+            {
+              "id": "0",
+              "bbox": [
+                540,
+                89,
+                595,
+                114
+              ],
+              "literal": "3 3/4\""
+            },
+            {
+              "id": "1",
+              "bbox": [
+                540,
+                120,
+                595,
+                143
+              ],
+              "literal": "3/4\""
+            },
+            {
+              "id": "2",
+              "bbox": [
+                540,
+                144,
+                595,
+                170
+              ],
+              "literal": "2\""
+            },
+            {
+              "id": "3",
+              "bbox": [
+                540,
+                171,
+                595,
+                192
+              ],
+              "literal": "3/4\""
+            },
+            {
+              "id": "4",
+              "bbox": [
+                540,
+                192,
+                595,
+                212
+              ],
+              "literal": "2\""
+            },
+            {
+              "id": "5",
+              "bbox": [
+                540,
+                213,
+                595,
+                236
+              ],
+              "literal": "3/4\""
+            },
+            {
+              "id": "6",
+              "bbox": [
+                540,
+                237,
+                595,
+                260
+              ],
+              "literal": "2 3/8\""
+            }
+          ]
+        },
+        {
+          "id": "titles_top",
+          "bbox": [
+            707,
+            406,
+            850,
+            446
+          ],
+          "lines": [
+            {
+              "id": "top",
+              "bbox": [
+                707,
+                406,
+                850,
+                446
+              ],
+              "literal": "TOP VIEW"
+            }
+          ]
+        },
+        {
+          "id": "titles_section",
+          "bbox": [
+            685,
+            775,
+            870,
+            816
+          ],
+          "lines": [
+            {
+              "id": "section",
+              "bbox": [
+                685,
+                775,
+                870,
+                816
+              ],
+              "literal": "SECTION A-A"
+            }
+          ]
+        },
+        {
+          "id": "titles_bottom",
+          "bbox": [
+            687,
+            1183,
+            891,
+            1226
+          ],
+          "lines": [
+            {
+              "id": "bottom",
+              "bbox": [
+                687,
+                1183,
+                891,
+                1226
+              ],
+              "literal": "BOTTOM VIEW"
+            }
+          ]
+        },
+        {
+          "id": "blank",
+          "bbox": [
+            1220,
+            95,
+            1800,
+            400
+          ],
+          "lines": []
+        },
+        {
+          "id": "hatch",
+          "bbox": [
+            778,
+            614,
+            913,
+            643
+          ],
+          "lines": []
+        }
+      ]
+    }
+  ]
+}

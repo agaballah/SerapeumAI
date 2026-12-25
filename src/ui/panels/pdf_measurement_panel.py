@@ -15,13 +15,14 @@ from src.application.services.pdf_preview_selection import PageSelection, Hold
 
 
 class PdfMeasurementPanel(ctk.CTkToplevel):
-    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None,source_region_frame=None):
+    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None,source_region_frame=None,source_visual=False):
         native_fit=tuple(ceil(n/3) for n in image.size)
         area_controls=bool(quantity_controller and (metadata.get("native_vector_evidence",{}).get("source_manifest_sha256") or (written_source or {}).get("source_dimension_relationships",{}).get("status")=="SOURCE_RELATIONSHIPS_CAPTURED"))
-        available_height=max(160,owner.winfo_screenheight()-(245 if area_controls else 205))
+        available_height=max(160,owner.winfo_screenheight()-(325 if source_visual else 245 if area_controls else 205))
         available_width=max(260,owner.winfo_screenwidth()-100)
         fit_ratio=min(1,available_width/native_fit[0],available_height/native_fit[1])
         self.fit_size=tuple(max(1,round(n*fit_ratio)) for n in native_fit)
+        self.source_visual=source_visual
         self.source_region_frame=source_region_frame
         self.source_region_receipt=None
         self.region_source=region_source
@@ -41,7 +42,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.database=database
         self.version_id=version["file_version_id"]
         self.page_no=page_no
-        self.title("Review drawing evidence" if source_region_frame else "Read written size" if written_source else "Measure archived PDF")
+        self.title("Read visible PDF text" if source_visual else "Review drawing evidence" if source_region_frame else "Read written size" if written_source else "Measure archived PDF")
         self.transient(owner)
         self.resizable(False,False)
         self.bind("<Destroy>",self._shutdown_when_destroyed,add="+")
@@ -68,6 +69,17 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         if self.source_region_frame:
             self.source_region_save=ctk.CTkButton(toolbar,text="Save observation",width=130,command=self._save_source_region,state="disabled")
             self.source_region_save.pack(side="left",padx=4)
+        if self.source_visual:
+            visual_bar=ctk.CTkFrame(self);visual_bar.pack(padx=10,pady=(0,4),fill="x")
+            self.visual_rotation=ctk.CTkOptionMenu(visual_bar,values=["0","90","180","270"],width=80)
+            self.visual_rotation.pack(side="left",padx=4)
+            self.visual_layout=ctk.CTkOptionMenu(visual_bar,values=["Line","Block"],width=85)
+            self.visual_layout.pack(side="left",padx=4)
+            from src.engine.extractors.local_ocr import requested_languages
+            self.visual_language=ctk.CTkEntry(visual_bar,width=100)
+            self.visual_language.insert(0,requested_languages());self.visual_language.pack(side="left",padx=4)
+            self.visual_literal=ctk.CTkTextbox(self,height=56,wrap="word")
+            self.visual_literal.pack(padx=10,pady=(0,4),fill="x")
         viewport=tk.Frame(self)
         viewport.pack(padx=10)
         w,h=self.fit_size
@@ -136,7 +148,10 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         if self.source_region_frame:
             self.source_region_receipt=None
             self.source_region_save.configure(state="disabled")
-            self._prompt("Select two corners around a small label or possible paired edges. No drawing scale is used.")
+            if self.source_visual:
+                self.visual_literal.delete("1.0","end")
+                self._prompt("Mark two corners around a visible text region. Choose reading rotation and language; verify OCR or enter visible text.")
+            else:self._prompt("Select two corners around a small label or possible paired edges. No drawing scale is used.")
         elif self.written_source:
             if self.quantity_controller and self.area_first:
                 self.bounds=tuple(self.area_first["view_bbox"]);self._rectangle(self.bounds,"#1182b5")
@@ -347,6 +362,16 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         bounds=(min(x,point[0]),min(y,point[1]),max(x,point[0]),max(y,point[1]))
         def native(p):return (p[0]+crop[0],crop[3]-p[1])
         a,b=native(bounds[:2]),native(bounds[2:])
+        if self.source_visual:
+            from src.application.tools.drawing_inspection_tool import inspect_selected_visual_region
+            image,packet=inspect_selected_visual_region(self.database,{"file_version_id":self.version_id,"page":self.page_no,"region_user_points":[a[0],b[1],b[0],a[1]],"language":self.visual_language.get().strip(),"rotation":int(self.visual_rotation.get()),"psm":7 if self.visual_layout.get()=="Line" else 6})
+            result=packet["findings"][0];self.source_region_receipt=result
+            image.close();self._rectangle(bounds,"#1182b5");self.done=True
+            self.visual_literal.delete("1.0","end")
+            self.visual_literal.insert("1.0",result.get("text",""))
+            self.source_region_save.configure(state="normal")
+            self._prompt("Review the selected original. Correct the suggested reading or enter the visible text; then Save observation. OCR is not certified." if result["ocr_status"]=="UNVERIFIED" else "OCR unavailable. Enter only the visible source text if readable. No measurement.")
+            return
         from src.application.tools.drawing_inspection_tool import inspect_selected_native_region
         result=inspect_selected_native_region(self.database,{"file_version_id":self.version_id,"page":self.page_no,"region_user_points":[a[0],b[1],b[0],a[1]]})["findings"][0]
         self.source_region_receipt=result
@@ -362,9 +387,13 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self._prompt(f"{len(result['labels'])} native text region(s), {len(result['parallel_stroke_candidates'])} geometric pairs (first 10 highlighted). No wall identity or physical measurement. Text: "+"; ".join(x["literal"] for x in result["labels"])[:250])
 
     def _save_source_region(self):
-        from src.application.services.pdf_drawing_source_review import save_review
         try:
-            fid=save_review(self.database,self.source_region_receipt)
+            if self.source_visual:
+                from src.application.services.pdf_visual_region_review import save_review
+                fid=save_review(self.database,self.source_region_receipt,self.visual_literal.get("1.0","end").strip())
+            else:
+                from src.application.services.pdf_drawing_source_review import save_review
+                fid=save_review(self.database,self.source_region_receipt)
             self.source_region_save.configure(state="disabled")
             self._prompt("Source observation saved for engineer review in Project Facts. No measurement or certification.")
         except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:self._prompt("Source observation not saved: "+str(exc))

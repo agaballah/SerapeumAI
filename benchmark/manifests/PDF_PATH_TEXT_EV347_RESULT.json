@@ -1,0 +1,964 @@
+{
+  "scope": "Development and separate frozen third-publisher region oracle. Full-sheet input, predetermined complete text/negative regions only. Candidate rejected as generalized reader due holdout degradation; not installed in extraction pipeline.",
+  "candidate_implementation_sha256": "c89b78f2ba1310eece1ef08d0f06b279cc8f35789a386862f828c329d286e548",
+  "candidate_decision": "DO_NOT_DEPLOY_AUTOMATIC_GEOMETRY_GROUPING",
+  "development": [
+    {
+      "file": "Raleigh_S26.pdf",
+      "baseline": {
+        "correct": 7,
+        "expected": 12,
+        "observed_lines": 12,
+        "unexpected_words_in_scoped_regions": 4,
+        "recall_pct": 58.333333333333336,
+        "conservative_precision_pct": 43.75,
+        "checks": [
+          {
+            "region": "weight",
+            "line": "weight heading",
+            "expected": "MINIMUM AVG. WEIGHT:",
+            "observed": "MINIMUM AVG. WEIGHT",
+            "exact": false
+          },
+          {
+            "region": "weight",
+            "line": "frame",
+            "expected": "FRAME 182 LBS",
+            "observed": "e FRAME 182 LBS",
+            "exact": false
+          },
+          {
+            "region": "weight",
+            "line": "cover",
+            "expected": "COVER 160 LBS",
+            "observed": "e COVER 160 LBS",
+            "exact": false
+          },
+          {
+            "region": "weight",
+            "line": "total",
+            "expected": "TOTAL 342 LBS",
+            "observed": "e TOTAL 342 LBS",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "gasket1",
+            "expected": "GASKET IN VERTICAL",
+            "observed": "GASKET IN VERTICAL",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "gasket2",
+            "expected": "FACE OF COVER",
+            "observed": "FACE OF COVER",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "frame1",
+            "expected": "FRAME MUST BE",
+            "observed": "FRAME MUST BE",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "frame2",
+            "expected": "ANCHORED IN",
+            "observed": "ANCHORED IN",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "frame3",
+            "expected": "ACCORDANCE WITH",
+            "observed": "ACCORDANCE WITH",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "frame4",
+            "expected": "DETAIL S-25",
+            "observed": "DETAIL S—25",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "rod1",
+            "expected": "5/8\" Ø STAINLESS",
+            "observed": "%” @ STAINLESS",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "rod2",
+            "expected": "STEEL ROD",
+            "observed": "STEEL ROD",
+            "exact": true
+          }
+        ],
+        "extra": [
+          {
+            "region": "notes",
+            "text": "LL",
+            "box": [
+              844.4188235294117,
+              1003.3323235383217,
+              943.1525490196078,
+              1022.4174492578006
+            ]
+          },
+          {
+            "region": "notes",
+            "text": "Le",
+            "box": [
+              889.6945098039216,
+              1001.1511663132384,
+              902.2407843137255,
+              1031.142078158134
+            ]
+          },
+          {
+            "region": "notes",
+            "text": "Le",
+            "box": [
+              912.0596078431372,
+              1001.1511663132384,
+              925.1513725490196,
+              1031.142078158134
+            ]
+          },
+          {
+            "region": "notes",
+            "text": "Lo",
+            "box": [
+              932.2427450980392,
+              1001.1511663132384,
+              944.7890196078431,
+              1031.142078158134
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "correct": 10,
+        "expected": 12,
+        "observed_lines": 12,
+        "unexpected_words_in_scoped_regions": 0,
+        "recall_pct": 83.33333333333333,
+        "conservative_precision_pct": 83.33333333333333,
+        "checks": [
+          {
+            "region": "weight",
+            "line": "weight heading",
+            "expected": "MINIMUM AVG. WEIGHT:",
+            "observed": "MINIMUM AVG. WEIGHT:",
+            "exact": true
+          },
+          {
+            "region": "weight",
+            "line": "frame",
+            "expected": "FRAME 182 LBS",
+            "observed": "FRAME 182 LBS",
+            "exact": true
+          },
+          {
+            "region": "weight",
+            "line": "cover",
+            "expected": "COVER 160 LBS",
+            "observed": "COVER 160 LBS",
+            "exact": true
+          },
+          {
+            "region": "weight",
+            "line": "total",
+            "expected": "TOTAL 342 LBS",
+            "observed": "TOTAL 342 LBS",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "gasket1",
+            "expected": "GASKET IN VERTICAL",
+            "observed": "GASKET IN VERTICAL",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "gasket2",
+            "expected": "FACE OF COVER",
+            "observed": "FACE OF COVER",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "frame1",
+            "expected": "FRAME MUST BE",
+            "observed": "FRAME MUST BE",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "frame2",
+            "expected": "ANCHORED IN",
+            "observed": "ANCHORED IN",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "frame3",
+            "expected": "ACCORDANCE WITH",
+            "observed": "ACCORDANCE WITF",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "frame4",
+            "expected": "DETAIL S-25",
+            "observed": "DETAIL S—25",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "rod1",
+            "expected": "5/8\" Ø STAINLESS",
+            "observed": "3” @ STAINLESS",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "rod2",
+            "expected": "STEEL ROD",
+            "observed": "STEEL ROD",
+            "exact": true
+          }
+        ],
+        "extra": []
+      },
+      "candidate_regions": 26,
+      "initial_candidate": {
+        "correct": 7,
+        "expected": 12,
+        "observed_lines": 12,
+        "unexpected_words_in_scoped_regions": 0,
+        "recall_pct": 58.333333333333336,
+        "conservative_precision_pct": 58.333333333333336,
+        "checks": [
+          {
+            "region": "weight",
+            "line": "weight heading",
+            "expected": "MINIMUM AVG. WEIGHT:",
+            "observed": "MINIMUM_AVG. WEIGE",
+            "exact": false
+          },
+          {
+            "region": "weight",
+            "line": "frame",
+            "expected": "FRAME 182 LBS",
+            "observed": "FRAME 182 LBS",
+            "exact": true
+          },
+          {
+            "region": "weight",
+            "line": "cover",
+            "expected": "COVER 160 LBS",
+            "observed": "COVER 160 LBS",
+            "exact": true
+          },
+          {
+            "region": "weight",
+            "line": "total",
+            "expected": "TOTAL 342 LBS",
+            "observed": "TOTAL 342 LBS",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "gasket1",
+            "expected": "GASKET IN VERTICAL",
+            "observed": "GASKET IN VERTICAL",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "gasket2",
+            "expected": "FACE OF COVER",
+            "observed": "FACE OF COVER",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "frame1",
+            "expected": "FRAME MUST BE",
+            "observed": "FRAME MUST",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "frame2",
+            "expected": "ANCHORED IN",
+            "observed": "ANCHORED",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "frame3",
+            "expected": "ACCORDANCE WITH",
+            "observed": "ACCORDANCE WI",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "frame4",
+            "expected": "DETAIL S-25",
+            "observed": "DETAIL S—25",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "rod1",
+            "expected": "5/8\" Ø STAINLESS",
+            "observed": "® STAINLESS",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "rod2",
+            "expected": "STEEL ROD",
+            "observed": "STEEL ROD",
+            "exact": true
+          }
+        ],
+        "extra": []
+      }
+    },
+    {
+      "file": "Edmonds_GU420.pdf",
+      "baseline": {
+        "correct": 10,
+        "expected": 14,
+        "observed_lines": 14,
+        "unexpected_words_in_scoped_regions": 1,
+        "recall_pct": 71.42857142857143,
+        "conservative_precision_pct": 66.66666666666667,
+        "checks": [
+          {
+            "region": "notes",
+            "line": "heading",
+            "expected": "NOTES:",
+            "observed": "NOTES:",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n1a",
+            "expected": "1. COVER SHALL HAVE THE WORD \"SEWER\" FOR",
+            "observed": "COVER SHALL HAVE THE WORD “SEWER” FOR",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n1b",
+            "expected": "SANITARY SEWER MANHOLES AND \"STORM\" OR",
+            "observed": "SANITARY SEWER MANHOLES AND \"STORM” OR",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n1c",
+            "expected": "\"DRAIN\" FOR STORM MANHOLES.",
+            "observed": "“DRAIN” FOR STORM MANHOLES.",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n2",
+            "expected": "2. RING AND COVER SHALL BE RATED HS-20.",
+            "observed": "RING AND COVER SHALL BE RATED HS—20.",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n3a",
+            "expected": "3. EAST JORDAN IRON WORKS 00371584 OR",
+            "observed": "EAST JORDAN IRON WORKS 00371584 OR",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n3b",
+            "expected": "APPROVED EQUAL.",
+            "observed": "APPROVED EQUAL.",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n4a",
+            "expected": "4. RING AND COVER IS CAST IRON, ASTM-48",
+            "observed": "RING AND COVER IS CAST IRON, ASTM—48",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n4b",
+            "expected": "CLASS 35.",
+            "observed": "CLASS 35.",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "sharp",
+            "expected": "3\" SHARP FACE GOTHIC",
+            "observed": "3” SHARP FACE GOTHIC",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "note",
+            "expected": "SEE NOTE 1 FOR WORDING",
+            "observed": "SEE NOTE 1 FOR WORDING",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "bolt1",
+            "expected": "BOLTHOLES - 3 PLCS",
+            "observed": "BOLTHOLES — 3 PLCS",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "bolt2",
+            "expected": "EQUALLY SPACED 120°",
+            "observed": "EQUALLY SPACED 120°",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "bolt3",
+            "expected": "APART ON 23-1/16\" DIA BC",
+            "observed": "APART ON 23-1/16” DIA BC",
+            "exact": true
+          }
+        ],
+        "extra": [
+          {
+            "region": "hatch",
+            "text": "7]",
+            "box": [
+              1092.0713725490195,
+              774.8561042108452,
+              1108.4360784313726,
+              804.3017267494698
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "correct": 12,
+        "expected": 14,
+        "observed_lines": 14,
+        "unexpected_words_in_scoped_regions": 0,
+        "recall_pct": 85.71428571428571,
+        "conservative_precision_pct": 85.71428571428571,
+        "checks": [
+          {
+            "region": "notes",
+            "line": "heading",
+            "expected": "NOTES:",
+            "observed": "NOTES:",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n1a",
+            "expected": "1. COVER SHALL HAVE THE WORD \"SEWER\" FOR",
+            "observed": "1. COVER SHALL HAVE THE Tt WORD \"SEWER” FOR",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n1b",
+            "expected": "SANITARY SEWER MANHOLES AND \"STORM\" OR",
+            "observed": "SANITARY SEWER MANHOLES AND \"STORM” OR",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n1c",
+            "expected": "\"DRAIN\" FOR STORM MANHOLES.",
+            "observed": "“DRAIN” FOR STORM MANHOLES.",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n2",
+            "expected": "2. RING AND COVER SHALL BE RATED HS-20.",
+            "observed": "2. RING AND COVER SHALL BE RATED HS—20.",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n3a",
+            "expected": "3. EAST JORDAN IRON WORKS 00371584 OR",
+            "observed": "3. EAST JORDAN IRON WORKS 00371584 OR",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n3b",
+            "expected": "APPROVED EQUAL.",
+            "observed": "APPROVED EQUAL.",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n4a",
+            "expected": "4. RING AND COVER IS CAST IRON, ASTM-48",
+            "observed": "4. RING AND COVER IS CAST IRON, ASTM—48",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n4b",
+            "expected": "CLASS 35.",
+            "observed": "CLASS 35.",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "sharp",
+            "expected": "3\" SHARP FACE GOTHIC",
+            "observed": "3” SHARP FACE GOTHIC",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "note",
+            "expected": "SEE NOTE 1 FOR WORDING",
+            "observed": "SEE NOTE 1 FOR WORDING",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "bolt1",
+            "expected": "BOLTHOLES - 3 PLCS",
+            "observed": "BOLTHOLES 3 PLCS",
+            "exact": false
+          },
+          {
+            "region": "callout",
+            "line": "bolt2",
+            "expected": "EQUALLY SPACED 120°",
+            "observed": "EQUALLY SPACED 120°",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "bolt3",
+            "expected": "APART ON 23-1/16\" DIA BC",
+            "observed": "APART ON 23-1/16” DIA BC",
+            "exact": true
+          }
+        ],
+        "extra": []
+      },
+      "candidate_regions": 72,
+      "initial_candidate": {
+        "correct": 6,
+        "expected": 14,
+        "observed_lines": 14,
+        "unexpected_words_in_scoped_regions": 0,
+        "recall_pct": 42.857142857142854,
+        "conservative_precision_pct": 42.857142857142854,
+        "checks": [
+          {
+            "region": "notes",
+            "line": "heading",
+            "expected": "NOTES:",
+            "observed": "NOTES:",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n1a",
+            "expected": "1. COVER SHALL HAVE THE WORD \"SEWER\" FOR",
+            "observed": "COVER SHALL 1AVE 1E WORD \"SEWER” FOR",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n1b",
+            "expected": "SANITARY SEWER MANHOLES AND \"STORM\" OR",
+            "observed": "SANITARY SEWER MANHOLES AND ”STORM”",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n1c",
+            "expected": "\"DRAIN\" FOR STORM MANHOLES.",
+            "observed": "“DRAIN” FOR STORM MANHOLES.",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n2",
+            "expected": "2. RING AND COVER SHALL BE RATED HS-20.",
+            "observed": "2. RING AND COVER SHALL BE RATED 1S—20.",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n3a",
+            "expected": "3. EAST JORDAN IRON WORKS 00371584 OR",
+            "observed": "3. EAST JORDAN IRON WORKS 00371584",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n3b",
+            "expected": "APPROVED EQUAL.",
+            "observed": "APPROVED EQUAL.",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "n4a",
+            "expected": "4. RING AND COVER IS CAST IRON, ASTM-48",
+            "observed": "RING AND COVER IS CAST IRON, ASTM",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "n4b",
+            "expected": "CLASS 35.",
+            "observed": "CLASS 35.",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "sharp",
+            "expected": "3\" SHARP FACE GOTHIC",
+            "observed": "SHARP FACE GOT",
+            "exact": false
+          },
+          {
+            "region": "callout",
+            "line": "note",
+            "expected": "SEE NOTE 1 FOR WORDING",
+            "observed": "SEE NOTE 1 FOR WORDING",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "bolt1",
+            "expected": "BOLTHOLES - 3 PLCS",
+            "observed": "BOLT| JOLES 3 PLCS",
+            "exact": false
+          },
+          {
+            "region": "callout",
+            "line": "bolt2",
+            "expected": "EQUALLY SPACED 120°",
+            "observed": "EQUALLY SPACED 120°",
+            "exact": true
+          },
+          {
+            "region": "callout",
+            "line": "bolt3",
+            "expected": "APART ON 23-1/16\" DIA BC",
+            "observed": "APART ON 23: DIA BC",
+            "exact": false
+          }
+        ],
+        "extra": []
+      }
+    }
+  ],
+  "holdout": [
+    {
+      "file": "Portland_P176.pdf",
+      "baseline": {
+        "correct": 12,
+        "expected": 14,
+        "observed_lines": 14,
+        "unexpected_words_in_scoped_regions": 6,
+        "recall_pct": 85.71428571428571,
+        "conservative_precision_pct": 60.0,
+        "checks": [
+          {
+            "region": "notes",
+            "line": "notes",
+            "expected": "NOTES:",
+            "observed": "NOTES:",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "material",
+            "expected": "1. MATERIAL TO BE GRAY CAST IRON, ASTM A48,",
+            "observed": "1 MATERIAL TO BE GRAY CAST IRON, ASTM A48,",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "class",
+            "expected": "CLASS 30, WEIGHT APPROX. 139 LBS.",
+            "observed": "CLASS 30, WEIGHT APPROX. 139 LBS.",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "machine",
+            "expected": "2. MACHINE TO A TRUE BEARING ALL AROUND.",
+            "observed": "2. MACHINE TO A TRUE BEARING ALL AROUND.",
+            "exact": true
+          },
+          {
+            "region": "top_dimensions",
+            "line": "0",
+            "expected": "3 3/4\"",
+            "observed": "3 3/4\"",
+            "exact": true
+          },
+          {
+            "region": "top_dimensions",
+            "line": "1",
+            "expected": "3/4\"",
+            "observed": "3/ \"",
+            "exact": false
+          },
+          {
+            "region": "top_dimensions",
+            "line": "2",
+            "expected": "2\"",
+            "observed": "2\"",
+            "exact": true
+          },
+          {
+            "region": "top_dimensions",
+            "line": "3",
+            "expected": "3/4\"",
+            "observed": "3/4\"",
+            "exact": true
+          },
+          {
+            "region": "top_dimensions",
+            "line": "4",
+            "expected": "2\"",
+            "observed": "2\"",
+            "exact": true
+          },
+          {
+            "region": "top_dimensions",
+            "line": "5",
+            "expected": "3/4\"",
+            "observed": "3/4\"",
+            "exact": true
+          },
+          {
+            "region": "top_dimensions",
+            "line": "6",
+            "expected": "2 3/8\"",
+            "observed": "2 3/8\"",
+            "exact": true
+          },
+          {
+            "region": "titles_top",
+            "line": "top",
+            "expected": "TOP VIEW",
+            "observed": "TOP VIEW",
+            "exact": true
+          },
+          {
+            "region": "titles_section",
+            "line": "section",
+            "expected": "SECTION A-A",
+            "observed": "SECTION A-A",
+            "exact": true
+          },
+          {
+            "region": "titles_bottom",
+            "line": "bottom",
+            "expected": "BOTTOM VIEW",
+            "observed": "BOTTOM VIEW",
+            "exact": true
+          }
+        ],
+        "extra": [
+          {
+            "region": "hatch",
+            "text": "ZA",
+            "box": [
+              826.2745098039215,
+              617.0963344441078,
+              841.1764705882352,
+              632.0039382005452
+            ]
+          },
+          {
+            "region": "hatch",
+            "text": "VX",
+            "box": [
+              845.4901960784314,
+              618.6655558921539,
+              865.8823529411765,
+              627.2962738564072
+            ]
+          },
+          {
+            "region": "hatch",
+            "text": "V4]",
+            "box": [
+              878.0392156862745,
+              618.6655558921539,
+              922.7450980392157,
+              627.2962738564072
+            ]
+          },
+          {
+            "region": "hatch",
+            "text": "a",
+            "box": [
+              897.2549019607843,
+              624.5501363223266,
+              910.9803921568628,
+              639.0654347167525
+            ]
+          },
+          {
+            "region": "hatch",
+            "text": "AVP",
+            "box": [
+              778.8235294117648,
+              617.0963344441078,
+              829.4117647058823,
+              641.02696152681
+            ]
+          },
+          {
+            "region": "hatch",
+            "text": "U",
+            "box": [
+              813.3333333333334,
+              631.2193274765223,
+              822.3529411764706,
+              649.2653741290518
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "correct": 6,
+        "expected": 14,
+        "observed_lines": 10,
+        "unexpected_words_in_scoped_regions": 0,
+        "recall_pct": 42.857142857142854,
+        "conservative_precision_pct": 60.0,
+        "checks": [
+          {
+            "region": "notes",
+            "line": "notes",
+            "expected": "NOTES:",
+            "observed": "NOTES:",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "material",
+            "expected": "1. MATERIAL TO BE GRAY CAST IRON, ASTM A48,",
+            "observed": "1. MATERIAL TO BE GRAY CAST IRON, ASTM A48,",
+            "exact": true
+          },
+          {
+            "region": "notes",
+            "line": "class",
+            "expected": "CLASS 30, WEIGHT APPROX. 139 LBS.",
+            "observed": "CLASS 30, WEIGHT APPROX. DDD: 139 LBS.",
+            "exact": false
+          },
+          {
+            "region": "notes",
+            "line": "machine",
+            "expected": "2. MACHINE TO A TRUE BEARING ALL AROUND.",
+            "observed": "2. MACHINE TO A TRUE BEARING ALL AROUND.",
+            "exact": true
+          },
+          {
+            "region": "top_dimensions",
+            "line": "0",
+            "expected": "3 3/4\"",
+            "observed": "",
+            "exact": false
+          },
+          {
+            "region": "top_dimensions",
+            "line": "1",
+            "expected": "3/4\"",
+            "observed": "",
+            "exact": false
+          },
+          {
+            "region": "top_dimensions",
+            "line": "2",
+            "expected": "2\"",
+            "observed": "ow",
+            "exact": false
+          },
+          {
+            "region": "top_dimensions",
+            "line": "3",
+            "expected": "3/4\"",
+            "observed": "",
+            "exact": false
+          },
+          {
+            "region": "top_dimensions",
+            "line": "4",
+            "expected": "2\"",
+            "observed": "ow",
+            "exact": false
+          },
+          {
+            "region": "top_dimensions",
+            "line": "5",
+            "expected": "3/4\"",
+            "observed": "",
+            "exact": false
+          },
+          {
+            "region": "top_dimensions",
+            "line": "6",
+            "expected": "2 3/8\"",
+            "observed": "2 3/8\": 2/Q\"",
+            "exact": false
+          },
+          {
+            "region": "titles_top",
+            "line": "top",
+            "expected": "TOP VIEW",
+            "observed": "TOP VIEW",
+            "exact": true
+          },
+          {
+            "region": "titles_section",
+            "line": "section",
+            "expected": "SECTION A-A",
+            "observed": "SECTION A-A",
+            "exact": true
+          },
+          {
+            "region": "titles_bottom",
+            "line": "bottom",
+            "expected": "BOTTOM VIEW",
+            "observed": "BOTTOM VIEW",
+            "exact": true
+          }
+        ],
+        "extra": []
+      },
+      "candidate_regions": 56
+    }
+  ]
+}

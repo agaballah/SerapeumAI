@@ -15,7 +15,7 @@ from src.application.tools.tool_registry import (
 
 
 TOOL_ID = "drawing_inspection.skill"
-TOOL_VERSION = "1.1"
+TOOL_VERSION = "1.2"
 
 INSPECTION_TYPES = (
     "scale_check",
@@ -23,6 +23,7 @@ INSPECTION_TYPES = (
     "completeness_review",
     "revision_control",
     "selected_native_region",
+    "selected_visual_region",
 )
 
 
@@ -54,6 +55,7 @@ def drawing_inspection_tool_definition() -> ToolDefinition:
                         "file_version_id":{"type":"string"},
                         "page":{"type":"integer"},
                         "region_user_points":{"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4},
+                        "language":{"type":"string"},"rotation":{"type":"integer"},"psm":{"type":"integer"},
                     },
                     "required":["file_version_id","page","region_user_points"],
                     "additionalProperties":False,
@@ -153,3 +155,12 @@ def inspect_selected_native_region(db,selection):
             "provenance":[{"file_version_id":r["file_version_id"],"source_sha256":r["source_sha256"],"page":r["page"],"region_user_points":r["region_user_points"]}],
             "limitations":["Selected source observations only: not visibility certification, element recognition or physical measurement."],
             "supporting_only":True,"can_govern_truth":False,"tool_id":TOOL_ID,"tool_version":TOOL_VERSION}
+
+
+def inspect_selected_visual_region(db,selection):
+    """Explicitly selected original visual text, not arbitrary model OCR."""
+    if not isinstance(selection,dict) or set(selection)!={"file_version_id","page","region_user_points","language","rotation","psm"}:
+        raise DrawingInspectionToolError("Exact engineer-selected source region and OCR settings required.")
+    from src.application.services.pdf_visual_region_review import review_region
+    image,r=review_region(db,selection["file_version_id"],selection["page"],selection["region_user_points"],language=selection["language"],rotation=selection["rotation"],psm=selection["psm"])
+    return image,{"inspection_type":"selected_visual_region","status":"review_only","findings":[r],"recommendations":["Check the original crop, then enter the exact visible text."],"provenance":[{"file_version_id":r["file_version_id"],"source_sha256":r["source_sha256"],"page":r["page"]}],"limitations":["Unverified OCR; no scale, element recognition, or governing quantity."],"supporting_only":True,"can_govern_truth":False,"tool_id":TOOL_ID,"tool_version":TOOL_VERSION}

@@ -1,0 +1,247 @@
+{
+  "scope": "Selected visual blocks and separate simulated engineer transcriptions only; no automatic extraction qualification.",
+  "sources": [
+    {
+      "file": "Raleigh_S26.pdf",
+      "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+      "intake_status": "PARTIAL",
+      "checks": [
+        {
+          "selection": "weight",
+          "literal": "MINIMUM AVG. WEIGHT:\nFRAME 182 LBS\nCOVER 160 LBS\nTOTAL 342 LBS",
+          "ocr": "MINIMUM AVG. WEIGHT:\ne FRAME 182 LBS\ne COVER 160 LBS\ne TOTAL 342 LBS",
+          "ocr_exact": false,
+          "ocr_status": "UNVERIFIED",
+          "crop_sha256": "4b9a2dd211d02fcc75f6363c91bbc3bea6363b7f958683c71153e519da7bcaea",
+          "source_region": [
+            435.57153127246585,
+            695.2,
+            560.9633357296909,
+            741.84
+          ],
+          "candidate_fact": "fact_pdf_visual_f078c8a88500bf199cdd2619b82e3f4293b30b9049e9c142c0671a5c0a876134"
+        },
+        {
+          "selection": "notes",
+          "literal": "GASKET IN VERTICAL\nFACE OF COVER\nFRAME MUST BE\nANCHORED IN\nACCORDANCE WITH\nDETAIL S-25\n5/8\" Ø STAINLESS\nSTEEL ROD",
+          "ocr": "GASKET IN VERTICAL\n\nFACE OF COVER\n\nLLL Lh FRAME MUST BE\nANCHORED IN\nACCORDANCE WITH\nDETAIL S—25\n\n54” ¢ STAINLESS\nVa STEEL ROD",
+          "ocr_exact": false,
+          "ocr_status": "UNVERIFIED",
+          "crop_sha256": "22be95aa4367ecc2702c928a24b8cd7fa730d35643c4cb4d28ba211f31a32af6",
+          "source_region": [
+            387.1746944644141,
+            258.28,
+            571.0826743350108,
+            382.8
+          ],
+          "candidate_fact": "fact_pdf_visual_4fce85a7ba249857aa6372fd702ffa58a7037a054f084274362f4ed4c336a2ba"
+        }
+      ],
+      "candidate_facts_restored": 2,
+      "tampered_fact_and_live_source_held": true,
+      "certification_refused": true
+    },
+    {
+      "file": "Edmonds_GU420.pdf",
+      "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "intake_status": "PARTIAL",
+      "checks": [
+        {
+          "selection": "notes",
+          "literal": "NOTES:\n1. COVER SHALL HAVE THE WORD \"SEWER\" FOR\nSANITARY SEWER MANHOLES AND \"STORM\" OR\n\"DRAIN\" FOR STORM MANHOLES.\n2. RING AND COVER SHALL BE RATED HS-20.\n3. EAST JORDAN IRON WORKS 00371584 OR\nAPPROVED EQUAL.\n4. RING AND COVER IS CAST IRON, ASTM-48\nCLASS 35.",
+          "ocr": "NOTES:\n\n1. COVER SHALL HAVE THE WORD “SEWER” FOR\nSANITARY SEWER MANHOLES AND \"STORM” OR\n“DRAIN” FOR STORM MANHOLES.\n\n2. RING AND COVER SHALL BE RATED HS—20.\n\n3. EAST JORDAN IRON WORKS 00371584 OR\nAPPROVED EQUAL.\n\n4. RING AND COVER IS CAST IRON, ASTM—48\nCLASS 35.",
+          "ocr_exact": true,
+          "ocr_status": "UNVERIFIED",
+          "crop_sha256": "560de6b81beb17391e9d532ab8350a414c21400d5fc50121f299131aa3a45b3b",
+          "source_region": [
+            344.0575125808771,
+            161.03999999999996,
+            572.8425593098491,
+            299.2
+          ],
+          "candidate_fact": "fact_pdf_visual_4bc404d46160f0173ddc4667763c7a141f3aff8e806db6c2a6d324ca83515f1e"
+        }
+      ],
+      "candidate_facts_restored": 1,
+      "tampered_fact_and_live_source_held": true,
+      "certification_refused": true
+    },
+    {
+      "file": "Portland_P164.pdf",
+      "source_sha256": "6fa9c6b16878fbef3ff58bd0cf0724b066a255aa6500a1497c7b1228a0676a82",
+      "intake_status": "SUCCESS",
+      "checks": [
+        {
+          "selection": "grade_rings",
+          "literal": "GRADE RINGS\nMINIMUM 3\"\nMAXIMUM 12\"",
+          "ocr": "GRADE RINGS\nMINIMUM 3\"\nMAXIMUM 12\"",
+          "ocr_exact": true,
+          "ocr_status": "UNVERIFIED",
+          "crop_sha256": "0bfa22bc1f5e72c228e0b7de263f02dfc80519f541b9dfbe9ab4a47a2bbdc67c",
+          "source_region": [
+            679.32,
+            656.7141630901287,
+            757.5200000000001,
+            694.7845493562231
+          ],
+          "candidate_fact": "fact_pdf_visual_1aaecf23f6d7194aa7a196e5011d7be87cd9b7a69846faa71e9c5279303325a4"
+        },
+        {
+          "selection": "notes1",
+          "literal": "1. ALL PRECAST SECTIONS SHALL CONFORM\nTO THE REQUIREMENTS OF THE CITY OF\nPORTLAND MANUFACTURING STANDARDS\nFOR PRECAST CONCRETE PRODUCTS\n(MSPCP), AS REVISED.",
+          "ocr": "1. ALL PRECAST SECTIONS SHALL CONFORM\nTO THE REQUIREMENTS OF THE CITY OF\nPORTLAND MANUFACTURING STANDARDS\n\nFOR PRECAST CONCRETE PRODUCTS\n(MSPCP), AS REVISED. |",
+          "ocr_exact": false,
+          "ocr_status": "UNVERIFIED",
+          "crop_sha256": "b09d951fca3d280c098202caae25e4386cb4c2d254782685aea215de817c1ab0",
+          "source_region": [
+            932.96,
+            503.7527896995708,
+            1169.6000000000001,
+            567.6566523605151
+          ],
+          "candidate_fact": "fact_pdf_visual_f29fe5cd2b8914474cee1b8ec784ef288a8e48baa05e97c6401f6b7636922e28"
+        },
+        {
+          "selection": "notes2",
+          "literal": "2. MANHOLE STEPS - REFER TO THE\nSTANDARD DETAIL P-168.",
+          "ocr": "2. MANHOLE STEPS — REFER TO THE\nSTANDARD DETAIL P-168. |",
+          "ocr_exact": false,
+          "ocr_status": "UNVERIFIED",
+          "crop_sha256": "c54ce4c4a07ae82d56572a4c1e0f1db7b5810b0a1df9760ad6fba24d15f87c1c",
+          "source_region": [
+            932.96,
+            469.761373390558,
+            1128.8000000000002,
+            497.6343347639485
+          ],
+          "candidate_fact": "fact_pdf_visual_d1edf7848fce46454f4a13b07aa4d73a7cedbfb24b66130edf58c3df575b1a8d"
+        }
+      ],
+      "candidate_facts_restored": 3,
+      "tampered_fact_and_live_source_held": true,
+      "certification_refused": true
+    }
+  ],
+  "source_mount_receipts": [
+    {
+      "file": "Raleigh_S26.pdf",
+      "extension": ".pdf",
+      "expected_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+      "benchmark_accuracy": null,
+      "extractor": "universal-pdf-extractor-v1",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 23,
+      "persisted_counts": {
+        "pdf_pages": 1,
+        "doc_blocks": 1,
+        "native_reader_records": 20
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 1,
+        "pdf_page_backend": "pdfium",
+        "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+        "raw_vector_pages_captured": 1,
+        "raw_vector_holds": [],
+        "native_vector_records": 11,
+        "embedded_3d_records": {},
+        "embedded_3d_receipts": [],
+        "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+      },
+      "holds": {
+        "partial": true,
+        "coverage_holds": [
+          "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete.",
+          "PDF page 1: Possible outlined drawing text; full-page OCR review is separate from native text. Coverage and readings remain unverified."
+        ],
+        "ocr_holds": []
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 6.08
+    },
+    {
+      "file": "Edmonds_GU420.pdf",
+      "extension": ".pdf",
+      "expected_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "benchmark_accuracy": null,
+      "extractor": "universal-pdf-extractor-v1",
+      "extraction_status": "PARTIAL",
+      "raw_record_count": 20,
+      "persisted_counts": {
+        "pdf_pages": 1,
+        "doc_blocks": 19,
+        "native_reader_records": 17
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 1,
+        "pdf_page_backend": "pdfium",
+        "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+        "raw_vector_pages_captured": 1,
+        "raw_vector_holds": [],
+        "native_vector_records": 12,
+        "embedded_3d_records": {},
+        "embedded_3d_receipts": [],
+        "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+      },
+      "holds": {
+        "partial": true,
+        "coverage_holds": [
+          "PDF page 1: Outlined dimension labels remain source review candidates; native text not complete."
+        ],
+        "ocr_holds": []
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REVIEW_OR_PARTIAL",
+      "seconds": 4.34
+    },
+    {
+      "file": "Portland_P164.pdf",
+      "extension": ".pdf",
+      "expected_sha256": "6fa9c6b16878fbef3ff58bd0cf0724b066a255aa6500a1497c7b1228a0676a82",
+      "benchmark_accuracy": null,
+      "extractor": "universal-pdf-extractor-v1",
+      "extraction_status": "SUCCESS",
+      "raw_record_count": 5,
+      "persisted_counts": {
+        "pdf_pages": 1,
+        "doc_blocks": 26,
+        "native_reader_records": 2
+      },
+      "required_data_presence": true,
+      "observations": {
+        "nonempty_source_text_records": 1,
+        "pdf_page_backend": "pdfium",
+        "raw_vector_storage_mode": "BOUNDED_DISK_STAGING",
+        "raw_vector_pages_captured": 1,
+        "raw_vector_holds": [],
+        "native_vector_records": 1,
+        "embedded_3d_records": {},
+        "embedded_3d_receipts": [],
+        "required_information": "Page text and/or native vector evidence; marks missing or partial content rather than guessing."
+      },
+      "holds": {
+        "partial": false,
+        "coverage_holds": [],
+        "ocr_holds": []
+      },
+      "failed_jobs": [],
+      "archive_exact": true,
+      "independent_restore_exact": true,
+      "operation": "READ_REQUIRED_DATA_PRESENT",
+      "seconds": 40.66
+    }
+  ],
+  "post_guard_source_fact_recheck": "6/6 REVIEW_ONLY",
+  "focused_regressions": 57,
+  "rotation_test_repeated": 2,
+  "skips": 0,
+  "selected_auto_ocr_blocks_exact": 2,
+  "selected_blocks_total": 6,
+  "approval_claim": "NONE: engineer transcriptions are candidates, not certified facts or quantities"
+}

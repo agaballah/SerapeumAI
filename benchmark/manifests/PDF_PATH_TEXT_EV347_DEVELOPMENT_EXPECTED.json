@@ -1,0 +1,373 @@
+{
+  "scope": "Development A/B: complete visible horizontal lines in predetermined text blocks and explicit nontext controls, actual full sheet input. No full-sheet qualification or engineered quantity claim. Whitespace and printed typography normalized only; all unmatched emitted lines inside evaluated regions count as false positives. Sources previously inspected in other benchmarks, not fresh final holdouts.",
+  "sources": [
+    {
+      "file": "Raleigh_S26.pdf",
+      "url": "https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/drupal-prod/COR25/S-26.pdf",
+      "source_sha256": "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
+      "render_sha256": "03f53b5d4c734c0dffcc6e659a715d65defab3becf78a41c3819c8bf0f55a940",
+      "image_size": [
+        1391,
+        1800
+      ],
+      "regions": [
+        {
+          "id": "weight",
+          "bbox": [
+            990,
+            114,
+            1275,
+            220
+          ],
+          "lines": [
+            {
+              "id": "weight heading",
+              "bbox": [
+                995,
+                114,
+                1275,
+                144
+              ],
+              "literal": "MINIMUM AVG. WEIGHT:"
+            },
+            {
+              "id": "frame",
+              "bbox": [
+                995,
+                143,
+                1275,
+                168
+              ],
+              "literal": "FRAME 182 LBS"
+            },
+            {
+              "id": "cover",
+              "bbox": [
+                995,
+                169,
+                1275,
+                194
+              ],
+              "literal": "COVER 160 LBS"
+            },
+            {
+              "id": "total",
+              "bbox": [
+                995,
+                195,
+                1275,
+                220
+              ],
+              "literal": "TOTAL 342 LBS"
+            }
+          ]
+        },
+        {
+          "id": "notes",
+          "bbox": [
+            880,
+            930,
+            1298,
+            1213
+          ],
+          "lines": [
+            {
+              "id": "gasket1",
+              "bbox": [
+                880,
+                930,
+                1140,
+                963
+              ],
+              "literal": "GASKET IN VERTICAL"
+            },
+            {
+              "id": "gasket2",
+              "bbox": [
+                880,
+                965,
+                1140,
+                996
+              ],
+              "literal": "FACE OF COVER"
+            },
+            {
+              "id": "frame1",
+              "bbox": [
+                1000,
+                1007,
+                1298,
+                1035
+              ],
+              "literal": "FRAME MUST BE"
+            },
+            {
+              "id": "frame2",
+              "bbox": [
+                1000,
+                1036,
+                1298,
+                1060
+              ],
+              "literal": "ANCHORED IN"
+            },
+            {
+              "id": "frame3",
+              "bbox": [
+                1000,
+                1061,
+                1298,
+                1086
+              ],
+              "literal": "ACCORDANCE WITH"
+            },
+            {
+              "id": "frame4",
+              "bbox": [
+                1000,
+                1087,
+                1298,
+                1114
+              ],
+              "literal": "DETAIL S-25"
+            },
+            {
+              "id": "rod1",
+              "bbox": [
+                1098,
+                1154,
+                1298,
+                1183
+              ],
+              "literal": "5/8\" Ø STAINLESS"
+            },
+            {
+              "id": "rod2",
+              "bbox": [
+                1098,
+                1184,
+                1298,
+                1213
+              ],
+              "literal": "STEEL ROD"
+            }
+          ]
+        },
+        {
+          "id": "blank",
+          "bbox": [
+            1000,
+            480,
+            1287,
+            710
+          ],
+          "lines": []
+        },
+        {
+          "id": "hatch",
+          "bbox": [
+            906,
+            790,
+            1050,
+            900
+          ],
+          "lines": []
+        }
+      ]
+    },
+    {
+      "file": "Edmonds_GU420.pdf",
+      "url": "https://cdnsm5-hosted.civiclive.com/UserFiles/Servers/Server_16494932/File/Standard%20Details/General%20Utility/GU-420.pdf",
+      "source_sha256": "2b31c1e8d5c7d3da7205093285d30f188324c0fb5e74e04a2de422a5f713d2b9",
+      "render_sha256": "1cb440aa0af9ed3ea80ae79943cf24efe3cb28d84bd26fc2ee050db6d9e4da46",
+      "image_size": [
+        1391,
+        1800
+      ],
+      "regions": [
+        {
+          "id": "notes",
+          "bbox": [
+            782,
+            1120,
+            1302,
+            1434
+          ],
+          "lines": [
+            {
+              "id": "heading",
+              "bbox": [
+                782,
+                1120,
+                1302,
+                1165
+              ],
+              "literal": "NOTES:"
+            },
+            {
+              "id": "n1a",
+              "bbox": [
+                782,
+                1174,
+                1302,
+                1206
+              ],
+              "literal": "1. COVER SHALL HAVE THE WORD \"SEWER\" FOR"
+            },
+            {
+              "id": "n1b",
+              "bbox": [
+                782,
+                1206,
+                1302,
+                1230
+              ],
+              "literal": "SANITARY SEWER MANHOLES AND \"STORM\" OR"
+            },
+            {
+              "id": "n1c",
+              "bbox": [
+                782,
+                1230,
+                1302,
+                1258
+              ],
+              "literal": "\"DRAIN\" FOR STORM MANHOLES."
+            },
+            {
+              "id": "n2",
+              "bbox": [
+                782,
+                1272,
+                1302,
+                1304
+              ],
+              "literal": "2. RING AND COVER SHALL BE RATED HS-20."
+            },
+            {
+              "id": "n3a",
+              "bbox": [
+                782,
+                1315,
+                1302,
+                1341
+              ],
+              "literal": "3. EAST JORDAN IRON WORKS 00371584 OR"
+            },
+            {
+              "id": "n3b",
+              "bbox": [
+                782,
+                1342,
+                1302,
+                1369
+              ],
+              "literal": "APPROVED EQUAL."
+            },
+            {
+              "id": "n4a",
+              "bbox": [
+                782,
+                1379,
+                1302,
+                1404
+              ],
+              "literal": "4. RING AND COVER IS CAST IRON, ASTM-48"
+            },
+            {
+              "id": "n4b",
+              "bbox": [
+                782,
+                1405,
+                1302,
+                1434
+              ],
+              "literal": "CLASS 35."
+            }
+          ]
+        },
+        {
+          "id": "callout",
+          "bbox": [
+            505,
+            478,
+            855,
+            620
+          ],
+          "lines": [
+            {
+              "id": "sharp",
+              "bbox": [
+                567,
+                478,
+                855,
+                505
+              ],
+              "literal": "3\" SHARP FACE GOTHIC"
+            },
+            {
+              "id": "note",
+              "bbox": [
+                567,
+                505,
+                855,
+                530
+              ],
+              "literal": "SEE NOTE 1 FOR WORDING"
+            },
+            {
+              "id": "bolt1",
+              "bbox": [
+                505,
+                545,
+                855,
+                570
+              ],
+              "literal": "BOLTHOLES - 3 PLCS"
+            },
+            {
+              "id": "bolt2",
+              "bbox": [
+                505,
+                571,
+                855,
+                595
+              ],
+              "literal": "EQUALLY SPACED 120°"
+            },
+            {
+              "id": "bolt3",
+              "bbox": [
+                505,
+                596,
+                855,
+                620
+              ],
+              "literal": "APART ON 23-1/16\" DIA BC"
+            }
+          ]
+        },
+        {
+          "id": "hatch",
+          "bbox": [
+            1030,
+            775,
+            1140,
+            850
+          ],
+          "lines": []
+        },
+        {
+          "id": "blank",
+          "bbox": [
+            690,
+            920,
+            950,
+            1070
+          ],
+          "lines": []
+        }
+      ]
+    }
+  ]
+}

@@ -100,6 +100,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.measure_pdf_button=ctk.CTkButton(buttons,text="Measure",command=self._measure_pdf)
         self.written_pdf_button=ctk.CTkButton(buttons,text="Written size",command=self._read_pdf_size)
         self.source_region_button=ctk.CTkButton(buttons,text="Drawing evidence",command=self._review_drawing_region)
+        self.visual_region_button=ctk.CTkButton(buttons,text="Read visible text",command=self._review_visual_region)
         self.raster_chain_button=ctk.CTkButton(buttons,text="Check written dimension chain",command=self._raster_chain)
         self.original_image=ctk.CTkLabel(self.tab_original,text="")
         self.original_image.pack(fill="both",expand=True)
@@ -220,6 +221,7 @@ class FileDetailPanel(ctk.CTkToplevel):
             if not self.written_pdf_button.winfo_manager():
                 self.written_pdf_button.pack(side="left",padx=4)
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and not self.source_region_button.winfo_manager():self.source_region_button.pack(side="left",padx=4)
+            if not self.visual_region_button.winfo_manager():self.visual_region_button.pack(side="left",padx=4)
             self._preview_page=target
             self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
             self.original_image.configure(image=self._source_image,text="")
@@ -234,6 +236,15 @@ class FileDetailPanel(ctk.CTkToplevel):
         from src.ui.panels.raster_dimension_panel import RasterDimensionPanel
         try:RasterDimensionPanel(self,self.db,self._source_version,self._preview_page,self.quantity_controller)
         except (ValueError,OSError,RuntimeError,KeyError) as exc:self.original_status.configure(text=str(exc))
+
+    def _review_visual_region(self):
+        from src.application.services.pdf_visual_region_review import preview_frame
+        from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel
+        try:
+            row,frame,image=preview_frame(self.db,self.file_version_id,self._preview_page)
+            PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame,source_visual=True)
+        except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
+            self.original_status.configure(text="Visual text review unavailable: "+str(exc))
 
     def _review_drawing_region(self):
         from src.application.services.pdf_drawing_source_review import source_frame
