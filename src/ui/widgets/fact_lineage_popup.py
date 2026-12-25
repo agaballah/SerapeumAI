@@ -45,7 +45,10 @@ class FactLineagePopup(ctk.CTkToplevel):
             self._label(canvas, "Matching unavailable for this fact: " + review["reason"], "#eab25d")
             return
         count = review["unique_matching_hashes"]
-        self._label(canvas, f"Exact wording in {count} distinct source contents (copied files are not independent evidence).")
+        if fact["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior"):
+            self._label(canvas,"Current proposal, instruction and drawing observations. " + ("Conflicting pay units or quantities — clarification required." if review.get("current_conflict") else "Recorded quantities agree; not contractual approval."))
+        else:
+            self._label(canvas, f"Exact wording in {count} distinct source contents (copied files are not independent evidence).")
         if review["truncated"]:
             self._label(canvas, "Review limit reached. Results are not exhaustive.", "#eab25d")
         for hold in review.get("coverage_holds",[]):
@@ -53,6 +56,8 @@ class FactLineagePopup(ctk.CTkToplevel):
         for match in review["matches"]:
             relation = ("Exact wording" if match["relation"] == "EXACT_TEXT" else
                         "Possible differing value — check scope and units")
+            if match["relation"] == "CURRENT_BID_SOURCE_OBSERVATION":
+                relation = match["source_role"] + " | " + match["value"]["quantity"] + " " + match["value"]["unit"]
             text = (f"{relation}\n{os.path.basename(match['source_path'])} | "
                     f"{match['location_label']}\n{match['literal']}")
             self._source_card(canvas, match, text, True)
@@ -68,9 +73,30 @@ class FactLineagePopup(ctk.CTkToplevel):
         if not verified:
             self._label(frame, "HOLD: archived original missing or unverified.", "#eab25d")
             return
+        loc=source.get("location") if isinstance(source.get("location"),dict) else source
+        region=loc.get("native_quote_region")
+        quote=loc.get("snippet") or loc.get("literal")
+        if isinstance(region,dict) and region.get("status")=="EXACT_NATIVE_QUOTE" and quote:
+            ctk.CTkButton(frame,text="Show exact source excerpt",
+                command=lambda s=source,q=quote,r=region:self._show_excerpt(s,q,r)
+            ).pack(anchor="w",padx=8,pady=(2,2))
         ctk.CTkButton(frame, text="Open exact archived source",
             command=lambda s=source: self._open_inspector(s["source_path"], s["page_no"], s["file_version_id"])
             ).pack(anchor="w", padx=8, pady=(2,8))
+
+    def _show_excerpt(self,source,quote,region):
+        from src.application.services.pdfium_raw_text_review import render_native_quote_crop
+        from tkinter import messagebox
+        try:
+            image,receipt=render_native_quote_crop(self.db,source["file_version_id"],source["page_no"],quote,region)
+        except Exception as exc:
+            messagebox.showwarning("Source excerpt held",str(exc),parent=self);return
+        window=ctk.CTkToplevel(self);window.title("Exact archived source excerpt")
+        image.thumbnail((900,650))
+        preview=ctk.CTkImage(light_image=image,dark_image=image,size=image.size)
+        label=ctk.CTkLabel(window,text="",image=preview);label.image=preview;label.pack(padx=10,pady=10)
+        self._label(window,f"Archived page {source['page_no']} | source SHA-256: {receipt['source_sha256']}")
+        ctk.CTkButton(window,text="Open full archived page",command=lambda:self._open_inspector(source["source_path"],source["page_no"],source["file_version_id"])).pack(pady=8)
 
     def _open_inspector(self, file_path, page_no, file_version_id):
         from src.ui.panels.file_detail_panel import FileDetailPanel

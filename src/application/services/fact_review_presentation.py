@@ -213,6 +213,10 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         "5) there is no conflicting newer fact."
     )
 
+    if row.get("fact_type") in ("project.assertion.bid_current","project.assertion.bid_prior"):
+        status_meta={**status_meta,"explanation":"Source-bound bid observation — not a governing payment entitlement.",
+                     "actions":"Review the exact archived source and request issuer clarification where required. Certification is held."}
+        certification_checklist="Confirm the issue, bid item, stated quantity and unit, drawing payment notes, and any issuer clarification. No automatic certification."
     return {
         "fact_id": str(row.get("fact_id") or ""),
         "fact_type": str(row.get("fact_type") or ""),

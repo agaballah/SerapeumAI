@@ -332,6 +332,80 @@ class ReviewOfficeArtifacts:
                 ws.column_dimensions[get_column_letter(j)].width=width
             ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions
             expected[heading]=data
+        bid=(packet.get("result") or {})
+        bid_rows=bid.get("items") if bid.get("activity_id_variants") else None
+        concise=None
+        if bid_rows:
+            from pathlib import Path
+            def source_tag(obs):
+                source=obs["source"];name=Path(source["source_path"].replace("\\","/")).name
+                return f"{name} p.{source['page_no']}"
+            data=[("Item","Original description","Original quantity / unit","Revised description","Revised quantity / unit",
+                   "Instruction quantity / unit","Drawing schedule","Delta (same unit only)","Action / source references")]
+            for r in bid_rows:
+                a,b,c=r["prior"],r["revised"],r["instruction"]
+                val=lambda v:v["quantity"]+" "+v["unit"]
+                drawing="; ".join(val(x)+" ("+source_tag(x)+")" for x in r["drawing_schedule_observations"])
+                action=("HOLD — clarify payment unit/quantity. " if r["current_unit_quantity_conflict"] else "Review change. ")
+                if r["issuer_predecessor_description_differs"]:action+="Issuer predecessor wording differs. "
+                if r["same_printed_amount"]:action+="Same printed "+b["amount_literal"]+"; not repricing. "
+                action+=source_tag(a)+"; "+source_tag(b)+"; "+source_tag(c)
+                data.append(tuple(cls._text(x) for x in (r["item"],a["description"],val(a),b["description"],val(b),val(c),
+                    drawing, str(r["same_unit_delta"])+" "+b["unit"] if r["same_unit_delta"] is not None else "Not comparable",action)))
+            heading="Bid Impact"
+            ws=book.create_sheet(heading)
+            from openpyxl.utils import get_column_letter
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=30 if i==1 else 72
+            for j,width in enumerate((9,36,18,36,18,18,33,20,60),1):ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions
+            expected[heading]=data
+            # Compact engineer-facing note, separate from the complete source register.
+            if len(bid_rows)<=6:
+                small=Document();sec=small.sections[0];sec.top_margin=sec.bottom_margin=Inches(.45)
+                sec.left_margin=sec.right_margin=Inches(.55)
+                normal=small.styles["Normal"];normal.font.name="Calibri";normal.font.size=Pt(9)
+                normal.paragraph_format.space_after=Pt(3)
+                small.add_heading("Tender addendum impact — review copy",level=1)
+                small.add_paragraph("NOT ISSUED • Engineer confirmation required before pricing. Full evidence: review.xlsx / dossier.json.")
+                table=small.add_table(rows=1,cols=4);table.style="Light Shading Accent 1"
+                compact=[("Item","Original → revised","Impact / current drawing","Clarification / sources")]
+                for entry,r in zip(data[1:],bid_rows):
+                    compact.append((entry[0],entry[1]+" "+entry[2]+" → "+entry[3]+" "+entry[4],
+                        entry[7]+(" | Drawing: "+entry[6] if entry[6] else ""),
+                        ("Instruction: "+entry[5]+". ")+entry[8]))
+                for i,entry in enumerate(compact):
+                    cells=table.rows[0].cells if i==0 else table.add_row().cells
+                    for cell,value in zip(cells,entry):cell.text=value
+                payment=bid.get("payment_scope_candidates",[])
+                if payment:
+                    page_tags=sorted({Path(x["source_path"].replace("\\","/")).name+" p."+str(x["page_no"]) for x in payment})
+                    small.add_paragraph("Payment notes to review for applicability: "+"; ".join(page_tags)+". No separate quantities or costs inferred.")
+                    # Show complete, source-authored payment statements when
+                    # bounded. Never substitute a model's allocation.
+                    seen=set()
+                    for note in payment:
+                        source_key=(note["source_sha256"],note["page_no"])
+                        if source_key in seen or len(seen)>=2:continue
+                        lines=note["quote"].splitlines()
+                        start=next((i for i,line in enumerate(lines) if "PAID AS" in line.upper() or "PAID FOR AS" in line.upper()),None)
+                        if start is None:continue
+                        selected=[]
+                        for line in lines[start:]:
+                            selected.append(line)
+                            if ("LUMP SUM" in " ".join(selected).upper() or "INCIDENTAL" in " ".join(selected).upper()) and line.rstrip().endswith("."):break
+                        exact=" ".join(selected)
+                        if len(exact)>450 or not exact.endswith("."):continue
+                        small.add_paragraph("p."+str(note["page_no"])+" — "+exact)
+                        seen.add(source_key)
+                small.add_paragraph("Resolve conflicts and confirm payment scope against the original drawings and issued documents. No automatic contractual approval.")
+                small.core_properties.title="Tender addendum impact";small.core_properties.author="SerapeumAI"
+                stream=BytesIO();small.save(stream);concise=cls._zip_normalize(stream.getvalue())
+                if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(concise)).tables[0].rows]!=compact:
+                    raise ValueError("Bid impact note read-back mismatch.")
         book.properties.creator="SerapeumAI";book.properties.title=title
         stream=BytesIO();book.save(stream);book.close()
         excel=cls._zip_normalize(stream.getvalue())
@@ -348,6 +422,7 @@ class ReviewOfficeArtifacts:
                     raise ValueError("Excel review read-back differs from saved evidence.")
         finally:check.close()
         results={"review.docx":word,"review.xlsx":excel}
+        if concise is not None:results["bid_impact_note.docx"]=concise
         for draft_field,draft_filename in (("clarification","clarification.docx"),("email_draft","email_draft.docx"),("site_draft",packet.get("site_draft_filename","site_draft")+".docx")):
             if not packet.get(draft_field):
                 continue

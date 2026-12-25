@@ -532,7 +532,12 @@ class FactTable(ctk.CTkFrame):
         self._render_conflict_ui(row)
 
         status = row["status_code"]
-        if status in ("CANDIDATE", "VALIDATED"):
+        if row.get("fact_type") in ("project.assertion.bid_current","project.assertion.bid_prior"):
+            self.btn_approve.configure(state="disabled")
+            self.btn_detail_approve.configure(state="disabled")
+            self.btn_reject.configure(state="normal" if status=="CANDIDATE" else "disabled")
+            self.btn_detail_reject.configure(state="normal" if status=="CANDIDATE" else "disabled")
+        elif status in ("CANDIDATE", "VALIDATED"):
             self.btn_approve.configure(state="normal")
             self.btn_detail_approve.configure(state="normal")
             self.btn_reject.configure(state="normal")
@@ -601,36 +606,42 @@ class FactTable(ctk.CTkFrame):
             # Group agreeing observation sources for an exact numeric label.
             # Existing generic conflicts retain the original per-fact display.
             numeric = target_conflict.get("fact_type") == "project.assertion.numeric"
+            bid = target_conflict.get("fact_type") == "project.assertion.bid_current"
+            key=lambda v:_json.dumps(v.get("value"),sort_keys=True) if bid else v.get("value")
             grouped = {}
-            if numeric:
+            if numeric or bid:
                 for v in values:
-                    grouped.setdefault(v.get("value"), []).append(v)
+                    grouped.setdefault(key(v), []).append(v)
                 choices = [group[0] for group in grouped.values()]
             else:
                 choices = values
             val_a = choices[0] if len(choices) > 0 else {}
             val_b = choices[1] if len(choices) > 1 else {}
             def sources(v):
-                if not numeric:
+                if not (numeric or bid):
                     return f"{v.get('source',v.get('method_id','unknown'))} (confidence: {v.get('confidence','n/a')})"
                 import ntpath
                 labels=[]
-                for obs in grouped.get(v.get("value"),[]):
+                for obs in grouped.get(key(v),[]):
                     for inp in obs.get("inputs",[]):
                         loc=inp.get("location",{})
                         for occ in loc.get("occurrences",[loc]):
-                            labels.append(f"{ntpath.basename(occ.get('source_file','Unknown'))} • {occ.get('location_label','source')}")
+                            labels.append(f"{occ.get('source_role','')} {ntpath.basename(occ.get('source_file','Unknown'))} • {occ.get('location_label','source')}")
                 return "\n".join(labels)
 
             self.lbl_conflict_status.configure(
                 text=f"Conflict Status: {resolution}",
                 text_color="#FF6B35" if resolution == "UNRESOLVED" else ("#F0A500" if resolution == "REVIEWED" else Theme.SUCCESS),
             )
-            self.lbl_conflict_value_a.configure(text=f"Value A: {val_a.get('value', '—')}")
+            def value_label(v):
+                value=v.get("value","—")
+                if bid and isinstance(value,dict):return str(value.get("quantity","?"))+" "+str(value.get("unit","?"))
+                return value
+            self.lbl_conflict_value_a.configure(text=f"Value A: {value_label(val_a)}")
             self.lbl_conflict_source_a.configure(
                 text=f"Source A: {sources(val_a)}"
             )
-            self.lbl_conflict_value_b.configure(text=f"Value B: {val_b.get('value', '—')}")
+            self.lbl_conflict_value_b.configure(text=f"Value B: {value_label(val_b)}")
             self.lbl_conflict_source_b.configure(
                 text=f"Source B: {sources(val_b)}"
             )
@@ -666,6 +677,10 @@ class FactTable(ctk.CTkFrame):
                 if extras:
                     self.lbl_conflict_value_b.configure(text=f"Value B: {val_b.get('value', '—')}\n{extras}")
                 self.lbl_conflict_status.configure(text=f"Conflict Status: {resolution}; {len(values)} observations — review all sources.")
+            if bid:
+                self.btn_conflict_accept_a.configure(state="disabled")
+                self.btn_conflict_accept_b.configure(state="disabled")
+                self.lbl_conflict_status.configure(text=f"Payment discrepancy — issuer clarification required ({len(values)} source observations)")
             if target_conflict.get("current_evidence") is False and resolution != "RESOLVED":
                 self.lbl_conflict_status.configure(text="Historical conflict — sources superseded or unavailable")
                 self.btn_conflict_reviewed.configure(state="disabled")

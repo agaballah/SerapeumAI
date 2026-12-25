@@ -79,13 +79,14 @@ def _drawing_schedule_rows(text,row,page,ids,raw_norm):
 
 def snapshot_bid_review(db,project_id,query):
     from src.infra.adapters.pdfium_page_reader import PdfiumDocument
-    from src.application.services.pdfium_raw_text_review import read_page
+    from src.application.services.pdfium_raw_text_review import read_page,locate_native_quote
     ids=_items(query)
     all_rows=[dict(r) for r in db.execute("""SELECT fv.*,er.status FROM file_versions fv
         JOIN file_registry fr ON fr.file_id=fv.file_id JOIN documents d ON d.project_id=fr.project_id
         AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256
         JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
         WHERE fr.project_id=? AND lower(fv.file_ext)='.pdf' ORDER BY fv.source_path""",(project_id,))]
+    project_inventory=[[r["file_version_id"],r["sha256"],r["status"]] for r in all_rows]
     # An explicit filename selection must not silently use an unrelated issue.
     names=re.findall(r"[\"']([^\"'\r\n]+\.pdf)[\"']",query,re.I)
     if names:
@@ -98,7 +99,7 @@ def snapshot_bid_review(db,project_id,query):
         all_rows=selected
     if not 2<=len(all_rows)<=20:raise ValueError("Select one original proposal and its issued addendum; bounded PDF review.")
     inventory=[[r["file_version_id"],r["sha256"],r["status"]] for r in all_rows]
-    found=[];source_roles={};issues=[];payment=[];pages=[];activity={};predecessors={};drawing_rows=[]
+    found=[];source_roles={};issues=[];payment=[];pages=[];activity={};predecessors={};drawing_rows=[];receipts={}
     for row in all_rows:
         if row["status"] not in ("SUCCESS","PARTIAL"):continue
         archive=verified_inspector_archive(db,row)
@@ -122,6 +123,7 @@ def snapshot_bid_review(db,project_id,query):
                 if receipt["status"]!="NATIVE_TEXT_CAPTURED":continue
                 raw_text="".join(c.get("text") or "" for c in receipt["characters"])
                 if receipt["manifest"].get("unresolved_native_characters"):continue
+                receipts[(row["file_version_id"],pg)]=receipt
                 full_character_match=_norm(raw_text)==_norm(exact)
                 raw_norm=_norm(raw_text)
                 def exact_quote(quote):return bool(_norm(quote) and _norm(quote) in raw_norm)
@@ -213,11 +215,15 @@ def snapshot_bid_review(db,project_id,query):
             if len(note_refs)>=12:break
         if len(note_refs)>=12:break
     inputs.extend(issues[:8]);inputs.extend(note_refs)
+    # The same evidence dictionaries are referenced by source observations and
+    # inputs. Keep the native region on both; missing/duplicate is not guessed.
+    for source in inputs:
+        source["native_quote_region"]=locate_native_quote(receipts[(source["file_version_id"],source["page_no"])],source["quote"])
     if len(rows)!=len(ids):holds.append("Some requested items have no complete evidence; omitted items are not zero.")
     holds.append("Drawing-region, payment-scope applicability, and professional confirmation remain engineer review; no separate quantities or prices inferred.")
     return inputs,{"summary":"Preliminary historical bid addendum impact review; no pricing or contractual certification.",
         "items":rows,"payment_scope_candidates":note_refs,"supersession_source":issues[:8],
-        "requested_ids":ids,"activity_id_variants":{k:sorted(v) for k,v in activity.items()},"source_inventory":inventory,"verified_page_receipts":pages,
+        "requested_ids":ids,"activity_id_variants":{k:sorted(v) for k,v in activity.items()},"source_inventory":inventory,"project_source_inventory":project_inventory,"verified_page_receipts":pages,
         "holds":holds,"approval_allowed":False,"can_govern_truth":False}
 
 def run_bid_addendum_review(db,global_db,project_id,query):
@@ -261,6 +267,8 @@ def run_bid_addendum_review(db,global_db,project_id,query):
                 tools.append(calc)
                 if Decimal(calc["tool_response"]["result"]["computed_result"])!=Decimal(row["same_unit_delta"]):raise ValueError("Independent arithmetic disagreement.")
         if snapshot_bid_review(db,project_id,query)!=(inputs,result) or get_engineering_context(db,project_id)!=ctx:raise ValueError("Current source or context changed during review.")
+        from src.application.services.bid_fact_review import persist_bid_assertions
+        persist_bid_assertions(db,project_id,query,result)
         task.advance("CHECKED",checks=[{"check":"native bid row/current version and issuer relationship","status":"PASS"},{"check":"same-unit arithmetic","status":"PASS"},{"check":"unit scope and visual evidence","status":"REVIEW_ONLY"}])
         return finish("PROPOSED",result["summary"])
     except (ValueError,OSError,KeyError,TypeError,ImportError,RuntimeError) as exc:

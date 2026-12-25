@@ -33,3 +33,88 @@ def read_page(db,vid,page):
         if len(chars)!=m["characters"] or size!=m["encoded_bytes"] or digest(hashes)!=m["chunk_set_sha256"]:return hold("TEXT_MANIFEST_INTEGRITY_FAILED")
         return {"status":"NATIVE_TEXT_CAPTURED","use":"SOURCE_REVIEW_ONLY","manifest":m,"characters":chars}
     except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError,sqlite3.Error):return hold("TEXT_EVIDENCE_UNAVAILABLE")
+
+def locate_native_quote(receipt, quote):
+    """Map whitespace-normalized exact quote back to native character indices.
+
+    Retain ambiguity. Coordinates are PDF user points, never engineering units.
+    Generated whitespace has no geometry; no guessed region for repeats.
+    """
+    import math
+    if receipt.get("status")!="NATIVE_TEXT_CAPTURED" or receipt["manifest"].get("unresolved_native_characters"):
+        return {"status":"HOLD","reason":"NATIVE_CHARACTER_SEQUENCE_UNAVAILABLE"}
+    chars=receipt["characters"]; out=[]; indices=[]; space=None
+    for ch in chars:
+        for letter in ch.get("text") or "":
+            if letter.isspace():
+                if out and space is None:space=ch["char_index"]
+                continue
+            if space is not None:out.append(" ");indices.append(space);space=None
+            out.append(letter);indices.append(ch["char_index"])
+    hay="".join(out); needle=" ".join(str(quote).split())
+    found=[]; offset=0
+    if needle:
+        while len(found)<101:
+            pos=hay.find(needle,offset)
+            if pos<0:break
+            found.append((indices[pos],indices[pos+len(needle)-1]+1));offset=pos+1
+    base={"source_sha256":receipt["manifest"]["source_sha256"],"page_no":receipt["manifest"]["page_no"],
+          "native_text_manifest_sha256":receipt["manifest"]["chunk_set_sha256"],
+          "coordinate_frame":receipt["manifest"]["coordinate_frame"],"page_bbox":receipt["manifest"]["page_bbox"],
+          "rotation":receipt["manifest"]["rotation"],"match_count":len(found)}
+    if len(found)!=1:
+        return {**base,"status":"HOLD","reason":"QUOTE_NOT_UNIQUE_OR_MISSING"}
+    a,b=found[0]; boxes=[]; line=[]; previous=None
+    def flush():
+        if line:
+            boxes.append([min(x[0] for x in line),min(x[1] for x in line),max(x[2] for x in line),max(x[3] for x in line)]);line.clear()
+    for ch in chars[a:b]:
+        s=ch.get("text") or ""
+        if s in ("\r","\n"):flush();previous=None;continue
+        if not s or s.isspace() or ch["pdfium_generated_flag"]==1:continue
+        box=ch.get("bbox_user_points")
+        if ch["pdfium_generated_flag"]!=0 or ch["unicode_map_error_flag"]!=0 or not box or len(box)!=4 or not all(math.isfinite(x) for x in box):
+            return {**base,"status":"HOLD","reason":"QUOTE_GLYPH_POSITION_UNAVAILABLE"}
+        # Split disconnected drawing rows/columns rather than one huge guessed rectangle.
+        if previous and (min(previous[3],box[3])<=max(previous[1],box[1]) or abs(box[0]-previous[2])>max(12,4*(previous[3]-previous[1]))):
+            flush()
+        line.append(box);previous=box
+    flush()
+    if not boxes:return {**base,"status":"HOLD","reason":"QUOTE_WITHOUT_NATIVE_BOX"}
+    return {**base,"status":"EXACT_NATIVE_QUOTE","char_start":a,"char_end_exclusive":b,"regions_user_points":boxes}
+
+def render_native_quote_crop(db,vid,page,quote,expected):
+    """Render the exact authenticated source region; no VLM or made-up box."""
+    import hashlib,math
+    import pypdfium2 as pdfium
+    from pypdfium2._helpers.bitmap import PdfPosConv
+    from src.application.services.file_inspector_presentation import resolve_inspector_version,verified_inspector_archive
+    actual=locate_native_quote(read_page(db,vid,page),quote)
+    if actual!=expected or actual.get("status")!="EXACT_NATIVE_QUOTE":
+        raise ValueError("Exact unique native quotation region is unavailable or changed.")
+    row=resolve_inspector_version(db,file_version_id=vid)
+    path=verified_inspector_archive(db,row)
+    doc=pdfium.PdfDocument(str(path))
+    try:
+        pg=doc[page-1]
+        try:
+            w,h=pg.get_width(),pg.get_height()
+            if not all(math.isfinite(v) and 0<v<=20000 for v in (w,h)):raise ValueError("Invalid page bounds.")
+            # PDFium itself transforms user coordinates including page rotation;
+            # the crop is taken from the same native page renderer.
+            conv=PdfPosConv(pg,(0,0,math.ceil(w),math.ceil(h),0))
+            pts=[]
+            for x0,y0,x1,y1 in actual["regions_user_points"]:
+                pts.extend(conv.to_bitmap(x,y) for x in (x0,x1) for y in (y0,y1))
+            left=max(0,min(x for x,y in pts)-8);top=max(0,min(y for x,y in pts)-8)
+            right=min(w,max(x for x,y in pts)+8);bottom=min(h,max(y for x,y in pts)+8)
+            if right<=left or bottom<=top:raise ValueError("Empty source excerpt.")
+            scale=min(2.0,1600/(right-left),1000/(bottom-top))
+            if scale<.35:raise ValueError("Source excerpt too wide; open exact archived page.")
+            bm=pg.render(scale=scale,crop=(left,h-bottom,w-right,top),may_draw_forms=False)
+            try:image=bm.to_pil().convert("RGB").copy()
+            finally:bm.close()
+            return image,{**actual,"crop_size_pixels":list(image.size),"crop_sha256":hashlib.sha256(image.tobytes()).hexdigest(),
+                          "renderer":"PDFium exact archived page; native quote region"}
+        finally:pg.close()
+    finally:doc.close()

@@ -11435,7 +11435,7 @@
           "A09",
           "A10"
         ],
-        "action": "EV315 authentic addendum source-review draft correctly compares 4/4 requested item records, conflicting EA/LS, exact payment-source notes and same-unit arithmetic; Word/Excel restored and approval/stale export blocked. Next integrate these source observations into existing canonical candidate fact/contradiction review, precise original source region and target visual reviewer only as support. Improve concise one-page engineer draft, no duplicate pipeline. Stage1 95% remain OPEN; no EXE."
+        "action": "Exercise genuine scanned engineering drawing with existing raster archive/region tools and targeted engineering skill; engineer-selected evidence and deterministic measurement, source-linked draft and human decision, not generalized OCR benchmark or new model. Stage1 95% OPEN; no EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -73234,7 +73234,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV310 independent exact original encoded PDF text show/stream/font and explicit source map evidence verified on 3 new originals (59 pages) + prior Arabic development document. Fresh 10218/10218 text-show operators,61/61 stream scopes,26543/26543 authored Identity-H code mappings,164/164 widgets,904 fields,19/19 option lists,26/26 links. Prior rendered Arabic glyph score retained; no claim universal text accuracy. Next consolidate Stage1 31+RFA evidence and material residuals.",
+        "current_focus": "EV316 real tender candidate facts, genuine EA/LS conflict, exact crop, concise one-page note and Excel; verified restore and negative controls. Next actual scanned drawing assisted review using existing scripts and skills.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -135868,6 +135868,184 @@
             "restore_sha256": "77a3c2935c17f70fe494639b94c6220e938f7e604d7061220e86a0d723fd502d"
           },
           "remaining": "No qualified visual association of 24-inch valve callout or exact region crop yet; page/native line source only. No model-assisted actual run (managed vision not ready). Word/Excel generic dossier produced, not guaranteed one-page impact presentation; no independent human assisted-vs-unassisted timing. Existing canonical project facts retrieved profile/requirements only; new source-bound bid row observations persist in review result, not separate canonical candidate facts; next connect exact source row/region evidence into existing FactRepository/verification and explicit unit conflict, revision safe, then validate vision reviewer on actual drawing crop if feasible. Do not turn successful draft into extractor acceptance."
+        },
+        "engineer_task_authentic_tender_fact_integration_ev316": {
+          "status": "SCOPED SOURCE-BOUND BID FACT AND CONTRADICTION WORKFLOW VERIFIED; engineer approval and other workflow/format scopes OPEN",
+          "source": "Exact same restored EV315 authentic tender, no re-extraction; original hashes retained",
+          "candidate_facts": {
+            "project.assertion.bid_current": 12,
+            "project.assertion.bid_prior": 4
+          },
+          "current_conflicts": [
+            {
+              "subject": "Bid 112019011 item 9",
+              "values": [
+                {
+                  "quantity": "1",
+                  "unit": "EA"
+                },
+                {
+                  "quantity": "1",
+                  "unit": "LS"
+                },
+                {
+                  "quantity": "1",
+                  "unit": "LS"
+                }
+              ]
+            }
+          ],
+          "fact_source_occurrence_regions": {
+            "EXACT_NATIVE_QUOTE": 16,
+            "HOLD": 8
+          },
+          "full_review_excerpt_regions": {
+            "EXACT_NATIVE_QUOTE": 29,
+            "HOLD": 16
+          },
+          "regions": "Exact native character indices, page-coordinate frame, manifest digest; repeated quotes held, no guessed box",
+          "crop_receipt": {
+            "source_sha256": "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac",
+            "page_no": 21,
+            "native_text_manifest_sha256": "ae9e56b52b00498011c3be5163f2e65128b600df5f76d08aa67c88bfeb0e13fa",
+            "coordinate_frame": "PDFium native PDF user space; not calibrated or normalized",
+            "page_bbox": [
+              0.0,
+              0.0,
+              612.0,
+              792.0
+            ],
+            "rotation": 0,
+            "match_count": 1,
+            "status": "EXACT_NATIVE_QUOTE",
+            "char_start": 789,
+            "char_end_exclusive": 872,
+            "regions_user_points": [
+              [
+                50.78550720214844,
+                394.4954528808594,
+                204.2490692138672,
+                399.9144287109375
+              ],
+              [
+                368.08331298828125,
+                394.5597839355469,
+                375.8151550292969,
+                399.8420715332031
+              ],
+              [
+                399.43975830078125,
+                394.4954528808594,
+                412.698974609375,
+                399.7536315917969
+              ],
+              [
+                436.119384765625,
+                393.6432189941406,
+                486.7746887207031,
+                400.5576171875
+              ],
+              [
+                499.598876953125,
+                393.6432189941406,
+                570.3359375,
+                400.5576171875
+              ]
+            ],
+            "crop_size_pixels": [
+              1070,
+              46
+            ],
+            "crop_sha256": "85942cb27f74410d1274c6478d7f9389911d6e295b442081383744022f8fc3c6",
+            "renderer": "PDFium exact archived page; native quote region"
+          },
+          "review_matches": 5,
+          "deduplication": "Same selected documents via named or project default selections share source-bound fact IDs",
+          "verification": "FactRepository candidate-only, existing detector and fact source review, current inventory and exact candidate members; prior vs current separate; no human-certified promotion or resolve-by-click; exact source excerpt and full archive UI source-level only",
+          "negative_tests": {
+            "tampered_candidate_hold": true,
+            "changed_live_file_hold": true,
+            "no_certification": true,
+            "no_conflict_resolution": true
+          },
+          "actual_workflow_seconds": 9.13699266399999,
+          "artifact_receipts": {
+            "dossier.json": "6eed5886b52bf5f0a6ce5a303504aa22e1be80ce18664389526a8b07964c181d",
+            "dossier.csv": "e34c33469408a859818fa95237c4d0cc2724c2fa3ab87be047375c530d5fb8a4",
+            "review.docx": "ca22caa7c35398737aab45e67c04b01128044450bdc0fcbe4c6d86fb6c740c14",
+            "review.xlsx": "0a3409b6d4e6f128dbf56e9fc14d96171cdcb7981a936cda852cbce9126396f3",
+            "bid_impact_note.docx": "c522d78c4fd002f8a0b650ab38fe3ab61bc80e1634f4a4e1715233eb9a697261"
+          },
+          "one_page_note": {
+            "rendered_pages": 1,
+            "inspection": "Rendered using LibreOffice; manually inspected readable page, 4 items, 2 original payment-scope source excerpts, source tags and review warning; not a guarantee for every note"
+          },
+          "restore": {
+            "exact_work": true,
+            "currentness_after_restore": {
+              "state": "CURRENT",
+              "reason": "Current addendum draft only; unresolved payment scope requires engineer confirmation.",
+              "historical_decision": null,
+              "can_approve": false,
+              "can_export": true,
+              "can_clarify": false,
+              "can_save_working": true,
+              "can_save_deliverables": false
+            },
+            "artifact_hash_matches": {
+              "dossier.json": true,
+              "dossier.csv": true,
+              "review.docx": true,
+              "review.xlsx": true,
+              "bid_impact_note.docx": true
+            },
+            "artifact_checks": {
+              "-204": [
+                true,
+                true
+              ],
+              "1 EA": [
+                true,
+                true
+              ],
+              "1 LS": [
+                true,
+                true
+              ],
+              "20,000": [
+                true,
+                true
+              ],
+              "PDF page 7": [
+                true,
+                true
+              ],
+              "PDF page 13": [
+                true,
+                true
+              ],
+              "3be140479fa1d0213eae56e45b5294064cf34f06f0fa54541098160b28de61ac": [
+                true,
+                true
+              ]
+            },
+            "approval_block": "Addendum impact draft does not resolve pricing authority or payment scope; approval held.",
+            "changed_source_currentness": {
+              "state": "REVIEW_REQUIRED",
+              "reason": "Current source changed; finish intake before bid review.",
+              "historical_decision": null,
+              "can_approve": false,
+              "can_export": false,
+              "can_clarify": false
+            },
+            "archive_originals_unchanged": true
+          },
+          "tests": {
+            "passed": 9,
+            "scope": "bid workflow, prior source-assertion automation, fact review presentation"
+          },
+          "next": "Exercise genuine scanned engineering drawing with existing raster archive/region tools and targeted engineering skill; engineer-selected evidence and deterministic measurement, source-linked draft and human decision, not generalized OCR benchmark or new model.",
+          "remaining": "Visual valve callout association not proved, no actual engineer approval/timing, all independent literal extraction gates remain open; final Windows UI test outstanding. No EXE / CI / model changes."
         }
       }
     }

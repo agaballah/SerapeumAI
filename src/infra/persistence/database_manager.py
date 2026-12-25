@@ -1408,6 +1408,9 @@ class DatabaseManager:
                 row["values_parsed"] = []
             if row["fact_type"] == "project.assertion.numeric":
                 row["current_evidence"] = self._current_numeric_conflict(row)
+            elif row["fact_type"] == "project.assertion.bid_current":
+                from src.application.services.bid_fact_review import current_bid_conflict
+                row["current_evidence"] = current_bid_conflict(self,row)
             results.append(row)
         return results
 
@@ -1452,6 +1455,10 @@ class DatabaseManager:
             except (TypeError, ValueError, KeyError):
                 return False
             if accepted_fact_id not in members or len(members) < 2:
+                return False
+            if row["fact_type"] == "project.assertion.bid_current":
+                # A choice is not a contractual clarification. Preserve both
+                # authored assertions until a new issued document is reviewed.
                 return False
             numeric = row["fact_type"] == "project.assertion.numeric"
             if numeric and not self._current_numeric_conflict(row):

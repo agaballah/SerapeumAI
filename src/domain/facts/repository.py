@@ -30,6 +30,9 @@ class FactRepository:
         if not existing:
             return False
 
+        if existing["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior") and status in ("VALIDATED","HUMAN_CERTIFIED"):
+            # Exact source observation is not a settled payment entitlement.
+            return False
         if status == FactStatus.HUMAN_CERTIFIED.value and existing["fact_type"] == "project.assertion.numeric":
             from src.application.services.fact_source_review import current_numeric_assertion_group
             members=current_numeric_assertion_group(self.db,existing["project_id"],existing["subject_id"],existing["unit"])

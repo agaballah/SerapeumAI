@@ -49,6 +49,37 @@ def test_mounted_bid_changes_conflict_draft_and_revision_hold(tmp_path,monkeypat
             assert w["state"]=="PROPOSED",r["answer"]
             assert [(x["item"],x["same_unit_delta"],x["current_unit_quantity_conflict"]) for x in w["result"]["items"]]==[("7",None,True),("18","-10",False)]
             assert r.get("artifact_receipt") and r["artifact_receipt"]["relative_path"].startswith("Working/")
+            from src.application.services.bid_fact_review import CURRENT,PRIOR
+            from src.application.services.fact_source_review import fact_source_review,answer_project_assertions
+            from src.domain.facts.repository import FactRepository
+            from src.application.services.pdfium_raw_text_review import render_native_quote_crop
+            facts=[dict(x) for x in db.execute("SELECT * FROM facts WHERE fact_type IN (?,?)",(CURRENT,PRIOR))]
+            assert len(facts)==6
+            conflicts=[x for x in db.get_open_conflicts(tmp_path.name) if x["fact_type"]==CURRENT]
+            assert len(conflicts)==1 and conflicts[0]["subject_id"].endswith("item 7")
+            assert {v["value"]["unit"] for v in conflicts[0]["values_parsed"]}=={"EA","LS"}
+            selected=next(x for x in facts if x["fact_type"]==CURRENT and x["subject_id"].endswith("item 7"))
+            viewed=fact_source_review(db,selected["fact_id"])
+            assert viewed["status"]=="REVIEW_ONLY" and viewed["current_conflict"]
+            assert not FactRepository(db).certify_fact(selected["fact_id"])
+            assert not db.resolve_conflict(conflicts[0]["conflict_id"],selected["fact_id"])
+            match=next(x for x in viewed["matches"] if x["native_quote_region"]["status"]=="EXACT_NATIVE_QUOTE")
+            img,receipt=render_native_quote_crop(db,match["file_version_id"],match["page_no"],match["literal"],match["native_quote_region"])
+            assert img.width>0 and len(receipt["crop_sha256"])==64
+            assert "conflicting current pay" in answer_project_assertions(db,tmp_path.name,"show conflicts")["answer"]
+            assert "bid_impact_note.docx" in r["artifact_receipt"]["sha256"]
+            saved=selected["value_json"]
+            db.execute("UPDATE facts SET value_json=? WHERE fact_id=?",('{"quantity":"999","unit":"EA"}', selected["fact_id"]));db.commit()
+            assert fact_source_review(db,selected["fact_id"])["status"]=="HOLD"
+            assert not [x for x in db.get_open_conflicts(tmp_path.name) if x["fact_type"]==CURRENT]
+            db.execute("UPDATE facts SET value_json=? WHERE fact_id=?",(saved, selected["fact_id"]));db.commit()
+            from src.application.services.bid_addendum_review import snapshot_bid_review
+            from src.application.services.bid_fact_review import persist_bid_assertions
+            named=q+' "Original.pdf" "IssuedAddendum.pdf"'
+            _,named_result=snapshot_bid_review(db,tmp_path.name,named)
+            persist_bid_assertions(db,tmp_path.name,named,named_result)
+            assert db.execute("SELECT COUNT(*) FROM facts WHERE fact_type IN (?,?)",(CURRENT,PRIOR)).fetchone()[0]==6
+
             cur=saved_review_currentness(db,None,tmp_path.name,w["run_id"])
             assert cur["can_export"] and not cur["can_approve"] and not cur["can_save_deliverables"]
             import pytest
@@ -56,4 +87,6 @@ def test_mounted_bid_changes_conflict_draft_and_revision_hold(tmp_path,monkeypat
                 review_revision_workflow(db,tmp_path.name,w["run_id"],"APPROVE","Test-only")
             _pdf(amend,[["Changed issue"]])
             assert not saved_review_currentness(db,None,tmp_path.name,w["run_id"])["can_export"]
+            assert fact_source_review(db,selected["fact_id"])["status"]=="HOLD"
+            assert not [x for x in db.get_open_conflicts(tmp_path.name) if x["fact_type"]==CURRENT]
         finally:s.close();m.stop();db.close_all_connections()

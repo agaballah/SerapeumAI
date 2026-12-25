@@ -128,6 +128,9 @@ def fact_source_review(db, fact_id):
                 return result
             seed = wanted
 
+    if fact["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior"):
+        from src.application.services.bid_fact_review import review_bid_fact
+        return review_bid_fact(db,fact,result)
     if seed is None:
         result["reason"] = "NO_CURRENT_EXACT_NATIVE_ASSERTION"
         return result
@@ -472,8 +475,15 @@ def answer_project_assertions(db,project_id,query):
         return {"answer":"Current assertion evidence could not be verified. Review project source records before using a value.",
                 "mode":"refused","citations":[],"support_facts":[],"supporting_only":True,
                 "compliance_status":"PROJECT_ASSERTION_VERIFICATION_HOLD"}
+    bid_lines=[];bid_citations=[]
+    if re.fullmatch(r"\s*(?:show|list|review)\s+(?:all\s+|current\s+|project\s+)*(?:conflicts|contradictions|disagreements)\s*[?.!]?\s*",query,re.I):
+        from src.application.services.bid_fact_review import bid_conflict_register
+        bid_lines,bid_citations=bid_conflict_register(db,project_id)
     if groups is None:
         return None
+    if not groups and bid_lines:
+        return {"answer":"\n".join(bid_lines),"mode":"refused","citations":bid_citations,"support_facts":[],
+                "supporting_only":True,"compliance_status":"PROJECT_ASSERTION_CONFLICT"}
     if not groups:
         return {"answer":"No current disagreements were found by the exact numeric assertion comparison. Other document or semantic conflicts may still exist.",
                 "mode":"answered","citations":[],"support_facts":[],"supporting_only":True,
@@ -483,7 +493,7 @@ def answer_project_assertions(db,project_id,query):
     by_label={}
     for group in groups:by_label.setdefault(group["label"],set()).add(group["unit"])
     mixed=any(len(units)>1 for units in by_label.values())
-    lines=[];citations=[]
+    lines=list(bid_lines);citations=list(bid_citations)
     if differing:
         lines.append("Conflicting current project source statements. Do not select a value until the engineer reviews the sources.")
     elif uncertain:
@@ -516,6 +526,6 @@ def answer_project_assertions(db,project_id,query):
             lines.append("Possible label match only; confirm the exact element and property.")
     if len(groups)>12:lines.append("Additional matching groups are in Project Facts.")
     lines.append("\nReview the recorded source locations and contradictions in Project Facts before use.")
-    return {"answer":"\n".join(lines),"mode":"refused" if uncertain or differing or mixed else "answered",
+    return {"answer":"\n".join(lines),"mode":"refused" if uncertain or differing or mixed or bid_lines else "answered",
             "citations":citations,"support_facts":[],"supporting_only":True,
-            "compliance_status":"PROJECT_ASSERTION_CONFLICT" if differing else "PROJECT_ASSERTION_REVIEW_ONLY"}
+            "compliance_status":"PROJECT_ASSERTION_CONFLICT" if differing or bid_lines else "PROJECT_ASSERTION_REVIEW_ONLY"}
