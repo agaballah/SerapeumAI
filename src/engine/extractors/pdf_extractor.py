@@ -247,6 +247,8 @@ class UniversalPdfExtractor(BaseExtractor):
             outlined_review_pages = 0
             widget_total=0
             widget_captured=0
+            widget_bytes=0
+            widget_budget=16*1024*1024
             markup_observed=markup_captured=0
             markup_bytes=0
             markup_budget=16*1024*1024
@@ -307,6 +309,7 @@ class UniversalPdfExtractor(BaseExtractor):
                 # nor execute annotation actions, media, or embedded files.
                 annotation_types = []
                 widgets=[]
+                widget_skipped=0
                 markup=[]
                 markup_skipped=0
                 try:
@@ -322,7 +325,7 @@ class UniversalPdfExtractor(BaseExtractor):
                             continue
                         if subtype != "/Link":
                             annotation_types.append(subtype)
-                        if subtype not in ("/Widget","/3D","/Link"):
+                        if subtype not in ("/Widget","/3D"):
                             from src.engine.extractors.pdf_annotation_source import capture_annotation as capture_markup
                             markup_observed+=1
                             if markup_observed<=10000 and markup_bytes<markup_budget:
@@ -332,17 +335,26 @@ class UniversalPdfExtractor(BaseExtractor):
                                     markup.append(observation)
                                     markup_bytes+=len(encoded)
                                     markup_captured+=observation["evidence_status"]=="NATIVE_MARKUP_SOURCE_REVIEW_ONLY"
+                                    if subtype=="/Link" and observation["evidence_status"]!="NATIVE_MARKUP_SOURCE_REVIEW_ONLY":
+                                        annotation_types.append(subtype)
                                 else:
                                     markup_skipped+=1
+                                    if subtype=="/Link":annotation_types.append(subtype)
                             else:
                                 markup_skipped+=1
+                                if subtype=="/Link":annotation_types.append(subtype)
                         if subtype=="/Widget":
                             from src.engine.extractors.pdf_widget_evidence import capture_widget
                             widget_total+=1
-                            if widget_total<=10000:
+                            if widget_total<=10000 and widget_bytes<widget_budget:
                                 w=capture_widget(obj,i+1,annotation_index)
-                                widgets.append(w)
-                                widget_captured+=w["evidence_status"]=="FORM_FIELD_REVIEW_ONLY"
+                                encoded=json.dumps(w,ensure_ascii=False).encode("utf-8")
+                                if len(encoded)<=128*1024 and widget_bytes+len(encoded)<=widget_budget:
+                                    widgets.append(w)
+                                    widget_bytes+=len(encoded)
+                                    widget_captured+=w["evidence_status"]=="FORM_FIELD_REVIEW_ONLY"
+                                else:widget_skipped+=1
+                            else:widget_skipped+=1
                         if subtype == "/3D":
                             from src.engine.extractors.pdf_embedded_3d import capture_annotation
                             capture_context=dict(context or {})
@@ -525,6 +537,7 @@ class UniversalPdfExtractor(BaseExtractor):
                             "text_layer_evidence":_text_layer_evidence(text,native,method),
                             **({"native_font_mapping_evidence":font_mapping} if font_mapping is not None else {}),
                             **({"pdf_widget_source_fields":widgets} if widgets else {}),
+                            **({"pdf_widget_source_budget_hold":widget_skipped} if widget_skipped else {}),
                             **({"pdf_markup_source_fields":markup} if markup else {}),
                             **({"pdf_markup_source_budget_hold":markup_skipped} if markup_skipped else {}),
                             **({"native_annotation_hold":{"types":sorted(set(annotation_types)),

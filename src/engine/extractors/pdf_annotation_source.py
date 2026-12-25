@@ -12,7 +12,7 @@ FIELDS = (
     "/F","/C","/IC","/CA","/ca","/QuadPoints","/Vertices","/L","/LE","/LL",
     "/LLE","/LLO","/Cap","/CP","/CO","/InkList","/RD","/CL","/IT","/Name",
     "/State","/StateModel","/RC","/DA","/Q","/Open","/Border","/BS","/BE","/Measure",
-    "/RT","/Rotate",
+    "/RT","/Rotate","/Dest","/H",
 )
 REFERENCES=("/IRT","/Popup","/Parent","/P")
 _MAX_NODES=8192
@@ -40,6 +40,8 @@ def capture_annotation(obj,page,index):
         n+=1
         if n>_MAX_NODES or depth>_MAX_DEPTH:
             raise ValueError("annotation value budget exceeded")
+        if key=="/Dest" and hasattr(v,"idnum"):
+            return {"kind":"reference","value":_ref(v)}
         v=v.get_object() if hasattr(v,"get_object") else v
         if isinstance(v,StreamObject):
             raise ValueError("stream data retained only in original")
@@ -72,6 +74,23 @@ def capture_annotation(obj,page,index):
                 result["field_holds"][k]="direct relationship object not traversed"
             else:
                 result["source_references"][k]=ref
+    if str(obj.get("/Subtype"))=="/Link" and "/A" in obj:
+        try:
+            action=obj["/A"]
+            # Record only explicitly authored URI value/type or local Goto
+            # destination. Never resolve a named destination or follow a link.
+            if not isinstance(action,DictionaryObject) or isinstance(action,StreamObject):
+                raise ValueError("Unsupported link action object")
+            kind=str(action.get("/S",""))
+            receipt={"type":kind,"source_reference":_ref(obj.raw_get("/A"))}
+            if kind=="/URI" and "/URI" in action:
+                receipt["uri"]=val(action.raw_get("/URI"),0,"/URI")
+            elif kind=="/GoTo" and "/D" in action:
+                receipt["destination"]=val(action.raw_get("/D"),0,"/Dest")
+            else:
+                result["field_holds"]["/A"]="Link action not interpreted"
+            result["source_link_action"]=receipt
+        except Exception as exc:result["field_holds"]["/A"]=str(exc)[:160]
     if result["field_holds"]:
         result["evidence_status"]="PARTIAL_MARKUP_SOURCE_HOLD"
     return result

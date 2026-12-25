@@ -9,6 +9,23 @@ from pypdf.generic import ArrayObject, BooleanObject, ByteStringObject, FloatObj
 
 MAX_PARENT_DEPTH=16
 MAX_SCALAR_CHARS=32768
+SOURCE_FIELDS=("/FT","/T","/TU","/Ff","/V","/DV","/Q","/MaxLen",
+               "/Opt","/F","/I","/TI","/DA","/DS","/RV")
+
+def _choice_value(obj):
+    obj=obj.get_object() if hasattr(obj,"get_object") else obj
+    if not isinstance(obj,ArrayObject):
+        raise ValueError("PDF widget choice options are not an array")
+    if len(obj)>256:raise ValueError("PDF widget choice option budget exceeded")
+    result=[]
+    for entry in obj:
+        entry=entry.get_object() if hasattr(entry,"get_object") else entry
+        if isinstance(entry,ArrayObject):
+            if len(entry)!=2:raise ValueError("PDF choice export/display pair shape")
+            result.append({"kind":"array","value":[_value(v) for v in entry]})
+        else:
+            result.append(_value(entry))
+    return {"kind":"array","value":result}
 
 def _ref(obj):
     ref=getattr(obj,"indirect_reference",None)
@@ -45,7 +62,7 @@ def capture_widget(widget,page_no,annotation_index):
         rect=[float(v) for v in rect]
         if not all(map(math.isfinite,rect)):raise ValueError("Invalid widget rectangle")
         result["rectangle_pdf_user_points"]=rect
-        current=widget;seen=set();chain=[];names=[];fields={}
+        current=widget;seen=set();chain=[];names=[];fields={};holds={}
         for depth in range(MAX_PARENT_DEPTH):
             ref=_ref(current)
             key=(ref["object"],ref["generation"]) if ref else ("direct",id(current))
@@ -56,19 +73,27 @@ def capture_widget(widget,page_no,annotation_index):
                 if len(name)>MAX_SCALAR_CHARS:raise ValueError("PDF widget field name budget exceeded")
                 names.append(name)
             # First defined value along widget -> parent chain is retained.
-            for field in ("/FT","/T","/TU","/Ff","/V","/DV","/Q","/MaxLen"):
-                if field not in fields and field in current:
-                    fields[field]={"present":True,"source_object":ref,"source_depth":depth,**_value(current[field])}
+            for field in SOURCE_FIELDS:
+                if field not in fields and field not in holds and field in current:
+                    try:
+                        val=_choice_value(current[field]) if field=="/Opt" else _value(current[field])
+                        fields[field]={"present":True,"source_object":ref,"source_depth":depth,**val}
+                    except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as exc:
+                        # A malformed/complex authored field must not erase
+                        # other independently readable widget fields.
+                        holds[field]={"present":True,"source_object":ref,"source_depth":depth,"reason":str(exc)[:160]}
             parent=current.get("/Parent")
             if parent is None:break
             current=parent.get_object()
         else:raise ValueError("PDF widget parent depth exceeded")
-        for field in ("/FT","/T","/TU","/Ff","/V","/DV","/Q","/MaxLen"):
-            fields.setdefault(field,{"present":False})
+        for field in SOURCE_FIELDS:
+            if field not in holds:fields.setdefault(field,{"present":False})
         result.update({"qualified_field_name":".".join(reversed(names)),"field_chain":chain,"fields":fields,
                        "appearance_present":"/AP" in widget,"appearance_state":_value(widget["/AS"]) if "/AS" in widget else None,"action_present":"/A" in widget or "/AA" in widget,
                        "appearance_interpretation":"NOT_EVALUATED",
-                       "value_status":"NO_EXPLICIT_SOURCE_VALUE" if not fields["/V"]["present"] else "SOURCE_VALUE_PRESENT_UNVERIFIED"})
+                       "value_status":"EXPLICIT_SOURCE_VALUE_HELD" if "/V" in holds else "NO_EXPLICIT_SOURCE_VALUE" if not fields["/V"]["present"] else "SOURCE_VALUE_PRESENT_UNVERIFIED",
+                       "field_holds":holds})
+        if holds:result["evidence_status"]="PARTIAL_FORM_FIELD_SOURCE_HOLD"
         return result
     except (ValueError,TypeError,KeyError,AttributeError,OverflowError) as exc:
         result.update({"evidence_status":"HOLD","reason":str(exc)[:200]})

@@ -30,3 +30,26 @@ def test_widget_source_missing_not_invented():
     assert r["fields"]["/FT"]["value"]=="/Tx" and r["fields"]["/FT"]["source_depth"]==1
     assert r["fields"]["/V"]=={"present":False}
     assert r["value_status"]=="NO_EXPLICIT_SOURCE_VALUE"
+
+def test_choice_export_display_pairs_retained_at_original_parent():
+    from pypdf.generic import DictionaryObject, NameObject,ArrayObject,NumberObject,TextStringObject
+    from src.engine.extractors.pdf_widget_evidence import capture_widget
+    N=NameObject
+    parent=DictionaryObject({N("/T"):TextStringObject("Project"),N("/FT"):N("/Ch"),
+        N("/Opt"):ArrayObject([ArrayObject([TextStringObject("A"),TextStringObject("Accepted")]),TextStringObject("B")])})
+    widget=DictionaryObject({N("/Rect"):ArrayObject([NumberObject(x) for x in (1,2,3,4)]),N("/Parent"):parent,N("/F"):NumberObject(4)})
+    r=capture_widget(widget,1,0)
+    assert r["fields"]["/Opt"]["source_depth"]==1
+    assert r["fields"]["/Opt"]["value"][0]["value"][1]["value"]=="Accepted"
+    assert r["fields"]["/F"]["value"]==4
+    assert r["fields"]["/V"]=={"present":False}
+    assert r["evidence_status"]=="FORM_FIELD_REVIEW_ONLY"
+
+def test_complex_widget_field_hold_retains_other_literals():
+    from pypdf.generic import DictionaryObject, NameObject,ArrayObject,NumberObject,TextStringObject
+    from src.engine.extractors.pdf_widget_evidence import capture_widget
+    N=NameObject
+    widget=DictionaryObject({N("/Rect"):ArrayObject([NumberObject(x) for x in (1,2,3,4)]),N("/T"):TextStringObject("Source"),N("/Opt"):ArrayObject([ArrayObject([TextStringObject("invalid pair")])])})
+    r=capture_widget(widget,1,0)
+    assert r["fields"]["/T"]["value"]=="Source"
+    assert r["evidence_status"]=="PARTIAL_FORM_FIELD_SOURCE_HOLD" and "/Opt" in r["field_holds"]

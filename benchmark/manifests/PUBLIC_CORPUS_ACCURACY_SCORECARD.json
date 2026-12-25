@@ -8411,6 +8411,50 @@
             "source_url": "https://raw.githubusercontent.com/joniles/mpxj/master/junit/data/assignment/assignment-deletion/sf248.mpp",
             "sha256": "6af9d473d7f9a84046570d254c8222ddb31cacee4fb847a1585ab7f688543531"
           }
+        ],
+        "consumed_independent_holdout_ev309": [
+          {
+            "file": "Goshen-permit.pdf",
+            "publisher": "Goshen Township Planning and Zoning",
+            "source_url": "https://goshen-oh.gov/wp-content/uploads/2025/06/Permit-Application-Fillable-Current.pdf",
+            "sha256": "6e94bfc2f10465956d468682da07665f227c756fab0f64f16a221cd52944e27c"
+          },
+          {
+            "file": "Miami-pool.pdf",
+            "publisher": "Miami-Dade County / Florida health form",
+            "source_url": "https://www.miamidade.gov/resources/economy/permits/documents/dh4159-letter-for-pool-operating-permit.pdf",
+            "sha256": "54a7fdda54d07dc94b0341e7872b02ca247d24c03c9b54e0973ceb139487428e"
+          },
+          {
+            "file": "VA-contractor.pdf",
+            "publisher": "US Department of Veterans Affairs",
+            "source_url": "https://www.va.gov/vaforms/va/pdf/VA10101.pdf",
+            "sha256": "3955435feb6a98cd1a4a7dd0b6043e3923c67ca5bec309fbe01277515388e512"
+          },
+          {
+            "file": "Hallandale-structural.pdf",
+            "publisher": "City of Hallandale Beach",
+            "source_url": "https://hallandalebeachfl.gov/DocumentCenter/View/35784/Building-Safety-Inspection-Program-STRUCTURAL-Inspection-Form",
+            "sha256": "75236ca69c2437afaeeee748555002b651eae5305ff7e104576853ad64740751"
+          },
+          {
+            "file": "Maynard-inspection.pdf",
+            "publisher": "Town of Maynard",
+            "source_url": "https://townofmaynard-ma.gov/DocumentCenter/View/157/Required-Inspections-and-Site-Review-Document-PDF",
+            "sha256": "37624108eda442bd0d2c24af99dc14615ec550a25a584073cdb8e68a7f84621e"
+          },
+          {
+            "file": "Balady-aviation-schools.pdf",
+            "publisher": "Saudi Ministry of Municipalities and Housing / Balady",
+            "source_url": "https://balady.gov.sa/sites/default/files/2024-12/%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D8%B7%D8%A7%D8%AA%20%D9%85%D8%AF%D8%A7%D8%B1%D8%B3%20%D9%88%D9%85%D8%B9%D8%A7%D9%87%D8%AF%20%D8%A7%D9%84%D8%B7%D9%8A%D8%B1%D8%A7%D9%86.pdf",
+            "sha256": "0f8890c2cd5249feeb413f2a68f1437a2d85498cedaadb3a3ab44de1e053eeda"
+          },
+          {
+            "file": "MassDOT-highway-Gantt.pdf",
+            "publisher": "MassDOT",
+            "source_url": "https://www.mass.gov/doc/highway-project-state-right-of-way/download",
+            "sha256": "b04b39f9f1000276508ded3c28d1245cd181a8aeb9236712e45ee7079169f67f"
+          }
         ]
       },
       "acceptance_protocol": {
@@ -8684,7 +8728,9 @@
             "stage2_to_4_not_extractor": "Table semantics and clause meaning",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
             "stage1_operational_readiness_ev296": "SOURCE_VARIANTS_UNQUALIFIED",
-            "stage1_next_acceptance_ev296": "PDF source-native text/annotations; rotated complex tables and missing font mappings."
+            "stage1_next_acceptance_ev296": "PDF source-native text/annotations; rotated complex tables and missing font mappings.",
+            "stage1_evidence_ev309": "7 new original PDFs/54 pages exact restore. 36526/36526 rotated Gantt native glyphs; all337 widget identities/name/rect,1077/1077 scoped attributes; first 557 additional attrs and11 links missing. Corrected in development 374/374 additional attributes and one literal URI. Arabic 19607/21302 exact positioned codes, held; repeated strokes/Unicode normalization differ, need original encoded source evidence.",
+            "stage1_remaining_ev309": "Fresh expanded form/link confirmation; bounded raw authored text-show bytes/operands and font/stream source references, independently measure Arabic actual native code coverage separately from visual normalization/duplicate paints; mixed hidden OCR/table semantics downstream; genuine missing native mapping held."
           }
         },
         {
@@ -9638,7 +9684,8 @@
               "A08": "SOURCE_VARIANTS_UNQUALIFIED",
               "A09": "MATERIAL_LITERAL_GAP",
               "A10": "MATERIAL_LITERAL_GAP"
-            }
+            },
+            "stage1_evidence_ev309": "7 new original PDFs/54 pages exact restore. 36526/36526 rotated Gantt native glyphs; all337 widget identities/name/rect,1077/1077 scoped attributes; first 557 additional attrs and11 links missing. Corrected in development 374/374 additional attributes and one literal URI. Arabic 19607/21302 exact positioned codes, held; repeated strokes/Unicode normalization differ, need original encoded source evidence."
           }
         },
         {
@@ -11038,7 +11085,7 @@
           "A10",
           "A09"
         ],
-        "action": "EV308 MPP post-fix irregular dependency raw fallback independently verified plus healthy assignment negative control. Remaining specific MPP holds preserved; stop repetitive source screening. Next A08 PDF complex native literal source variants (native paths, texts, authored objects, annotations/forms/embedded), not semantics/measurement. No EXE."
+        "action": "EV309 first native PDF glyph and form/link holdout recorded; correct additional literal widget/Link fields, dev verified. Next fresh independent widget/link + bounded raw source text operator/code evidence for Arabic presented forms and duplicate paint/normalization; no semantic inference or repeated accepted scope. Then consolidate all Stage1 literal holds. No EXE."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -72837,7 +72884,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "EV308 independent fresh malformed dependency source fallback passed (456+880 raw bytes, zero typed); healthy MPP source negative control 320 assignments/4160 fields/500 relations; fresh unique-pointer spare layout unavailable after bounded search. Two ambiguous assignment layouts held. Move to A08 PDF literal source categories.",
+        "current_focus": "EV309 seven new public original PDFs,54 pages restored. 79066 expected glyph occurrences,77137 matched; Arabic 19607/21302, not passed. 337 widget identities and 1077 old attributes exact, 557 additional attributes and11 links omitted; source correction in development (374 attributes+1 link recovered), fresh confirmation next. Arabic raw encoded source text capture next, separate rendered/normalized source discrepancy.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -126429,6 +126476,2442 @@
             "Older native resource/calendar/assignment versions, irregular relation identities, rate/timephase, complex calendar exception interpretation/source remains held. No computed float."
           ],
           "next": "A08 PDF remaining native literal source categories, no repeated accepted source fields or new EXE."
+        },
+        "pdf_literal_native_holdout_ev309": {
+          "status": "FIRST_FROZEN_PDF_NATIVE_SOURCE_HOLDOUT; widget and hyperlink correction in development; Arabic literal extraction OPEN",
+          "scope": "7 new original public AECO sources from different publishers 54 physical pages, all original archive and DB backup/restore exact. Independent MuPDF positioned nonspace glyph trace original PDF coordinate transformation, QPDF native annotation array, widget object chain and field values plus content operator inventory frozen before mounted pipeline. Actual PDFium5.15.2/pypdf7.4.2 source. No interpreted table cell semantic mapping or measurements. OCR language data Arabic absent locally; source native observations remain distinct; no OCR accuracy claim.",
+          "manifest": {
+            "frozen_sha256": "85e5e981d62228a7db15ee7c66de563295141e4032f2eb26c1b248fbc4e54050",
+            "freeze_script_sha256": "1057c9e1b0f2ea1bb52c355fa9b6f66ca754220217e779c136fed19644e5503f",
+            "scorer_sha256": "3853568cb5fc5c6f43e3015c5c89a99c8924401d81e88f424e076277639fe184",
+            "sources": [
+              {
+                "file": "Goshen-permit.pdf",
+                "publisher": "Goshen Township Planning and Zoning",
+                "source_url": "https://goshen-oh.gov/wp-content/uploads/2025/06/Permit-Application-Fillable-Current.pdf",
+                "sha256": "6e94bfc2f10465956d468682da07665f227c756fab0f64f16a221cd52944e27c",
+                "bytes": 517468,
+                "pages": 1,
+                "source_oracle_sha256": "5ef9bd6cda38769d29f8933078ef50cda9d58ac5eba43906831c8da9a2eea1e8",
+                "counts": {
+                  "glyphs": 0,
+                  "widgets": 0,
+                  "links": 0,
+                  "arabic": 0,
+                  "rotated": 0,
+                  "images": 9
+                }
+              },
+              {
+                "file": "Miami-pool.pdf",
+                "publisher": "Miami-Dade County / Florida health form",
+                "source_url": "https://www.miamidade.gov/resources/economy/permits/documents/dh4159-letter-for-pool-operating-permit.pdf",
+                "sha256": "54a7fdda54d07dc94b0341e7872b02ca247d24c03c9b54e0973ceb139487428e",
+                "bytes": 115987,
+                "pages": 2,
+                "source_oracle_sha256": "33200e7bbf3dc2469ca1676c8796e6ed75717a9c54453e4400ecbf8c58e0b4cd",
+                "counts": {
+                  "glyphs": 4417,
+                  "widgets": 65,
+                  "links": 0,
+                  "arabic": 0,
+                  "rotated": 0,
+                  "images": 1
+                }
+              },
+              {
+                "file": "VA-contractor.pdf",
+                "publisher": "US Department of Veterans Affairs",
+                "source_url": "https://www.va.gov/vaforms/va/pdf/VA10101.pdf",
+                "sha256": "3955435feb6a98cd1a4a7dd0b6043e3923c67ca5bec309fbe01277515388e512",
+                "bytes": 456695,
+                "pages": 1,
+                "source_oracle_sha256": "1f1bfca9c672bc8c633b40932d3b67f624736c951e14adb55efdade63eb76ae3",
+                "counts": {
+                  "glyphs": 2213,
+                  "widgets": 90,
+                  "links": 1,
+                  "arabic": 0,
+                  "rotated": 0,
+                  "images": 1
+                }
+              },
+              {
+                "file": "Hallandale-structural.pdf",
+                "publisher": "City of Hallandale Beach",
+                "source_url": "https://hallandalebeachfl.gov/DocumentCenter/View/35784/Building-Safety-Inspection-Program-STRUCTURAL-Inspection-Form",
+                "sha256": "75236ca69c2437afaeeee748555002b651eae5305ff7e104576853ad64740751",
+                "bytes": 935038,
+                "pages": 15,
+                "source_oracle_sha256": "6a5ce982da839354950e32948602a0162ba4dc0b8a43fecdc0ef1a811a2a855e",
+                "counts": {
+                  "glyphs": 7911,
+                  "widgets": 182,
+                  "links": 0,
+                  "arabic": 0,
+                  "rotated": 0,
+                  "images": 13
+                }
+              },
+              {
+                "file": "Maynard-inspection.pdf",
+                "publisher": "Town of Maynard",
+                "source_url": "https://townofmaynard-ma.gov/DocumentCenter/View/157/Required-Inspections-and-Site-Review-Document-PDF",
+                "sha256": "37624108eda442bd0d2c24af99dc14615ec550a25a584073cdb8e68a7f84621e",
+                "bytes": 64625,
+                "pages": 1,
+                "source_oracle_sha256": "b5597dfc460f60de5dac46b09a936c8878a53874e6baed8412437ce3de872b39",
+                "counts": {
+                  "glyphs": 3381,
+                  "widgets": 0,
+                  "links": 0,
+                  "arabic": 0,
+                  "rotated": 0,
+                  "images": 2
+                }
+              },
+              {
+                "file": "Balady-aviation-schools.pdf",
+                "publisher": "Saudi Ministry of Municipalities and Housing / Balady",
+                "source_url": "https://balady.gov.sa/sites/default/files/2024-12/%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%D8%B7%D8%A7%D8%AA%20%D9%85%D8%AF%D8%A7%D8%B1%D8%B3%20%D9%88%D9%85%D8%B9%D8%A7%D9%87%D8%AF%20%D8%A7%D9%84%D8%B7%D9%8A%D8%B1%D8%A7%D9%86.pdf",
+                "sha256": "0f8890c2cd5249feeb413f2a68f1437a2d85498cedaadb3a3ab44de1e053eeda",
+                "bytes": 1642404,
+                "pages": 18,
+                "source_oracle_sha256": "fa205950468b2313657945fd71587035424a60507ebf39628f216f3aed9cfc50",
+                "counts": {
+                  "glyphs": 24618,
+                  "widgets": 0,
+                  "links": 10,
+                  "arabic": 21302,
+                  "rotated": 0,
+                  "images": 114
+                }
+              },
+              {
+                "file": "MassDOT-highway-Gantt.pdf",
+                "publisher": "MassDOT",
+                "source_url": "https://www.mass.gov/doc/highway-project-state-right-of-way/download",
+                "sha256": "b04b39f9f1000276508ded3c28d1245cd181a8aeb9236712e45ee7079169f67f",
+                "bytes": 599145,
+                "pages": 16,
+                "source_oracle_sha256": "173296cf36439c800c2bf570778f849ab89b204f761060a5df51b456258be98d",
+                "counts": {
+                  "glyphs": 36526,
+                  "widgets": 0,
+                  "links": 0,
+                  "arabic": 0,
+                  "rotated": 16,
+                  "images": 16
+                }
+              }
+            ]
+          },
+          "first_results": [
+            {
+              "file": "Goshen-permit.pdf",
+              "restored": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "pages": [
+                {
+                  "page": 1,
+                  "rotation": 0,
+                  "glyph_expected": 0,
+                  "glyph_observed": 0,
+                  "glyph_matched": 0,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 0,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                }
+              ],
+              "holds": {
+                "partial": true,
+                "coverage_holds": [],
+                "ocr_holds": [
+                  {
+                    "page": 1,
+                    "reason": "OCR language data not installed: ara"
+                  }
+                ]
+              }
+            },
+            {
+              "file": "Miami-pool.pdf",
+              "restored": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "pages": [
+                {
+                  "page": 1,
+                  "rotation": 0,
+                  "glyph_expected": 1985,
+                  "glyph_observed": 1985,
+                  "glyph_matched": 1985,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2285,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 57,
+                  "widgets_observed": 57,
+                  "widgets_identity_matched": 57,
+                  "widget_rectangles_matched": 57,
+                  "widget_names_matched": 57,
+                  "widget_field_expected": 171,
+                  "widget_field_matched": 171,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 57,
+                    "/DA": 57,
+                    "/RV": 50
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0,
+                    "/DA": 0,
+                    "/RV": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 2,
+                  "rotation": 0,
+                  "glyph_expected": 2432,
+                  "glyph_observed": 2432,
+                  "glyph_matched": 2432,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2912,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 8,
+                  "widgets_observed": 8,
+                  "widgets_identity_matched": 8,
+                  "widget_rectangles_matched": 8,
+                  "widget_names_matched": 8,
+                  "widget_field_expected": 24,
+                  "widget_field_matched": 24,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 8,
+                    "/DA": 8,
+                    "/RV": 8
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0,
+                    "/DA": 0,
+                    "/RV": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                }
+              ],
+              "holds": {
+                "partial": true,
+                "coverage_holds": [
+                  "PDF page 1: unsupported native annotation content (/Widget)",
+                  "PDF page 2: unsupported native annotation content (/Widget)"
+                ],
+                "ocr_holds": [
+                  {
+                    "page": 1,
+                    "reason": "OCR language data not installed: ara"
+                  }
+                ]
+              }
+            },
+            {
+              "file": "VA-contractor.pdf",
+              "restored": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "pages": [
+                {
+                  "page": 1,
+                  "rotation": 0,
+                  "glyph_expected": 2213,
+                  "glyph_observed": 2213,
+                  "glyph_matched": 2213,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2649,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 90,
+                  "widgets_observed": 90,
+                  "widgets_identity_matched": 90,
+                  "widget_rectangles_matched": 90,
+                  "widget_names_matched": 90,
+                  "widget_field_expected": 442,
+                  "widget_field_matched": 442,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 90,
+                    "/DA": 90,
+                    "/Opt": 6
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0,
+                    "/DA": 0,
+                    "/Opt": 0
+                  },
+                  "links_expected": 1,
+                  "links_observed": 0
+                }
+              ],
+              "holds": {
+                "partial": true,
+                "coverage_holds": [
+                  "PDF page 1: unsupported native annotation content (/Widget)"
+                ],
+                "ocr_holds": [
+                  {
+                    "page": 1,
+                    "reason": "OCR language data not installed: ara"
+                  }
+                ]
+              }
+            },
+            {
+              "file": "Hallandale-structural.pdf",
+              "restored": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "pages": [
+                {
+                  "page": 1,
+                  "rotation": 0,
+                  "glyph_expected": 1142,
+                  "glyph_observed": 1138,
+                  "glyph_matched": 1138,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 4,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [
+                    [
+                      83,
+                      1
+                    ],
+                    [
+                      73,
+                      1
+                    ],
+                    [
+                      71,
+                      1
+                    ],
+                    [
+                      78,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [],
+                  "stored_char_records": 1379,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 33,
+                  "widgets_observed": 33,
+                  "widgets_identity_matched": 33,
+                  "widget_rectangles_matched": 33,
+                  "widget_names_matched": 33,
+                  "widget_field_expected": 68,
+                  "widget_field_matched": 68,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 33,
+                    "/DA": 1
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0,
+                    "/DA": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 2,
+                  "rotation": 0,
+                  "glyph_expected": 450,
+                  "glyph_observed": 450,
+                  "glyph_matched": 450,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 538,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 23,
+                  "widgets_observed": 23,
+                  "widgets_identity_matched": 23,
+                  "widget_rectangles_matched": 23,
+                  "widget_names_matched": 23,
+                  "widget_field_expected": 49,
+                  "widget_field_matched": 49,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 23
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 3,
+                  "rotation": 0,
+                  "glyph_expected": 716,
+                  "glyph_observed": 716,
+                  "glyph_matched": 716,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 861,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 8,
+                  "widgets_observed": 8,
+                  "widgets_identity_matched": 8,
+                  "widget_rectangles_matched": 8,
+                  "widget_names_matched": 8,
+                  "widget_field_expected": 22,
+                  "widget_field_matched": 22,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 8
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 4,
+                  "rotation": 0,
+                  "glyph_expected": 462,
+                  "glyph_observed": 462,
+                  "glyph_matched": 462,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 562,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 11,
+                  "widgets_observed": 11,
+                  "widgets_identity_matched": 11,
+                  "widget_rectangles_matched": 11,
+                  "widget_names_matched": 11,
+                  "widget_field_expected": 30,
+                  "widget_field_matched": 30,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 11
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 5,
+                  "rotation": 0,
+                  "glyph_expected": 601,
+                  "glyph_observed": 601,
+                  "glyph_matched": 601,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 750,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 35,
+                  "widgets_observed": 35,
+                  "widgets_identity_matched": 35,
+                  "widget_rectangles_matched": 35,
+                  "widget_names_matched": 35,
+                  "widget_field_expected": 73,
+                  "widget_field_matched": 73,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 35
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 6,
+                  "rotation": 0,
+                  "glyph_expected": 442,
+                  "glyph_observed": 442,
+                  "glyph_matched": 442,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 539,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 10,
+                  "widgets_observed": 10,
+                  "widgets_identity_matched": 10,
+                  "widget_rectangles_matched": 10,
+                  "widget_names_matched": 10,
+                  "widget_field_expected": 24,
+                  "widget_field_matched": 24,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 10
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 7,
+                  "rotation": 0,
+                  "glyph_expected": 364,
+                  "glyph_observed": 364,
+                  "glyph_matched": 364,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 441,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 6,
+                  "widgets_observed": 6,
+                  "widgets_identity_matched": 6,
+                  "widget_rectangles_matched": 6,
+                  "widget_names_matched": 6,
+                  "widget_field_expected": 17,
+                  "widget_field_matched": 17,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 6
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 8,
+                  "rotation": 0,
+                  "glyph_expected": 463,
+                  "glyph_observed": 463,
+                  "glyph_matched": 463,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 550,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 7,
+                  "widgets_observed": 7,
+                  "widgets_identity_matched": 7,
+                  "widget_rectangles_matched": 7,
+                  "widget_names_matched": 7,
+                  "widget_field_expected": 21,
+                  "widget_field_matched": 21,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 7
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 9,
+                  "rotation": 0,
+                  "glyph_expected": 504,
+                  "glyph_observed": 504,
+                  "glyph_matched": 504,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 614,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 7,
+                  "widgets_observed": 7,
+                  "widgets_identity_matched": 7,
+                  "widget_rectangles_matched": 7,
+                  "widget_names_matched": 7,
+                  "widget_field_expected": 21,
+                  "widget_field_matched": 21,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 7
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 10,
+                  "rotation": 0,
+                  "glyph_expected": 412,
+                  "glyph_observed": 412,
+                  "glyph_matched": 412,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 493,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 7,
+                  "widgets_observed": 7,
+                  "widgets_identity_matched": 7,
+                  "widget_rectangles_matched": 7,
+                  "widget_names_matched": 7,
+                  "widget_field_expected": 19,
+                  "widget_field_matched": 19,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 7
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 11,
+                  "rotation": 0,
+                  "glyph_expected": 653,
+                  "glyph_observed": 653,
+                  "glyph_matched": 653,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 782,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 13,
+                  "widgets_observed": 13,
+                  "widgets_identity_matched": 13,
+                  "widget_rectangles_matched": 13,
+                  "widget_names_matched": 13,
+                  "widget_field_expected": 30,
+                  "widget_field_matched": 30,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 13
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 12,
+                  "rotation": 0,
+                  "glyph_expected": 336,
+                  "glyph_observed": 336,
+                  "glyph_matched": 336,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 408,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 7,
+                  "widgets_observed": 7,
+                  "widgets_identity_matched": 7,
+                  "widget_rectangles_matched": 7,
+                  "widget_names_matched": 7,
+                  "widget_field_expected": 21,
+                  "widget_field_matched": 21,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 7
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 13,
+                  "rotation": 0,
+                  "glyph_expected": 340,
+                  "glyph_observed": 340,
+                  "glyph_matched": 340,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 418,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 6,
+                  "widgets_observed": 6,
+                  "widgets_identity_matched": 6,
+                  "widget_rectangles_matched": 6,
+                  "widget_names_matched": 6,
+                  "widget_field_expected": 18,
+                  "widget_field_matched": 18,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 6
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 14,
+                  "rotation": 0,
+                  "glyph_expected": 530,
+                  "glyph_observed": 530,
+                  "glyph_matched": 530,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 630,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 6,
+                  "widgets_observed": 6,
+                  "widgets_identity_matched": 6,
+                  "widget_rectangles_matched": 6,
+                  "widget_names_matched": 6,
+                  "widget_field_expected": 18,
+                  "widget_field_matched": 18,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 6
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 15,
+                  "rotation": 0,
+                  "glyph_expected": 496,
+                  "glyph_observed": 496,
+                  "glyph_matched": 496,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 588,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 3,
+                  "widgets_observed": 3,
+                  "widgets_identity_matched": 3,
+                  "widget_rectangles_matched": 3,
+                  "widget_names_matched": 3,
+                  "widget_field_expected": 9,
+                  "widget_field_matched": 9,
+                  "extra_literal_widget_fields_expected": {
+                    "/F": 3
+                  },
+                  "extra_literal_widget_fields_matched": {
+                    "/F": 0
+                  },
+                  "links_expected": 0,
+                  "links_observed": 0
+                }
+              ],
+              "holds": {
+                "partial": true,
+                "coverage_holds": [
+                  "PDF page 1: unsupported native annotation content (/Widget)",
+                  "PDF page 2: unsupported native annotation content (/Widget)",
+                  "PDF page 3: unsupported native annotation content (/Widget)",
+                  "PDF page 4: unsupported native annotation content (/Widget)",
+                  "PDF page 5: unsupported native annotation content (/Widget)",
+                  "PDF page 6: unsupported native annotation content (/Widget)",
+                  "PDF page 7: unsupported native annotation content (/Widget)",
+                  "PDF page 8: unsupported native annotation content (/Widget)",
+                  "PDF page 9: unsupported native annotation content (/Widget)",
+                  "PDF page 10: unsupported native annotation content (/Widget)",
+                  "PDF page 11: unsupported native annotation content (/Widget)",
+                  "PDF page 12: unsupported native annotation content (/Widget)",
+                  "PDF page 13: unsupported native annotation content (/Widget)",
+                  "PDF page 14: unsupported native annotation content (/Widget)",
+                  "PDF page 15: unsupported native annotation content (/Widget)"
+                ],
+                "ocr_holds": [
+                  {
+                    "page": 1,
+                    "reason": "OCR language data not installed: ara"
+                  }
+                ]
+              }
+            },
+            {
+              "file": "Maynard-inspection.pdf",
+              "restored": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "pages": [
+                {
+                  "page": 1,
+                  "rotation": 0,
+                  "glyph_expected": 3381,
+                  "glyph_observed": 3381,
+                  "glyph_matched": 3381,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 3999,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                }
+              ],
+              "holds": {
+                "partial": true,
+                "coverage_holds": [],
+                "ocr_holds": [
+                  {
+                    "page": 1,
+                    "reason": "OCR language data not installed: ara"
+                  }
+                ]
+              }
+            },
+            {
+              "file": "Balady-aviation-schools.pdf",
+              "restored": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "pages": [
+                {
+                  "page": 1,
+                  "rotation": 0,
+                  "glyph_expected": 27,
+                  "glyph_observed": 27,
+                  "glyph_matched": 27,
+                  "arabic_expected": 26,
+                  "arabic_matched": 26,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 32,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 2,
+                  "rotation": 0,
+                  "glyph_expected": 1135,
+                  "glyph_observed": 735,
+                  "glyph_matched": 94,
+                  "arabic_expected": 1088,
+                  "arabic_matched": 67,
+                  "missing_glyphs": 1041,
+                  "extra_glyphs": 641,
+                  "missing_codepoints": [
+                    [
+                      65165,
+                      111
+                    ],
+                    [
+                      65247,
+                      76
+                    ],
+                    [
+                      65166,
+                      69
+                    ],
+                    [
+                      65261,
+                      46
+                    ],
+                    [
+                      65198,
+                      37
+                    ],
+                    [
+                      65267,
+                      33
+                    ],
+                    [
+                      65197,
+                      30
+                    ],
+                    [
+                      65248,
+                      30
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      1575,
+                      120
+                    ],
+                    [
+                      1604,
+                      79
+                    ],
+                    [
+                      1585,
+                      46
+                    ],
+                    [
+                      1610,
+                      41
+                    ],
+                    [
+                      1608,
+                      38
+                    ],
+                    [
+                      1605,
+                      33
+                    ],
+                    [
+                      1578,
+                      31
+                    ],
+                    [
+                      1606,
+                      26
+                    ]
+                  ],
+                  "stored_char_records": 882,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 3,
+                  "rotation": 0,
+                  "glyph_expected": 1452,
+                  "glyph_observed": 1417,
+                  "glyph_matched": 1417,
+                  "arabic_expected": 156,
+                  "arabic_matched": 147,
+                  "missing_glyphs": 35,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [
+                    [
+                      46,
+                      26
+                    ],
+                    [
+                      1578,
+                      2
+                    ],
+                    [
+                      1575,
+                      2
+                    ],
+                    [
+                      1610,
+                      1
+                    ],
+                    [
+                      1608,
+                      1
+                    ],
+                    [
+                      1581,
+                      1
+                    ],
+                    [
+                      1605,
+                      1
+                    ],
+                    [
+                      1604,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [],
+                  "stored_char_records": 1445,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 2,
+                  "links_observed": 0
+                },
+                {
+                  "page": 4,
+                  "rotation": 0,
+                  "glyph_expected": 752,
+                  "glyph_observed": 751,
+                  "glyph_matched": 749,
+                  "arabic_expected": 736,
+                  "arabic_matched": 736,
+                  "missing_glyphs": 3,
+                  "extra_glyphs": 2,
+                  "missing_codepoints": [
+                    [
+                      51,
+                      1
+                    ],
+                    [
+                      40,
+                      1
+                    ],
+                    [
+                      41,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      41,
+                      1
+                    ],
+                    [
+                      40,
+                      1
+                    ]
+                  ],
+                  "stored_char_records": 908,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 5,
+                  "rotation": 0,
+                  "glyph_expected": 784,
+                  "glyph_observed": 784,
+                  "glyph_matched": 784,
+                  "arabic_expected": 756,
+                  "arabic_matched": 756,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 939,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 6,
+                  "rotation": 0,
+                  "glyph_expected": 1520,
+                  "glyph_observed": 1519,
+                  "glyph_matched": 1515,
+                  "arabic_expected": 1472,
+                  "arabic_matched": 1472,
+                  "missing_glyphs": 5,
+                  "extra_glyphs": 4,
+                  "missing_codepoints": [
+                    [
+                      41,
+                      2
+                    ],
+                    [
+                      40,
+                      2
+                    ],
+                    [
+                      53,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      41,
+                      2
+                    ],
+                    [
+                      40,
+                      2
+                    ]
+                  ],
+                  "stored_char_records": 1853,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 7,
+                  "rotation": 0,
+                  "glyph_expected": 304,
+                  "glyph_observed": 302,
+                  "glyph_matched": 302,
+                  "arabic_expected": 279,
+                  "arabic_matched": 279,
+                  "missing_glyphs": 2,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [
+                    [
+                      54,
+                      1
+                    ],
+                    [
+                      49,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [],
+                  "stored_char_records": 372,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 8,
+                  "rotation": 0,
+                  "glyph_expected": 905,
+                  "glyph_observed": 748,
+                  "glyph_matched": 746,
+                  "arabic_expected": 865,
+                  "arabic_matched": 711,
+                  "missing_glyphs": 159,
+                  "extra_glyphs": 2,
+                  "missing_codepoints": [
+                    [
+                      1575,
+                      30
+                    ],
+                    [
+                      1604,
+                      20
+                    ],
+                    [
+                      1605,
+                      14
+                    ],
+                    [
+                      1578,
+                      10
+                    ],
+                    [
+                      1606,
+                      8
+                    ],
+                    [
+                      1576,
+                      7
+                    ],
+                    [
+                      1577,
+                      7
+                    ],
+                    [
+                      1585,
+                      7
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      41,
+                      1
+                    ],
+                    [
+                      40,
+                      1
+                    ]
+                  ],
+                  "stored_char_records": 936,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 9,
+                  "rotation": 0,
+                  "glyph_expected": 644,
+                  "glyph_observed": 488,
+                  "glyph_matched": 488,
+                  "arabic_expected": 620,
+                  "arabic_matched": 466,
+                  "missing_glyphs": 156,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [
+                    [
+                      1575,
+                      27
+                    ],
+                    [
+                      1604,
+                      19
+                    ],
+                    [
+                      1578,
+                      17
+                    ],
+                    [
+                      1605,
+                      13
+                    ],
+                    [
+                      1608,
+                      10
+                    ],
+                    [
+                      1610,
+                      8
+                    ],
+                    [
+                      1576,
+                      6
+                    ],
+                    [
+                      1583,
+                      5
+                    ]
+                  ],
+                  "extra_codepoints": [],
+                  "stored_char_records": 600,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 10,
+                  "rotation": 0,
+                  "glyph_expected": 1826,
+                  "glyph_observed": 1775,
+                  "glyph_matched": 1759,
+                  "arabic_expected": 1691,
+                  "arabic_matched": 1640,
+                  "missing_glyphs": 67,
+                  "extra_glyphs": 16,
+                  "missing_codepoints": [
+                    [
+                      1600,
+                      51
+                    ],
+                    [
+                      40,
+                      10
+                    ],
+                    [
+                      41,
+                      6
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      41,
+                      10
+                    ],
+                    [
+                      40,
+                      6
+                    ]
+                  ],
+                  "stored_char_records": 2129,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 11,
+                  "rotation": 0,
+                  "glyph_expected": 3202,
+                  "glyph_observed": 3124,
+                  "glyph_matched": 3074,
+                  "arabic_expected": 2801,
+                  "arabic_matched": 2725,
+                  "missing_glyphs": 128,
+                  "extra_glyphs": 50,
+                  "missing_codepoints": [
+                    [
+                      1600,
+                      76
+                    ],
+                    [
+                      40,
+                      28
+                    ],
+                    [
+                      41,
+                      21
+                    ],
+                    [
+                      49,
+                      1
+                    ],
+                    [
+                      48,
+                      1
+                    ],
+                    [
+                      8220,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      41,
+                      28
+                    ],
+                    [
+                      40,
+                      21
+                    ],
+                    [
+                      8221,
+                      1
+                    ]
+                  ],
+                  "stored_char_records": 3754,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 12,
+                  "rotation": 0,
+                  "glyph_expected": 3352,
+                  "glyph_observed": 3277,
+                  "glyph_matched": 3259,
+                  "arabic_expected": 3171,
+                  "arabic_matched": 3098,
+                  "missing_glyphs": 93,
+                  "extra_glyphs": 18,
+                  "missing_codepoints": [
+                    [
+                      1600,
+                      73
+                    ],
+                    [
+                      40,
+                      9
+                    ],
+                    [
+                      41,
+                      9
+                    ],
+                    [
+                      49,
+                      2
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      41,
+                      9
+                    ],
+                    [
+                      40,
+                      9
+                    ]
+                  ],
+                  "stored_char_records": 3939,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 13,
+                  "rotation": 0,
+                  "glyph_expected": 2806,
+                  "glyph_observed": 2753,
+                  "glyph_matched": 2726,
+                  "arabic_expected": 2532,
+                  "arabic_matched": 2481,
+                  "missing_glyphs": 80,
+                  "extra_glyphs": 27,
+                  "missing_codepoints": [
+                    [
+                      1600,
+                      51
+                    ],
+                    [
+                      41,
+                      14
+                    ],
+                    [
+                      40,
+                      13
+                    ],
+                    [
+                      49,
+                      1
+                    ],
+                    [
+                      50,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      40,
+                      14
+                    ],
+                    [
+                      41,
+                      13
+                    ]
+                  ],
+                  "stored_char_records": 3393,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 14,
+                  "rotation": 0,
+                  "glyph_expected": 3044,
+                  "glyph_observed": 2956,
+                  "glyph_matched": 2931,
+                  "arabic_expected": 2766,
+                  "arabic_matched": 2680,
+                  "missing_glyphs": 113,
+                  "extra_glyphs": 25,
+                  "missing_codepoints": [
+                    [
+                      1600,
+                      86
+                    ],
+                    [
+                      40,
+                      14
+                    ],
+                    [
+                      41,
+                      11
+                    ],
+                    [
+                      49,
+                      1
+                    ],
+                    [
+                      51,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      41,
+                      14
+                    ],
+                    [
+                      40,
+                      11
+                    ]
+                  ],
+                  "stored_char_records": 3549,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 15,
+                  "rotation": 0,
+                  "glyph_expected": 1042,
+                  "glyph_observed": 1020,
+                  "glyph_matched": 1007,
+                  "arabic_expected": 912,
+                  "arabic_matched": 892,
+                  "missing_glyphs": 35,
+                  "extra_glyphs": 13,
+                  "missing_codepoints": [
+                    [
+                      1600,
+                      20
+                    ],
+                    [
+                      40,
+                      9
+                    ],
+                    [
+                      41,
+                      4
+                    ],
+                    [
+                      49,
+                      1
+                    ],
+                    [
+                      52,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      41,
+                      9
+                    ],
+                    [
+                      40,
+                      4
+                    ]
+                  ],
+                  "stored_char_records": 1236,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 16,
+                  "rotation": 0,
+                  "glyph_expected": 734,
+                  "glyph_observed": 732,
+                  "glyph_matched": 732,
+                  "arabic_expected": 702,
+                  "arabic_matched": 702,
+                  "missing_glyphs": 2,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [
+                    [
+                      49,
+                      1
+                    ],
+                    [
+                      53,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [],
+                  "stored_char_records": 895,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 17,
+                  "rotation": 0,
+                  "glyph_expected": 1047,
+                  "glyph_observed": 1045,
+                  "glyph_matched": 1043,
+                  "arabic_expected": 700,
+                  "arabic_matched": 700,
+                  "missing_glyphs": 4,
+                  "extra_glyphs": 2,
+                  "missing_codepoints": [
+                    [
+                      49,
+                      1
+                    ],
+                    [
+                      54,
+                      1
+                    ],
+                    [
+                      41,
+                      1
+                    ],
+                    [
+                      40,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [
+                    [
+                      41,
+                      1
+                    ],
+                    [
+                      40,
+                      1
+                    ]
+                  ],
+                  "stored_char_records": 1240,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 8,
+                  "links_observed": 0
+                },
+                {
+                  "page": 18,
+                  "rotation": 0,
+                  "glyph_expected": 42,
+                  "glyph_observed": 40,
+                  "glyph_matched": 40,
+                  "arabic_expected": 29,
+                  "arabic_matched": 29,
+                  "missing_glyphs": 2,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [
+                    [
+                      49,
+                      1
+                    ],
+                    [
+                      55,
+                      1
+                    ]
+                  ],
+                  "extra_codepoints": [],
+                  "stored_char_records": 46,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                }
+              ],
+              "holds": {
+                "partial": true,
+                "coverage_holds": [],
+                "ocr_holds": [
+                  {
+                    "page": 1,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 2,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 3,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 4,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 5,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 7,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 8,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 10,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 13,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 14,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 15,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 16,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 17,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 18,
+                    "reason": "OCR language data not installed: ara"
+                  }
+                ]
+              }
+            },
+            {
+              "file": "MassDOT-highway-Gantt.pdf",
+              "restored": true,
+              "operation": "READ_REVIEW_OR_PARTIAL",
+              "pages": [
+                {
+                  "page": 1,
+                  "rotation": 90,
+                  "glyph_expected": 2194,
+                  "glyph_observed": 2194,
+                  "glyph_matched": 2194,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2709,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 2,
+                  "rotation": 90,
+                  "glyph_expected": 2705,
+                  "glyph_observed": 2705,
+                  "glyph_matched": 2705,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 3464,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 3,
+                  "rotation": 90,
+                  "glyph_expected": 2096,
+                  "glyph_observed": 2096,
+                  "glyph_matched": 2096,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2577,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 4,
+                  "rotation": 90,
+                  "glyph_expected": 2579,
+                  "glyph_observed": 2579,
+                  "glyph_matched": 2579,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 3320,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 5,
+                  "rotation": 90,
+                  "glyph_expected": 2672,
+                  "glyph_observed": 2672,
+                  "glyph_matched": 2672,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 3363,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 6,
+                  "rotation": 90,
+                  "glyph_expected": 2606,
+                  "glyph_observed": 2606,
+                  "glyph_matched": 2606,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 3339,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 7,
+                  "rotation": 90,
+                  "glyph_expected": 2376,
+                  "glyph_observed": 2376,
+                  "glyph_matched": 2376,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2892,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 8,
+                  "rotation": 90,
+                  "glyph_expected": 2516,
+                  "glyph_observed": 2516,
+                  "glyph_matched": 2516,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 3238,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 9,
+                  "rotation": 90,
+                  "glyph_expected": 2400,
+                  "glyph_observed": 2400,
+                  "glyph_matched": 2400,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 3105,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 10,
+                  "rotation": 90,
+                  "glyph_expected": 2213,
+                  "glyph_observed": 2213,
+                  "glyph_matched": 2213,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2697,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 11,
+                  "rotation": 90,
+                  "glyph_expected": 2231,
+                  "glyph_observed": 2231,
+                  "glyph_matched": 2231,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2930,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 12,
+                  "rotation": 90,
+                  "glyph_expected": 2301,
+                  "glyph_observed": 2301,
+                  "glyph_matched": 2301,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2997,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 13,
+                  "rotation": 90,
+                  "glyph_expected": 2356,
+                  "glyph_observed": 2356,
+                  "glyph_matched": 2356,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 3049,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 14,
+                  "rotation": 90,
+                  "glyph_expected": 2225,
+                  "glyph_observed": 2225,
+                  "glyph_matched": 2225,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2920,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 15,
+                  "rotation": 90,
+                  "glyph_expected": 2283,
+                  "glyph_observed": 2283,
+                  "glyph_matched": 2283,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 2970,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                },
+                {
+                  "page": 16,
+                  "rotation": 90,
+                  "glyph_expected": 773,
+                  "glyph_observed": 773,
+                  "glyph_matched": 773,
+                  "arabic_expected": 0,
+                  "arabic_matched": 0,
+                  "missing_glyphs": 0,
+                  "extra_glyphs": 0,
+                  "missing_codepoints": [],
+                  "extra_codepoints": [],
+                  "stored_char_records": 945,
+                  "native_manifest": "NATIVE_TEXT_CAPTURED",
+                  "font_mapping_hold": false,
+                  "widgets_expected": 0,
+                  "widgets_observed": 0,
+                  "widgets_identity_matched": 0,
+                  "widget_rectangles_matched": 0,
+                  "widget_names_matched": 0,
+                  "widget_field_expected": 0,
+                  "widget_field_matched": 0,
+                  "extra_literal_widget_fields_expected": {},
+                  "extra_literal_widget_fields_matched": {},
+                  "links_expected": 0,
+                  "links_observed": 0
+                }
+              ],
+              "holds": {
+                "partial": true,
+                "coverage_holds": [],
+                "ocr_holds": [
+                  {
+                    "page": 1,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 2,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 3,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 4,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 5,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 6,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 7,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 8,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 9,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 10,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 11,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 12,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 13,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 14,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 15,
+                    "reason": "OCR language data not installed: ara"
+                  },
+                  {
+                    "page": 16,
+                    "reason": "OCR language data not installed: ara"
+                  }
+                ]
+              }
+            }
+          ],
+          "totals": {
+            "glyph_expected": 79066,
+            "glyph_observed": 77937,
+            "glyph_matched": 77137,
+            "arabic_expected": 21302,
+            "arabic_matched": 19607,
+            "widgets_expected": 337,
+            "widgets_identity_matched": 337,
+            "widget_names_matched": 337,
+            "widget_rectangles_matched": 337,
+            "widget_field_expected": 1077,
+            "widget_field_matched": 1077,
+            "links_expected": 11,
+            "links_observed": 0,
+            "stored_char_records": 96061,
+            "glyph_recall_pct": 97.56026610679686,
+            "glyph_precision_pct": 98.97352990235703,
+            "arabic_recall_pct": 92.04300065721529
+          },
+          "first_extra_widget_fields": {
+            "expected": 557,
+            "correct": 0,
+            "by_key": {
+              "/F": 337,
+              "/DA": 156,
+              "/RV": 58,
+              "/Opt": 6
+            }
+          },
+          "failures": [
+            "Balady Arabic report 22693/24618 independent exact positioned glyphs,23493 observed; Arabic codepoints 19607/21302 = 92.04%. Hallandale 7907/7911 due 4 original displayed SIGN glyphs omitted by native decoder. Other nonspace positioned scopes exactly match, Goshen native-negative no native glyphs.",
+            "Root cause observations (supplemental independent QPDF/MuPDF on same source, no application edits): Balady p2 1135 trace nonspace occurrences but 724 unique codepoint/position; fill 724 and stroke 411, source Arabic presentation form codepoints vs normalized base letter PDFium. Page 8: 905 occurrences incl156 stroke, 748 unique; page9 644 incl155 stroke,488 unique. Repeated paint vs unique physical glyph and ToUnicode normalization must be separated; original source codes and text-show operators needed. Other pages missing kashida/tatweel, mirrored bracket code differences, duplicate page numbers. First metric retained, no broad certification nor silent normalization.",
+            "337 widget IDs/names/rectangles and 1077/1077 previously supported original literal attributes matched. Newly enumerated 557 attributes omitted (/F337, /DA156, /RV58, /Opt6); 11 original /Link annotations omitted."
+          ],
+          "development": {
+            "fix": "Generic bounded widget source field set expands /Opt exact export/display pairs, /F, /I, /TI, /DA, /DS, /RV; per-field holds keep safe source fields; document budget and page skip receipts. Source Link annotation /Dest and /H captured; refs stay exact, no action execution; literal URI and local GoTo destination source only; unsupported action/oversize explicitly held.",
+            "same_source_development_only": "Two same original VA and Miami forms mounted/restored after correction: 374/374 formerly omitted explicit form attributes exact at QPDF source object/depth, including 6/6 option lists and 58 rich text strings; all prior attributes still matched. One VA authored link exact source identity/URI recovered; other 10 first omitted Balady links not reintaken. Not fresh acceptance.",
+            "tests": "12 focused widget, markup, raw text and raw vector tests passed; no skips."
+          },
+          "remaining": [
+            "Fresh independent post-fix form/link confirmation, then original raw encoded text show operand limits, font identity and exact text source code mapping (not reinterpreting or guessing Arabic), address repeated painting and actual literal losses separately; preserve first scores.",
+            "Independently qualify source native Arabic and complex form/table/hidden OCR variants; whole Stage1 remains OPEN."
+          ],
+          "next": "A08 source raw encoded text operands and fresh form/link post-fix confirmation, then final Stage1 scope/holds consolidation."
         }
       }
     }

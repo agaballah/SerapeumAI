@@ -44,3 +44,13 @@ def test_markup_complex_field_hold_retains_safe_fields():
     assert r["evidence_status"]=="PARTIAL_MARKUP_SOURCE_HOLD"
     assert "/BS" in r["field_holds"]
     assert r["fields"]["/Contents"]["value"]=="Native comment"
+
+def test_link_literal_uri_retained_but_never_followed(tmp_path):
+    base=tmp_path/"base.pdf";c=canvas.Canvas(str(base));c.drawString(40,750,"Native source")
+    c.linkURL("https://example.invalid/source",(40,720,120,750),relative=0);c.showPage();c.save()
+    r=UniversalPdfExtractor(page_backend="pdfium").extract(str(base))
+    page=next(x for x in r.records if x["type"]=="pdf_page")
+    link=json.loads(page["data"]["metadata"])["pdf_markup_source_fields"][0]
+    assert link["fields"]["/Subtype"]["value"]=="/Link"
+    assert link["source_link_action"]["uri"]["value"]=="https://example.invalid/source"
+    assert link["action_present"] and link["appearance_interpretation"]=="NOT_EVALUATED"
