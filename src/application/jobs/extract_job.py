@@ -254,6 +254,9 @@ class ExtractJob(Job):
                     if legacy_ext in (".docx", ".xlsx", ".xlsm", ".pptx") and result.success:
                         from src.engine.extractors.office_chart_source import append_chart_source
                         append_chart_source(result, archived_copy, extraction_context)
+                        if legacy_ext == ".docx":
+                            from src.engine.extractors.word_review_source import append_word_review_source
+                            append_word_review_source(result, archived_copy, extraction_context)
             
             if not result.success:
                 raise Exception(f"Extraction failed: {result.diagnostics}")

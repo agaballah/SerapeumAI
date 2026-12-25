@@ -653,6 +653,19 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                 preview=[n for n in record.get("nodes",[]) if n.get("text") and n["text"].strip()][:100]
                 raw.append(_trim(json.dumps(preview,ensure_ascii=False),10000))
                 raw.append("Preview only; full original XML source retained in project archive and records.")
+    word_review=info.get("word_review_source")
+    if word_review and (word_review.get("records") or word_review.get("held_parts")):
+        summaries.append("Original Word notes/comments/revisions/textboxes: "+json.dumps(word_review,ensure_ascii=False))
+        if archive is not None and run.get("run_id"):
+            count=_query_one(db,"SELECT COUNT(*) AS n FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='word_review_source'",(vid,run["run_id"])).get("n",0)
+            counts["word_review_source"]=count
+            for item in _query_rows(db,"SELECT native_or_derivative_id,raw_json,derivative_sha256 FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='word_review_source' ORDER BY ordinal LIMIT 100",(vid,run["run_id"])):
+                record=_safe_json(item["raw_json"]) or {}
+                if item["derivative_sha256"]!=version["sha256"] or record.get("source_sha256")!=version["sha256"]:
+                    raw.append("HOLD: Word review source identity mismatch.")
+                    continue
+                raw.append(f"--- {item['native_or_derivative_id']} | source review only, not governing revision ---")
+                raw.append(_trim(json.dumps(record,ensure_ascii=False),10000))
     if ext==".doc" and info.get("native_doc_field_status"):
         summaries.append("Original DOC field cache: "+str(info["native_doc_field_status"])+"; saved historical display only, never the current date.")
         if archive is not None and run.get("run_id") and info["native_doc_field_status"]=="NATIVE_DOC_FIELD_CACHE_REVIEW_ONLY":

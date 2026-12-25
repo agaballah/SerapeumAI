@@ -4206,8 +4206,8 @@
       ],
       "current_outcome": "OPEN; no route fully general-qualified. Historical 19 bounded matches + DOC bounded with field hold; 4 partial + 7 OCR below target.",
       "inventory": {
-        "distinct_restored_suffix_sha_receipts": 196,
-        "distinct_bytes": 194,
+        "distinct_restored_suffix_sha_receipts": 204,
+        "distinct_bytes": 202,
         "historical_31_receipts": 189,
         "method": "Deduplicate explicit independently restored receipts by (source suffix, exact source SHA256) across existing result manifests; may include exact page derivatives, same-project releases and lossless re-encodes; no claim that all are independent authors or final holdouts.",
         "prior_receipt_index": [
@@ -5935,6 +5935,70 @@
             "receipts": [
               "office_chart_source_ev289"
             ]
+          },
+          {
+            "extension": ".docx",
+            "sha256": "23bbfe33e1acf7073253bd87552cbee5be0a07cbd08a479a4bf139f09b1dd6dc",
+            "file": "comment.docx",
+            "receipts": [
+              "word_review_source_ev290"
+            ]
+          },
+          {
+            "extension": ".docx",
+            "sha256": "9070094b27ff5201477f4de4b2c027730c66cb889106a1609c5adeed207a59c1",
+            "file": "footnotes.docx",
+            "receipts": [
+              "word_review_source_ev290"
+            ]
+          },
+          {
+            "extension": ".docx",
+            "sha256": "6e2e1b2dabb0ae6b9b26ddd613dca446ba0710ecc8b4008722abc4ed592934e3",
+            "file": "endnotes.docx",
+            "receipts": [
+              "word_review_source_ev290"
+            ]
+          },
+          {
+            "extension": ".docx",
+            "sha256": "69666500a7dd00600da64cc7676f8939c84df8804967ec2fc75567fad41f21a9",
+            "file": "table_footnotes.docx",
+            "receipts": [
+              "word_review_source_ev290"
+            ]
+          },
+          {
+            "extension": ".docx",
+            "sha256": "06b63b13f0b78a7179151af52c2282557c1ed204899feee9fcef4ca575344f97",
+            "file": "testComment.docx",
+            "receipts": [
+              "word_review_source_ev290"
+            ]
+          },
+          {
+            "extension": ".docx",
+            "sha256": "27f72a9f8f6f223900682a0627ea28c27923b2ae384cc35a0630a71f1f312d98",
+            "file": "redline-range-comment.docx",
+            "receipts": [
+              "word_review_source_ev290"
+            ]
+          },
+          {
+            "extension": ".docx",
+            "sha256": "f4b2445f98cfa979e339215acc3168ddabe494f73579c985d6138910e388b008",
+            "file": "groupshape-trackedchanges.docx",
+            "receipts": [
+              "word_review_source_ev290"
+            ]
+          },
+          {
+            "extension": ".docx",
+            "sha256": "04bdf9ad34de06c3677fd46bc6549034d326e34bf8eea6832098fdc3daee0d1e",
+            "file": "cell-sdt-redline.docx",
+            "receipts": [
+              "word_review_source_ev290"
+            ]
           }
         ],
         "prior_observed_source_sha_exclusion": [
@@ -6200,7 +6264,15 @@
           "ff7960c2533736b739445125224ff8058fc02f83460b92daf6be367e86f621c6",
           "a7c15b99cf075087f0a3540d0603473b85c2f0a05a285765166d5489fea3e078",
           "09be4b008b095ff862408ac2f2b26c045e1fde181088a92b4352f710e2f70de5",
-          "5d7f0ca9aa26d0244eedbc8ff862f08910689ec3848a036c622b17d56a290b57"
+          "5d7f0ca9aa26d0244eedbc8ff862f08910689ec3848a036c622b17d56a290b57",
+          "23bbfe33e1acf7073253bd87552cbee5be0a07cbd08a479a4bf139f09b1dd6dc",
+          "9070094b27ff5201477f4de4b2c027730c66cb889106a1609c5adeed207a59c1",
+          "6e2e1b2dabb0ae6b9b26ddd613dca446ba0710ecc8b4008722abc4ed592934e3",
+          "69666500a7dd00600da64cc7676f8939c84df8804967ec2fc75567fad41f21a9",
+          "06b63b13f0b78a7179151af52c2282557c1ed204899feee9fcef4ca575344f97",
+          "27f72a9f8f6f223900682a0627ea28c27923b2ae384cc35a0630a71f1f312d98",
+          "f4b2445f98cfa979e339215acc3168ddabe494f73579c985d6138910e388b008",
+          "04bdf9ad34de06c3677fd46bc6549034d326e34bf8eea6832098fdc3daee0d1e"
         ],
         "prior_source_family_receipts": [
           {
@@ -7534,6 +7606,54 @@
             "publisher": "Apache POI chart test source",
             "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/chartex.docx",
             "receipt": "office_chart_source_ev289"
+          },
+          {
+            "sha256": "23bbfe33e1acf7073253bd87552cbee5be0a07cbd08a479a4bf139f09b1dd6dc",
+            "publisher": "Apache POI development test source",
+            "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/comment.docx",
+            "receipt": "word_review_source_ev290"
+          },
+          {
+            "sha256": "9070094b27ff5201477f4de4b2c027730c66cb889106a1609c5adeed207a59c1",
+            "publisher": "Apache POI development test source",
+            "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/footnotes.docx",
+            "receipt": "word_review_source_ev290"
+          },
+          {
+            "sha256": "6e2e1b2dabb0ae6b9b26ddd613dca446ba0710ecc8b4008722abc4ed592934e3",
+            "publisher": "Apache POI development test source",
+            "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/endnotes.docx",
+            "receipt": "word_review_source_ev290"
+          },
+          {
+            "sha256": "69666500a7dd00600da64cc7676f8939c84df8804967ec2fc75567fad41f21a9",
+            "publisher": "Apache POI development test source",
+            "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/table_footnotes.docx",
+            "receipt": "word_review_source_ev290"
+          },
+          {
+            "sha256": "06b63b13f0b78a7179151af52c2282557c1ed204899feee9fcef4ca575344f97",
+            "publisher": "Apache POI development test source",
+            "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/testComment.docx",
+            "receipt": "word_review_source_ev290"
+          },
+          {
+            "sha256": "27f72a9f8f6f223900682a0627ea28c27923b2ae384cc35a0630a71f1f312d98",
+            "publisher": "LibreOffice core development test source (exact git blob verified)",
+            "source_url": "https://raw.githubusercontent.com/LibreOffice/core/master/sw/qa/extras/ooxmlexport/data/redline-range-comment.docx",
+            "receipt": "word_review_source_ev290"
+          },
+          {
+            "sha256": "f4b2445f98cfa979e339215acc3168ddabe494f73579c985d6138910e388b008",
+            "publisher": "LibreOffice core development test source (exact git blob verified)",
+            "source_url": "https://raw.githubusercontent.com/LibreOffice/core/master/sw/qa/extras/ooxmlexport/data/groupshape-trackedchanges.docx",
+            "receipt": "word_review_source_ev290"
+          },
+          {
+            "sha256": "04bdf9ad34de06c3677fd46bc6549034d326e34bf8eea6832098fdc3daee0d1e",
+            "publisher": "LibreOffice core development test source (exact git blob verified)",
+            "source_url": "https://raw.githubusercontent.com/LibreOffice/core/master/sw/qa/extras/ooxmlexport/data/cell-sdt-redline.docx",
+            "receipt": "word_review_source_ev290"
           }
         ],
         "exclusion_note": "Conservative exact-hash exclusion includes previously acquired/inspected source/companion assets, not only successful mounts. Distinct hashes do not prove independent source-family; compare publisher+author/model/derived/re-encoded provenance independently before freeze."
@@ -7694,8 +7814,8 @@
           "required_B_or_C": [],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "DOCX text/table/header/footer scoped; DOC dates/story EV229/261; EV289 chart XML",
-            "stage1_remaining": "Native notes/revisions/textbox, legacy variant, visual text and embedded workbook data",
+            "stage1_prior_evidence": "DOCX text/table/header/footer scoped; DOC dates/story EV229/261; EV289 chart XML; EV290 native note/comment/revision/textbox locations and raw source markup on 8 public specimens",
+            "stage1_remaining": "Modern extended comment threading, complex/embedded visual text, legacy variant, independent unseen holdout; no layout/revision meaning claim",
             "stage2_to_4_not_extractor": "Clause interpretation, chart meaning, complex layout",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT"
           }
@@ -71814,7 +71934,7 @@
           "For each shared fix remeasure affected whole-file family and only necessary regressions. Qualify independent untouched final holdout after development changes freeze. Per category >=95% precision and recall; critical unit/value/identity/source errors block. Unknown/missing mandatory content remains open; no alternate-candidate union or guessed facts. Explicit unsupported critical fields need an alternative dependable route or owner scope decision; a hold is NOT a pass.",
           "Keep A literal/native extraction separate from B interpretation and C facts/engineering computation for diagnosis; B and C remain mandatory product deliverables before EXE. Never assert full drawing understanding from text/vector capture alone. No EXE, CI, model change, or release until existing gate."
         ],
-        "current_focus": "Owner scope rev1.310: all 16 source suites separately mapped to 31 existing routes plus RFA; retain prior verified evidence. EV289 shared OOXML chart authored source gap fixed; next Stage1 remaining common literal coverage, especially raster OCR, native PDF glyphs, DGN original display and native RVT/MPP source fields; do not tune drawing interpretation in extractor. No EXE.",
+        "current_focus": "EV290 basic OOXML source markup omission fixed. Continue Stage1 actual literal source failures, prioritize whole-page OCR source transcription and native PDF/DGN glyph/source content; no semantic drawing classification or calibrated quantities in extractors. Reuse scoped prior proof; no EXE.",
         "granite_docling": "Rejected as extraction replacement or verification authority by measured 16/76 correct vs current 39/76 on same challenge. Keep existing OCR; other candidate can be tested only against same engineering information benchmark if demonstrated gap. Qwen3.5-9B coordinator unaffected.",
         "progress_reporting": "Report achieved engineer-facing capabilities, actual independently scored denominators and open critical categories. Raw field counts may be supplementary evidence only, not headline progress. Six issue categories remain tracked until closure; no generalization claim from development counts.",
         "whole_drawing_baseline_ev282": {
@@ -103494,6 +103614,135 @@
             "passed": 3,
             "skipped": 0,
             "target": "test_office_chart_source.py and test_modern_office_source_coverage.py"
+          }
+        },
+        "word_review_source_ev290": {
+          "sources": {
+            "comment.docx": {
+              "sha256": "23bbfe33e1acf7073253bd87552cbee5be0a07cbd08a479a4bf139f09b1dd6dc",
+              "records": 2,
+              "nodes": 91,
+              "nonblank_text_nodes": 2,
+              "kinds": [
+                "comments",
+                "commentReference"
+              ],
+              "bytes": 4926,
+              "git_blob": "dc4bebbf06a1bd6a75257cecb94fddb0dddc64ea",
+              "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/comment.docx",
+              "publisher": "Apache POI development test source"
+            },
+            "footnotes.docx": {
+              "sha256": "9070094b27ff5201477f4de4b2c027730c66cb889106a1609c5adeed207a59c1",
+              "records": 3,
+              "nodes": 43,
+              "nonblank_text_nodes": 1,
+              "kinds": [
+                "footnoteReference",
+                "endnotes",
+                "footnotes"
+              ],
+              "bytes": 12823,
+              "git_blob": "db4386c09c85279519fc0d1c086d9189cd2b2b19",
+              "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/footnotes.docx",
+              "publisher": "Apache POI development test source"
+            },
+            "endnotes.docx": {
+              "sha256": "6e2e1b2dabb0ae6b9b26ddd613dca446ba0710ecc8b4008722abc4ed592934e3",
+              "records": 3,
+              "nodes": 43,
+              "nonblank_text_nodes": 1,
+              "kinds": [
+                "endnoteReference",
+                "endnotes",
+                "footnotes"
+              ],
+              "bytes": 13553,
+              "git_blob": "a5db3492c3f16398daff0065fdfd7b87cd9a5727",
+              "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/endnotes.docx",
+              "publisher": "Apache POI development test source"
+            },
+            "table_footnotes.docx": {
+              "sha256": "69666500a7dd00600da64cc7676f8939c84df8804967ec2fc75567fad41f21a9",
+              "records": 3,
+              "nodes": 43,
+              "nonblank_text_nodes": 1,
+              "kinds": [
+                "footnoteReference",
+                "endnotes",
+                "footnotes"
+              ],
+              "bytes": 13177,
+              "git_blob": "f4d0b2bd03c86490b831d5c7977917e00f9b88a8",
+              "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/table_footnotes.docx",
+              "publisher": "Apache POI development test source"
+            },
+            "testComment.docx": {
+              "sha256": "06b63b13f0b78a7179151af52c2282557c1ed204899feee9fcef4ca575344f97",
+              "records": 4,
+              "nodes": 60,
+              "nonblank_text_nodes": 2,
+              "kinds": [
+                "comments",
+                "commentRangeStart",
+                "commentRangeEnd",
+                "commentReference"
+              ],
+              "bytes": 65298,
+              "git_blob": "d27bb7e9b993d9c8c9104b6c4ddc51cac5a3dacb",
+              "source_url": "https://raw.githubusercontent.com/apache/poi/fbc525241500155221aab68dbf33749f6874372c/test-data/document/testComment.docx",
+              "publisher": "Apache POI development test source"
+            },
+            "redline-range-comment.docx": {
+              "sha256": "27f72a9f8f6f223900682a0627ea28c27923b2ae384cc35a0630a71f1f312d98",
+              "records": 2,
+              "nodes": 26,
+              "nonblank_text_nodes": 4,
+              "kinds": [
+                "comments",
+                "del"
+              ],
+              "bytes": 17713,
+              "git_blob": "1110971401f5ea370a89eeed7c4f2462c544a6c4",
+              "source_url": "https://raw.githubusercontent.com/LibreOffice/core/master/sw/qa/extras/ooxmlexport/data/redline-range-comment.docx",
+              "publisher": "LibreOffice core development test source (exact git blob verified)"
+            },
+            "groupshape-trackedchanges.docx": {
+              "sha256": "f4b2445f98cfa979e339215acc3168ddabe494f73579c985d6138910e388b008",
+              "records": 2,
+              "nodes": 20,
+              "nonblank_text_nodes": 4,
+              "kinds": [
+                "txbxContent",
+                "txbxContent"
+              ],
+              "bytes": 17667,
+              "git_blob": "116721f39ecc854a4b58893c8892fbcaee769351",
+              "source_url": "https://raw.githubusercontent.com/LibreOffice/core/master/sw/qa/extras/ooxmlexport/data/groupshape-trackedchanges.docx",
+              "publisher": "LibreOffice core development test source (exact git blob verified)"
+            },
+            "cell-sdt-redline.docx": {
+              "sha256": "04bdf9ad34de06c3677fd46bc6549034d326e34bf8eea6832098fdc3daee0d1e",
+              "records": 1,
+              "nodes": 1,
+              "nonblank_text_nodes": 0,
+              "kinds": [
+                "ins"
+              ],
+              "bytes": 11268,
+              "git_blob": "41d722299070afbbf0ecf40806e6faa94eb3ab1a",
+              "source_url": "https://raw.githubusercontent.com/LibreOffice/core/master/sw/qa/extras/ooxmlexport/data/cell-sdt-redline.docx",
+              "publisher": "LibreOffice core development test source (exact git blob verified)"
+            }
+          },
+          "restore_exact_records": 20,
+          "oracle_sha256": "10213e3e6d647447feb4a3329fa500f7ee34a011fa52dc99e3e9d72ccf8ea1b8",
+          "status": "20/20 original scoped note/comment story, revision and textbox markup roots, 327/327 XML elements, 15/15 nonblank text nodes and exact source part/child-path identities across 8 public developer specimens from two publishers. All records and original hashes independently restored. Original reviewer history retained separately; not a governing accepted revision, layout result, comment resolution or modern extended comment threading. No general holdout qualification.",
+          "oracle": "Independent DOM namespace selection and ancestor exclusion, original element child index paths, native attributes/text/tail and exact source part bytes.",
+          "tests": {
+            "passed": 4,
+            "skipped": 0,
+            "scope": "test_word_review_source, test_office_chart_source, test_modern_office_source_coverage; combined native record ordinal collision regression and no revision text promoted to ordinary text"
           }
         }
       }
