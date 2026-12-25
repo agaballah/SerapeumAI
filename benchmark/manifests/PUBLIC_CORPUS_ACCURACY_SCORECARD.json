@@ -6137,6 +6137,7 @@
           "307628025172890ee69ca210b6a4573f262673c372dfd9ca39fa1e2f76f8c8fd",
           "314215109766b6029b22ebf1d7b6c2baa1716af7f1b3aada31ca3e2aa8ed69c8",
           "318ed4bead93fa6ff023571b17ddca41e82fe2347b497ea24903a11e1892fb71",
+          "32dc195bf3c4d1a61588fe5fad95b07b6c41705f6f52cc50866642fa71d7ee8a",
           "336532ee39998b373fd67b1ddd191107ffc08f2e98ce25f3c7a175b2e49f8f4a",
           "33ef20f7f89258299866c12b9d73fd1b0e5102e5f76a325e907d3f968dab3e05",
           "34937346644186acdf9cce6943b127783d1f6706744d7fe13793ea57c14ee235",
@@ -6147,6 +6148,7 @@
           "373ca318f9a7da5f8f3c97fccfdbe73e3132ce14e2b538071ac94b4949d58baf",
           "37407ae9ba6d33e46d291ebf3f5403bc27d3b36f91895493772ca4089afcf671",
           "38537d769603a6213098841b8c2a759c12bda6b331bc88b010080f21db47504e",
+          "38813d814a48f188c957bc8785da8943e8f6f3191c441a5d4a4f53d3ba617c22",
           "391f832edb0bc6f85e18de7e955ce1cc20d408c45ada32687a60fe4ebccb154e",
           "392cf720f29675d30875e01fb5c5c2f61ed09d1fdd3d2a50edb97cfb67d32e06",
           "395ac502c5436f02e03562319befda4faf0db21c60e965c71a44395be0600b4b",
@@ -6157,6 +6159,7 @@
           "3fc46e152096fe39cacbf186e627f2ef6999e8ab6c0f85ea0f654ef064794b3e",
           "4011f8d200f1c0654d4a27216fae624f49b91727529ba8bda8b2de4098f64585",
           "401eb1c3445f1bbbded0fc305a5751058f688df8d6407507808ff47461fcbfae",
+          "401fb9ae6395e2b82c66f61c4e96b4a283b7f71838c05600e57bbb24a1647de9",
           "41546ccec0c7064d2b9efea033a5567a63cd68f4084f2f1a392dda7aea9ea464",
           "4291439232de8219a4b8b05ca8b4cfd16115cb1111776ff4045f0174277447dd",
           "442c8b795a211e23c8640cf14b638776f9e58e65799bcde1ed23c7d0b2d9f1f0",
@@ -6331,6 +6334,7 @@
           "c87671701bf0f163b4cf06aefa43e108982a5b944a2bddbc20508de2d7b281f1",
           "c895cb4f2d819db246be653e78b953611bc2e99a2a32393a124897d5cab73bc7",
           "c8c97a604c84f0be1c114b41c180abe0ace641db6187060e6cb8335cdf37b734",
+          "caf1c7a2310d2ebfe2d87fb8e069d4244343b5d61c2e9ad674e3d3d4a682dc44",
           "cb0820b25917564a19096bce773af642d03665d7871f1c138d3c90ce06e6735e",
           "cc70a57dc1e991e402dddcac5b4a52c90b5d53ccd6fc39c9feb4c3089da436ce",
           "cd28e07f2496a91c4dabf1bb9201beb1744b164266f868210c4c2c0d235dacd5",
@@ -6373,6 +6377,7 @@
           "ead516ba194e86c79d4794bbdb9abcaa75469eda543a8386f03bd27a0ade120f",
           "ec678713b33d64b1fe9ccb5ea65bb72ffd2de67f7ec8c3bdd55049d44c056550",
           "ee39c701be9dcae72969460860ed1683b3dcd812c03d10e422b11466346851fb",
+          "ee78fe0c4a0f429065f203c685d9ea6d952631a52662751f6eb9ad14f748f694",
           "efabfbd6a22766e4a2e7540a07d1d9753412ffc407c86edf9c2d9308bbcae0ca",
           "f25324de87847589d7771f67146a30e08345150403857704cb1d5123d0cca1e0",
           "f312174fb753d2f0c40715b6d6db0df8d2e2eeacc7547c39a2f010c9ec3e03d3",
@@ -8064,6 +8069,53 @@
             "oracle_sha256": "a73592a12aae2f719403298e28a54e39516b97a69ec4472644e55507c76b964c",
             "status": "SCOPED_SOURCE_AND_INDEX_PASS_CONSUMED_NO_RETUNE"
           }
+        ],
+        "consumed_independent_holdout_ev300": [
+          {
+            "sha256": "32dc195bf3c4d1a61588fe5fad95b07b6c41705f6f52cc50866642fa71d7ee8a",
+            "source_url": "https://www.mass.gov/doc/cst-db-version-14xer/download",
+            "publisher": "Massachusetts DOT (official Contractor Schedule Toolkit)",
+            "source_family": "MassDOT design-build native P6 export template",
+            "oracle_sha256": "e2049ed7253f82d177810157a3e14ca29ffb2b897d7a9b0ac1b137dfdd76b070",
+            "status": "SCOPED_RAW_PASS_CONSUMED_NO_RETUNE",
+            "control": false
+          },
+          {
+            "sha256": "ee78fe0c4a0f429065f203c685d9ea6d952631a52662751f6eb9ad14f748f694",
+            "source_url": "https://www.mass.gov/doc/cst-dbb-version-24xer/download",
+            "publisher": "Massachusetts DOT (same publisher, separate template design-bid-build)",
+            "source_family": "MassDOT design-bid-build native P6 export template",
+            "oracle_sha256": "e73c4f73790e118b1b65ab3f17a3c31ad4b5ad2ff7258d383b56539ca81d7804",
+            "status": "SCOPED_RAW_PASS_CONSUMED_NO_RETUNE",
+            "control": false
+          },
+          {
+            "sha256": "caf1c7a2310d2ebfe2d87fb8e069d4244343b5d61c2e9ad674e3d3d4a682dc44",
+            "source_url": "https://raw.githubusercontent.com/dhtmlx/gantt/3bbbd27fa14b614fe026d2b23120da40a3f61021/samples/common/PROJECT.xer",
+            "publisher": "DHTMLX public Primavera P6 import sample",
+            "source_family": "DHTMLX example project distinct from MassDOT and prior MPXJ/P6flow demos",
+            "oracle_sha256": "cad6c37770c47fdb944cb9dbd2cbdff4e2b1404c5dde38d8c2b7dfa292afb969",
+            "status": "SCOPED_RAW_PASS_CONSUMED_NO_RETUNE",
+            "control": false
+          },
+          {
+            "sha256": "38813d814a48f188c957bc8785da8943e8f6f3191c441a5d4a4f53d3ba617c22",
+            "source_url": "https://raw.githubusercontent.com/danafitkowski/cpp-lens-parser/7aab1dcab06ca49ec355eeb8f8c224d9f8532229/tests/fixtures/negative-lag.xer",
+            "publisher": "danafitkowski/cpp-lens-parser",
+            "source_family": "Independent published synthetic negative lag control",
+            "oracle_sha256": "4c6b81f6a338dcda67eb1d701dda18c1697fbb958dcc67ef2d67b5f1ee2e59ac",
+            "status": "SCOPED_RAW_PASS_CONSUMED_NO_RETUNE",
+            "control": true
+          },
+          {
+            "sha256": "401fb9ae6395e2b82c66f61c4e96b4a283b7f71838c05600e57bbb24a1647de9",
+            "source_url": "https://raw.githubusercontent.com/serhataydilek/xer_parser/38e4aef0752ce4ba655c818e6a7ed73562bb49ca/tests/fixtures/multi_project_schedule.xer",
+            "publisher": "serhataydilek/xer_parser",
+            "source_family": "Independent published multi-project synthetic parser control",
+            "oracle_sha256": "cc675d9f0ba056ff1097f748a05abdb6440ac5303c67354e5e434383c956d8f8",
+            "status": "SCOPED_RAW_PASS_CONSUMED_NO_RETUNE",
+            "control": true
+          }
         ]
       },
       "acceptance_protocol": {
@@ -8588,12 +8640,12 @@
           ],
           "status": "OPEN_FINAL_HOLDOUT_NOT_FROZEN",
           "owner_scope_20261225": {
-            "stage1_prior_evidence": "Six XER sources 11,134/11,134 fields, 579/579 rows EV256",
+            "stage1_prior_evidence": "Six XER sources 11,134/11,134 fields, 579/579 rows EV256; EV300 fresh original publisher files and controls: 15060/15060 raw rows and 345884/345884 source fields; 606/606 qualifying projections separately, all restored.",
             "stage1_remaining": "Unseen publisher/version, complete source fields and large project holdout",
             "stage2_to_4_not_extractor": "CPM, cost and float calculation only when not authored",
             "stage1_acceptance": "OPEN_INDEPENDENT_UNSEEN_HOLDOUT",
-            "stage1_operational_readiness_ev296": "READY_TO_FREEZE",
-            "stage1_next_acceptance_ev296": "Exact original table/field extraction; two new independent native P6 version sources incl. resource/calendar/links."
+            "stage1_operational_readiness_ev296": "SCOPED_INDEPENDENT_RAW_SOURCE_PASS_VARIANTS_OPEN",
+            "stage1_next_acceptance_ev296": "Scoped source acceptance EV300. Exact code-page interpretation and additional genuine multi-project/negative-lag source variants open, non-ASCII byte fields explicitly held. Do not repeat consumed files."
           }
         },
         {
@@ -9863,10 +9915,10 @@
             "suites": [
               "A15"
             ],
-            "stage1_basic_source_status": "OPEN_FINAL_HOLDOUT",
-            "literal_evidence_and_gaps": "See owner_scope_20261225 on each mapped source suite; prior receipts retained, no semantic metric counts as literal failure or pass.",
+            "stage1_basic_source_status": "SCOPED_INDEPENDENT_RAW_SOURCE_PASS_VARIANTS_OPEN",
+            "literal_evidence_and_gaps": "EV300 345884/345884 fields and 15060/15060 raw rows, 606/606 qualified relationship projection diagnostic; encoding/high-byte interpretation and additional original cross-project variants held.",
             "stage1_operational_readiness_ev296": {
-              "A15": "READY_TO_FREEZE"
+              "A15": "SCOPED_INDEPENDENT_RAW_SOURCE_PASS_VARIANTS_OPEN"
             }
           }
         },
@@ -10668,11 +10720,20 @@
         "scope": "Regression only, actual mount and exact independent restore via one pre-frozen batch runner. Raleigh structured review metadata yields label-only diagnostic 10/10, not complete page or independent source truth. Edmonds primary OCR 6/10 exact quote-normalized scoped labels, 6/9 precision, 114 words outside regions unscored. The drawing associations are separately B01, not a measure of A raw fidelity. Both original files correctly PARTIAL. No new general validity."
       },
       "next_execution": {
-        "batch": 3,
+        "batch": 4,
         "suites": [
-          "A15"
+          "A10",
+          "A09",
+          "A11",
+          "A12",
+          "A14",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A16"
         ],
-        "action": "Execute genuine independent XER source holdout: two author/version families, original records/fields/calendar/resource/WBS/task/relations and source lines exact, absent/unknown literal values not inferred; existing EV256/EV257 evidence preserved. Freeze independent exact source oracle before run. A01–04 scoped independent source+index success, residual prescribed variants explicitly open; do not spend another cycle on those same source families. Then material extraction gaps/Office/CAD/BIM under scope."
+        "action": "Focus remaining MATERIAL basic-source extraction defects. A01–04/A13/A15 scoped independent evidence recorded; remaining variant gaps held, no repeat. Next bounded investigation of genuinely different local open source OCR mechanism for full scanned engineering drawings, using existing source oracle evidence and deterministic source-aligned locator verification (no model replacing source truth, no semantic drawing inference). If no promising practical candidate, hold accurately and move to Office or native CAD source holdouts. No endless tuning."
       },
       "batch1_development_ev274": {
         "status": "IN_PROGRESS_DEVELOPMENT_NOT_HOLDOUT",
@@ -104075,7 +104136,7 @@
           "approval": "SDP/SEP rev1.310, commit 74b74af906c92cdc5be74307a1d272f4c9a3b826",
           "current": "Stage1 extraction only. Stage2 project facts incl reusable document-understanding skills; Stage3 D06 methodology; Stage4 H06 workflows. No lowered threshold or dropped downstream requirement.",
           "status": "31 historic routes plus RFA, 16 suites mapped; every final holdout open.",
-          "progress": "EV299 second genuinely new nine-route literal and retrieval-index cohort scope passed, adjudicated minidom empty namespace issue against exact raw XML byte spans. Previous EV298 failed index preserved. Now A15 XER independent holdout; no repeated accepted work."
+          "progress": "EV300 XER independent original rows/fields and qualified source relationship projection pass scoped; source codepage uncertainty explicit, prior variant scope not waived. Next remaining material OCR/native/Office literal work."
         },
         "office_chart_source_ev289": {
           "sources": {
@@ -108508,6 +108569,2092 @@
             "namespace_adjudicator_source": "\"\"\"Adjudicate independent DOM empty-namespace representation against original source bytes; no product execution.\"\"\"\nimport pathlib,xml.parsers.expat as ex,sqlite3,json,re,hashlib\nP=pathlib.Path('/tmp/ev299');name='ExerciseFacility (Older).xml';raw=(P/'corpus'/name).read_bytes();oracle=json.loads((P/'oracle.json').read_text())[name];p=ex.ParserCreate(namespace_separator='|');pending=[];stack=[];nodes=[];reset_bytes=[]\ndef ns(prefix,uri):pending.append([prefix or '',uri or ''])\ndef start(tag,attrs):\n    if stack:\n        parent=stack[-1];path=parent[0]+[parent[1]];parent[1]+=1\n    else:path=[]\n    for pr,uri in pending:\n        if pr=='' and uri=='':\n            pos=p.CurrentByteIndex\n            end=raw.find(b'>',pos);head=raw[pos:end+1];m=re.search(rb'\\bxmlns\\s*=\\s*(\"\"|\\'\\')',head)\n            assert m,(path,pos)\n            reset_bytes.append([path,pos+m.start(),pos+m.end()])\n    nodes.append({'path':path,'namespaces':pending[:]});pending.clear();stack.append([path,0])\ndef end(tag):stack.pop()\np.StartNamespaceDeclHandler=ns;p.StartElementHandler=start;p.EndElementHandler=end;p.Parse(raw,True)\ndb=next((P/'project/.serapeum').glob('serapeum*.sqlite3'));c=sqlite3.connect(db);obs=[]\nfor r, in c.execute(\"select raw_json from native_reader_records where file_version_id=? and record_type='structured_literal_source_chunk' order by ordinal\",(oracle['source_sha256'],)):\n    obs.extend({'path':x['path'],'namespaces':x['namespaces']} for x in json.loads(r)['items'])\nassert obs==nodes\nassert len(reset_bytes)==441 and len(re.findall(rb'\\bxmlns\\s*=\\s*(?:\"\"|\\'\\')',raw))==441\nprint('Source namespace declarations exact',sum(len(x['namespaces']) for x in nodes),'independently proven empty reset spans',len(reset_bytes))\n",
             "namespace_adjudication_sha256": "556d2e129aa2594988933803178997b64a9f50e1f717f2b3bb358390a64c4439",
             "csv_control_diagnostic_sha256": "5c858d5b98e9bbe09c98451b89d8efb92ff5dc7e4495918460a670fb9df2e95d"
+          }
+        },
+        "xer_independent_holdout_ev300": {
+          "status": "SCOPED_RAW_SOURCE_HOLDOUT_PASS; 3 original publisher files (2 MassDOT official but same author, DHTMLX distinct sample), 2 published synthetic format controls separately identified. Native raw rows/fields and original archive exact. Full suite remains open for unqualified source code page and actual cross-project/negative-lag authored project coverage, not inferred CPM.",
+          "freeze": {
+            "schema": "serapeum.qualification.batch/v1",
+            "purpose": "holdout",
+            "frozen_at_utc": "2026-12-25T08:12:32.423476+00:00",
+            "inputs": [
+              {
+                "file": "DB CST 1.4.xer",
+                "source_url": "https://www.mass.gov/doc/cst-db-version-14xer/download",
+                "publisher": "Massachusetts DOT (official Contractor Schedule Toolkit)",
+                "source_family": "MassDOT design-build native P6 export template",
+                "producer_version": "23.12",
+                "language": "English",
+                "complexity": "Official author P6 export with resources, WBS, calendars and activity structure (template, not claimed actual construction project)",
+                "class_id": "A15",
+                "slot": 1,
+                "sha256": "32dc195bf3c4d1a61588fe5fad95b07b6c41705f6f52cc50866642fa71d7ee8a",
+                "bytes": 2267656,
+                "zip_member": "DB CST 1.4.xer",
+                "zip_sha256": "944271ffb08cc20e6542dc60406b17f11e18f5b797fb17c482dcf29ee42b3642",
+                "oracle_file": "DB CST 1.4.xer.oracle.json",
+                "oracle_sha256": "e2049ed7253f82d177810157a3e14ca29ffb2b897d7a9b0ac1b137dfdd76b070",
+                "oracle_scope": "Independent physical CRLF/LF/CR byte lines, native table/schema declarations and ordered row literals reversible as mono-byte source, no encoding inference; relation projection scope separately scored.",
+                "independence_audit": "Source bytes and publisher/model families excluded from prior XER sources. MassDOT templates same publisher, distinct DB/DBB files, DHTMLX independent publisher and version, synthetic controls not counted as genuine P6-export author."
+              },
+              {
+                "file": "CSTv2.4.xer",
+                "source_url": "https://www.mass.gov/doc/cst-dbb-version-24xer/download",
+                "publisher": "Massachusetts DOT (same publisher, separate template design-bid-build)",
+                "source_family": "MassDOT design-bid-build native P6 export template",
+                "producer_version": "23.12",
+                "language": "English",
+                "complexity": "Official author P6 export with resources, WBS, calendars and activity structure (template, not claimed actual construction project)",
+                "class_id": "A15",
+                "slot": 1,
+                "sha256": "ee78fe0c4a0f429065f203c685d9ea6d952631a52662751f6eb9ad14f748f694",
+                "bytes": 2237257,
+                "zip_member": "CSTv2.4.xer",
+                "zip_sha256": "f9ee26895204880103d28ea077a65e1fb4ff1d9c49f5f666864337590e78f860",
+                "oracle_file": "CSTv2.4.xer.oracle.json",
+                "oracle_sha256": "e73c4f73790e118b1b65ab3f17a3c31ad4b5ad2ff7258d383b56539ca81d7804",
+                "oracle_scope": "Independent physical CRLF/LF/CR byte lines, native table/schema declarations and ordered row literals reversible as mono-byte source, no encoding inference; relation projection scope separately scored.",
+                "independence_audit": "Source bytes and publisher/model families excluded from prior XER sources. MassDOT templates same publisher, distinct DB/DBB files, DHTMLX independent publisher and version, synthetic controls not counted as genuine P6-export author."
+              },
+              {
+                "file": "DHTMLX-PROJECT.xer",
+                "source_url": "https://raw.githubusercontent.com/dhtmlx/gantt/3bbbd27fa14b614fe026d2b23120da40a3f61021/samples/common/PROJECT.xer",
+                "publisher": "DHTMLX public Primavera P6 import sample",
+                "source_family": "DHTMLX example project distinct from MassDOT and prior MPXJ/P6flow demos",
+                "producer_version": "18.8",
+                "language": "English",
+                "complexity": "Publisher P6 import example, independent sample author, original bytes",
+                "class_id": "A15",
+                "slot": 1,
+                "sha256": "caf1c7a2310d2ebfe2d87fb8e069d4244343b5d61c2e9ad674e3d3d4a682dc44",
+                "bytes": 10987,
+                "oracle_file": "DHTMLX-PROJECT.xer.oracle.json",
+                "oracle_sha256": "cad6c37770c47fdb944cb9dbd2cbdff4e2b1404c5dde38d8c2b7dfa292afb969",
+                "oracle_scope": "Independent physical CRLF/LF/CR byte lines, native table/schema declarations and ordered row literals reversible as mono-byte source, no encoding inference; relation projection scope separately scored.",
+                "independence_audit": "Source bytes and publisher/model families excluded from prior XER sources. MassDOT templates same publisher, distinct DB/DBB files, DHTMLX independent publisher and version, synthetic controls not counted as genuine P6-export author."
+              },
+              {
+                "file": "negative-lag.xer",
+                "source_url": "https://raw.githubusercontent.com/danafitkowski/cpp-lens-parser/7aab1dcab06ca49ec355eeb8f8c224d9f8532229/tests/fixtures/negative-lag.xer",
+                "publisher": "danafitkowski/cpp-lens-parser",
+                "source_family": "Independent published synthetic negative lag control",
+                "producer_version": "24.12",
+                "language": "English",
+                "complexity": "Independent published synthetic negative lag control",
+                "class_id": "A15",
+                "slot": 2,
+                "sha256": "38813d814a48f188c957bc8785da8943e8f6f3191c441a5d4a4f53d3ba617c22",
+                "bytes": 983,
+                "control": true,
+                "oracle_file": "negative-lag.xer.oracle.json",
+                "oracle_sha256": "4c6b81f6a338dcda67eb1d701dda18c1697fbb958dcc67ef2d67b5f1ee2e59ac",
+                "oracle_scope": "Independent physical CRLF/LF/CR byte lines, native table/schema declarations and ordered row literals reversible as mono-byte source, no encoding inference; relation projection scope separately scored.",
+                "independence_audit": "Source bytes and publisher/model families excluded from prior XER sources. MassDOT templates same publisher, distinct DB/DBB files, DHTMLX independent publisher and version, synthetic controls not counted as genuine P6-export author."
+              },
+              {
+                "file": "multi_project_schedule.xer",
+                "source_url": "https://raw.githubusercontent.com/serhataydilek/xer_parser/38e4aef0752ce4ba655c818e6a7ed73562bb49ca/tests/fixtures/multi_project_schedule.xer",
+                "publisher": "serhataydilek/xer_parser",
+                "source_family": "Independent published multi-project synthetic parser control",
+                "producer_version": "23.12",
+                "language": "English",
+                "complexity": "Independent published multi-project synthetic parser control",
+                "class_id": "A15",
+                "slot": 2,
+                "sha256": "401fb9ae6395e2b82c66f61c4e96b4a283b7f71838c05600e57bbb24a1647de9",
+                "bytes": 2051,
+                "control": true,
+                "oracle_file": "multi_project_schedule.xer.oracle.json",
+                "oracle_sha256": "cc675d9f0ba056ff1097f748a05abdb6440ac5303c67354e5e434383c956d8f8",
+                "oracle_scope": "Independent physical CRLF/LF/CR byte lines, native table/schema declarations and ordered row literals reversible as mono-byte source, no encoding inference; relation projection scope separately scored.",
+                "independence_audit": "Source bytes and publisher/model families excluded from prior XER sources. MassDOT templates same publisher, distinct DB/DBB files, DHTMLX independent publisher and version, synthetic controls not counted as genuine P6-export author."
+              }
+            ]
+          },
+          "freeze_sha256": "738bf057d7f1de8d98f0ef2a71ec6566c3078127351e5abef762996b0c7410ae",
+          "results": {
+            "freeze_sha256": "738bf057d7f1de8d98f0ef2a71ec6566c3078127351e5abef762996b0c7410ae",
+            "results": [
+              {
+                "file": "DB CST 1.4.xer",
+                "source_sha256": "32dc195bf3c4d1a61588fe5fad95b07b6c41705f6f52cc50866642fa71d7ee8a",
+                "oracle_sha256": "e2049ed7253f82d177810157a3e14ca29ffb2b897d7a9b0ac1b137dfdd76b070",
+                "source_summary": {
+                  "rows_by_table": {
+                    "CURRTYPE": 17,
+                    "FINTMPL": 1,
+                    "OBS": 1,
+                    "SHIFT": 1,
+                    "UDFTYPE": 7,
+                    "ACCOUNT": 2695,
+                    "SHIFTPER": 1,
+                    "PROJECT": 1,
+                    "CALENDAR": 22,
+                    "SCHEDOPTIONS": 1,
+                    "PROJWBS": 124,
+                    "RSRC": 14,
+                    "ACTVTYPE": 6,
+                    "RSRCRATE": 11,
+                    "TASK": 343,
+                    "ACTVCODE": 113,
+                    "TASKPRED": 406,
+                    "TASKRSRC": 2717,
+                    "TASKACTV": 1710,
+                    "UDFVALUE": 20
+                  },
+                  "fields_by_table": {
+                    "CURRTYPE": 187,
+                    "FINTMPL": 3,
+                    "OBS": 6,
+                    "SHIFT": 2,
+                    "UDFTYPE": 63,
+                    "ACCOUNT": 16170,
+                    "SHIFTPER": 3,
+                    "PROJECT": 71,
+                    "CALENDAR": 286,
+                    "SCHEDOPTIONS": 25,
+                    "PROJWBS": 3224,
+                    "RSRC": 434,
+                    "ACTVTYPE": 48,
+                    "RSRCRATE": 110,
+                    "TASK": 20923,
+                    "ACTVCODE": 904,
+                    "TASKPRED": 4466,
+                    "TASKRSRC": 127699,
+                    "TASKACTV": 6840,
+                    "UDFVALUE": 140
+                  },
+                  "literal_cases": {
+                    "empty_literal_fields": 45731,
+                    "declared_total_float": 343,
+                    "zero_lags": 401,
+                    "positive_lags": 5
+                  },
+                  "expected_projection_holds": []
+                },
+                "operation": {
+                  "file": "DB CST 1.4.xer",
+                  "extension": ".xer",
+                  "expected_sha256": "32dc195bf3c4d1a61588fe5fad95b07b6c41705f6f52cc50866642fa71d7ee8a",
+                  "benchmark_accuracy": null,
+                  "extractor": "p6-extractor-standard",
+                  "extraction_status": "SUCCESS",
+                  "raw_record_count": 9085,
+                  "persisted_counts": {
+                    "p6_projects": 1,
+                    "p6_wbs": 124,
+                    "p6_activities": 343,
+                    "p6_relations": 406,
+                    "p6_raw_rows": 8211
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "independent_source_table_rows": {
+                      "CURRTYPE": 17,
+                      "FINTMPL": 1,
+                      "OBS": 1,
+                      "SHIFT": 1,
+                      "UDFTYPE": 7,
+                      "ACCOUNT": 2695,
+                      "SHIFTPER": 1,
+                      "PROJECT": 1,
+                      "CALENDAR": 22,
+                      "SCHEDOPTIONS": 1,
+                      "PROJWBS": 124,
+                      "RSRC": 14,
+                      "ACTVTYPE": 6,
+                      "RSRCRATE": 11,
+                      "TASK": 343,
+                      "ACTVCODE": 113,
+                      "TASKPRED": 406,
+                      "TASKRSRC": 2717,
+                      "TASKACTV": 1710,
+                      "UDFVALUE": 20
+                    },
+                    "persisted_raw_table_rows": {
+                      "ACCOUNT": 2695,
+                      "ACTVCODE": 113,
+                      "ACTVTYPE": 6,
+                      "CALENDAR": 22,
+                      "CURRTYPE": 17,
+                      "FINTMPL": 1,
+                      "OBS": 1,
+                      "PROJECT": 1,
+                      "PROJWBS": 124,
+                      "RSRC": 14,
+                      "RSRCRATE": 11,
+                      "SCHEDOPTIONS": 1,
+                      "SHIFT": 1,
+                      "SHIFTPER": 1,
+                      "TASK": 343,
+                      "TASKACTV": 1710,
+                      "TASKPRED": 406,
+                      "TASKRSRC": 2717,
+                      "UDFTYPE": 7,
+                      "UDFVALUE": 20
+                    },
+                    "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+                    "raw_rows_complete": true
+                  },
+                  "holds": {},
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REQUIRED_DATA_PRESENT",
+                  "seconds": 1.26,
+                  "qualification_freeze": {
+                    "batch_sha256": "738bf057d7f1de8d98f0ef2a71ec6566c3078127351e5abef762996b0c7410ae",
+                    "purpose": "holdout",
+                    "class_id": "A15",
+                    "slot": 1,
+                    "source_family": "MassDOT design-build native P6 export template",
+                    "oracle_sha256": "e2049ed7253f82d177810157a3e14ca29ffb2b897d7a9b0ac1b137dfdd76b070",
+                    "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                  }
+                },
+                "raw_rows": {
+                  "expected": 8211,
+                  "observed": 8211,
+                  "correct": 8211,
+                  "missing_or_wrong": 0,
+                  "unexpected_or_wrong": 0,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "per_table": {
+                  "ACCOUNT": {
+                    "rows": {
+                      "expected": 2695,
+                      "observed": 2695,
+                      "correct": 2695,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 16170,
+                      "observed": 16170,
+                      "correct": 16170,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "ACTVCODE": {
+                    "rows": {
+                      "expected": 113,
+                      "observed": 113,
+                      "correct": 113,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 904,
+                      "observed": 904,
+                      "correct": 904,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "ACTVTYPE": {
+                    "rows": {
+                      "expected": 6,
+                      "observed": 6,
+                      "correct": 6,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 48,
+                      "observed": 48,
+                      "correct": 48,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "CALENDAR": {
+                    "rows": {
+                      "expected": 22,
+                      "observed": 22,
+                      "correct": 22,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 286,
+                      "observed": 286,
+                      "correct": 286,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "CURRTYPE": {
+                    "rows": {
+                      "expected": 17,
+                      "observed": 17,
+                      "correct": 17,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 187,
+                      "observed": 187,
+                      "correct": 187,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "FINTMPL": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 3,
+                      "observed": 3,
+                      "correct": 3,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "OBS": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 6,
+                      "observed": 6,
+                      "correct": 6,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJECT": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 71,
+                      "observed": 71,
+                      "correct": 71,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJWBS": {
+                    "rows": {
+                      "expected": 124,
+                      "observed": 124,
+                      "correct": 124,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 3224,
+                      "observed": 3224,
+                      "correct": 3224,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "RSRC": {
+                    "rows": {
+                      "expected": 14,
+                      "observed": 14,
+                      "correct": 14,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 434,
+                      "observed": 434,
+                      "correct": 434,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "RSRCRATE": {
+                    "rows": {
+                      "expected": 11,
+                      "observed": 11,
+                      "correct": 11,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 110,
+                      "observed": 110,
+                      "correct": 110,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "SCHEDOPTIONS": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 25,
+                      "observed": 25,
+                      "correct": 25,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "SHIFT": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 2,
+                      "observed": 2,
+                      "correct": 2,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "SHIFTPER": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 3,
+                      "observed": 3,
+                      "correct": 3,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASK": {
+                    "rows": {
+                      "expected": 343,
+                      "observed": 343,
+                      "correct": 343,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 20923,
+                      "observed": 20923,
+                      "correct": 20923,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASKACTV": {
+                    "rows": {
+                      "expected": 1710,
+                      "observed": 1710,
+                      "correct": 1710,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 6840,
+                      "observed": 6840,
+                      "correct": 6840,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASKPRED": {
+                    "rows": {
+                      "expected": 406,
+                      "observed": 406,
+                      "correct": 406,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 4466,
+                      "observed": 4466,
+                      "correct": 4466,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASKRSRC": {
+                    "rows": {
+                      "expected": 2717,
+                      "observed": 2717,
+                      "correct": 2717,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 127699,
+                      "observed": 127699,
+                      "correct": 127699,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "UDFTYPE": {
+                    "rows": {
+                      "expected": 7,
+                      "observed": 7,
+                      "correct": 7,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 63,
+                      "observed": 63,
+                      "correct": 63,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "UDFVALUE": {
+                    "rows": {
+                      "expected": 20,
+                      "observed": 20,
+                      "correct": 20,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 140,
+                      "observed": 140,
+                      "correct": 140,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  }
+                },
+                "projection_relations": {
+                  "expected": 406,
+                  "observed": 406,
+                  "correct": 406,
+                  "missing": 0,
+                  "unexpected": 0
+                },
+                "projection_holds": [],
+                "original_version_header_archived": "32332e3132",
+                "nonascii_literal_byte_fields": [
+                  [
+                    8,
+                    "CURRTYPE",
+                    "curr_symbol",
+                    "a3"
+                  ],
+                  [
+                    8,
+                    "CURRTYPE",
+                    "curr_short_name",
+                    "552e4b2ea3"
+                  ],
+                  [
+                    11,
+                    "CURRTYPE",
+                    "curr_symbol",
+                    "80"
+                  ],
+                  [
+                    14,
+                    "CURRTYPE",
+                    "curr_symbol",
+                    "a5"
+                  ]
+                ],
+                "raw_encoding_convention": "latin-1"
+              },
+              {
+                "file": "CSTv2.4.xer",
+                "source_sha256": "ee78fe0c4a0f429065f203c685d9ea6d952631a52662751f6eb9ad14f748f694",
+                "oracle_sha256": "e73c4f73790e118b1b65ab3f17a3c31ad4b5ad2ff7258d383b56539ca81d7804",
+                "source_summary": {
+                  "rows_by_table": {
+                    "CURRTYPE": 17,
+                    "FINTMPL": 1,
+                    "OBS": 1,
+                    "SHIFT": 1,
+                    "UDFTYPE": 6,
+                    "ACCOUNT": 2695,
+                    "SHIFTPER": 1,
+                    "PROJECT": 1,
+                    "CALENDAR": 24,
+                    "SCHEDOPTIONS": 1,
+                    "PROJWBS": 71,
+                    "RSRC": 14,
+                    "ACTVTYPE": 6,
+                    "RSRCRATE": 11,
+                    "TASK": 145,
+                    "ACTVCODE": 107,
+                    "TASKPRED": 194,
+                    "TASKRSRC": 2733,
+                    "TASKACTV": 729,
+                    "UDFVALUE": 18
+                  },
+                  "fields_by_table": {
+                    "CURRTYPE": 187,
+                    "FINTMPL": 3,
+                    "OBS": 6,
+                    "SHIFT": 2,
+                    "UDFTYPE": 54,
+                    "ACCOUNT": 16170,
+                    "SHIFTPER": 3,
+                    "PROJECT": 71,
+                    "CALENDAR": 312,
+                    "SCHEDOPTIONS": 25,
+                    "PROJWBS": 1846,
+                    "RSRC": 434,
+                    "ACTVTYPE": 48,
+                    "RSRCRATE": 110,
+                    "TASK": 8845,
+                    "ACTVCODE": 856,
+                    "TASKPRED": 2134,
+                    "TASKRSRC": 128451,
+                    "TASKACTV": 2916,
+                    "UDFVALUE": 126
+                  },
+                  "literal_cases": {
+                    "empty_literal_fields": 42022,
+                    "declared_total_float": 145,
+                    "zero_lags": 193,
+                    "positive_lags": 1
+                  },
+                  "expected_projection_holds": []
+                },
+                "operation": {
+                  "file": "CSTv2.4.xer",
+                  "extension": ".xer",
+                  "expected_sha256": "ee78fe0c4a0f429065f203c685d9ea6d952631a52662751f6eb9ad14f748f694",
+                  "benchmark_accuracy": null,
+                  "extractor": "p6-extractor-standard",
+                  "extraction_status": "SUCCESS",
+                  "raw_record_count": 7187,
+                  "persisted_counts": {
+                    "p6_projects": 1,
+                    "p6_wbs": 71,
+                    "p6_activities": 145,
+                    "p6_relations": 194,
+                    "p6_raw_rows": 6776
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "independent_source_table_rows": {
+                      "CURRTYPE": 17,
+                      "FINTMPL": 1,
+                      "OBS": 1,
+                      "SHIFT": 1,
+                      "UDFTYPE": 6,
+                      "ACCOUNT": 2695,
+                      "SHIFTPER": 1,
+                      "PROJECT": 1,
+                      "CALENDAR": 24,
+                      "SCHEDOPTIONS": 1,
+                      "PROJWBS": 71,
+                      "RSRC": 14,
+                      "ACTVTYPE": 6,
+                      "RSRCRATE": 11,
+                      "TASK": 145,
+                      "ACTVCODE": 107,
+                      "TASKPRED": 194,
+                      "TASKRSRC": 2733,
+                      "TASKACTV": 729,
+                      "UDFVALUE": 18
+                    },
+                    "persisted_raw_table_rows": {
+                      "ACCOUNT": 2695,
+                      "ACTVCODE": 107,
+                      "ACTVTYPE": 6,
+                      "CALENDAR": 24,
+                      "CURRTYPE": 17,
+                      "FINTMPL": 1,
+                      "OBS": 1,
+                      "PROJECT": 1,
+                      "PROJWBS": 71,
+                      "RSRC": 14,
+                      "RSRCRATE": 11,
+                      "SCHEDOPTIONS": 1,
+                      "SHIFT": 1,
+                      "SHIFTPER": 1,
+                      "TASK": 145,
+                      "TASKACTV": 729,
+                      "TASKPRED": 194,
+                      "TASKRSRC": 2733,
+                      "UDFTYPE": 6,
+                      "UDFVALUE": 18
+                    },
+                    "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+                    "raw_rows_complete": true
+                  },
+                  "holds": {},
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REQUIRED_DATA_PRESENT",
+                  "seconds": 1.07,
+                  "qualification_freeze": {
+                    "batch_sha256": "738bf057d7f1de8d98f0ef2a71ec6566c3078127351e5abef762996b0c7410ae",
+                    "purpose": "holdout",
+                    "class_id": "A15",
+                    "slot": 1,
+                    "source_family": "MassDOT design-bid-build native P6 export template",
+                    "oracle_sha256": "e73c4f73790e118b1b65ab3f17a3c31ad4b5ad2ff7258d383b56539ca81d7804",
+                    "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                  }
+                },
+                "raw_rows": {
+                  "expected": 6776,
+                  "observed": 6776,
+                  "correct": 6776,
+                  "missing_or_wrong": 0,
+                  "unexpected_or_wrong": 0,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "per_table": {
+                  "ACCOUNT": {
+                    "rows": {
+                      "expected": 2695,
+                      "observed": 2695,
+                      "correct": 2695,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 16170,
+                      "observed": 16170,
+                      "correct": 16170,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "ACTVCODE": {
+                    "rows": {
+                      "expected": 107,
+                      "observed": 107,
+                      "correct": 107,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 856,
+                      "observed": 856,
+                      "correct": 856,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "ACTVTYPE": {
+                    "rows": {
+                      "expected": 6,
+                      "observed": 6,
+                      "correct": 6,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 48,
+                      "observed": 48,
+                      "correct": 48,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "CALENDAR": {
+                    "rows": {
+                      "expected": 24,
+                      "observed": 24,
+                      "correct": 24,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 312,
+                      "observed": 312,
+                      "correct": 312,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "CURRTYPE": {
+                    "rows": {
+                      "expected": 17,
+                      "observed": 17,
+                      "correct": 17,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 187,
+                      "observed": 187,
+                      "correct": 187,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "FINTMPL": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 3,
+                      "observed": 3,
+                      "correct": 3,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "OBS": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 6,
+                      "observed": 6,
+                      "correct": 6,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJECT": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 71,
+                      "observed": 71,
+                      "correct": 71,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJWBS": {
+                    "rows": {
+                      "expected": 71,
+                      "observed": 71,
+                      "correct": 71,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 1846,
+                      "observed": 1846,
+                      "correct": 1846,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "RSRC": {
+                    "rows": {
+                      "expected": 14,
+                      "observed": 14,
+                      "correct": 14,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 434,
+                      "observed": 434,
+                      "correct": 434,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "RSRCRATE": {
+                    "rows": {
+                      "expected": 11,
+                      "observed": 11,
+                      "correct": 11,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 110,
+                      "observed": 110,
+                      "correct": 110,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "SCHEDOPTIONS": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 25,
+                      "observed": 25,
+                      "correct": 25,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "SHIFT": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 2,
+                      "observed": 2,
+                      "correct": 2,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "SHIFTPER": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 3,
+                      "observed": 3,
+                      "correct": 3,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASK": {
+                    "rows": {
+                      "expected": 145,
+                      "observed": 145,
+                      "correct": 145,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 8845,
+                      "observed": 8845,
+                      "correct": 8845,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASKACTV": {
+                    "rows": {
+                      "expected": 729,
+                      "observed": 729,
+                      "correct": 729,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 2916,
+                      "observed": 2916,
+                      "correct": 2916,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASKPRED": {
+                    "rows": {
+                      "expected": 194,
+                      "observed": 194,
+                      "correct": 194,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 2134,
+                      "observed": 2134,
+                      "correct": 2134,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASKRSRC": {
+                    "rows": {
+                      "expected": 2733,
+                      "observed": 2733,
+                      "correct": 2733,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 128451,
+                      "observed": 128451,
+                      "correct": 128451,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "UDFTYPE": {
+                    "rows": {
+                      "expected": 6,
+                      "observed": 6,
+                      "correct": 6,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 54,
+                      "observed": 54,
+                      "correct": 54,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "UDFVALUE": {
+                    "rows": {
+                      "expected": 18,
+                      "observed": 18,
+                      "correct": 18,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 126,
+                      "observed": 126,
+                      "correct": 126,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  }
+                },
+                "projection_relations": {
+                  "expected": 194,
+                  "observed": 194,
+                  "correct": 194,
+                  "missing": 0,
+                  "unexpected": 0
+                },
+                "projection_holds": [],
+                "original_version_header_archived": "32332e3132",
+                "nonascii_literal_byte_fields": [
+                  [
+                    8,
+                    "CURRTYPE",
+                    "curr_symbol",
+                    "a3"
+                  ],
+                  [
+                    8,
+                    "CURRTYPE",
+                    "curr_short_name",
+                    "552e4b2ea3"
+                  ],
+                  [
+                    11,
+                    "CURRTYPE",
+                    "curr_symbol",
+                    "80"
+                  ],
+                  [
+                    14,
+                    "CURRTYPE",
+                    "curr_symbol",
+                    "a5"
+                  ]
+                ],
+                "raw_encoding_convention": "latin-1"
+              },
+              {
+                "file": "DHTMLX-PROJECT.xer",
+                "source_sha256": "caf1c7a2310d2ebfe2d87fb8e069d4244343b5d61c2e9ad674e3d3d4a682dc44",
+                "oracle_sha256": "cad6c37770c47fdb944cb9dbd2cbdff4e2b1404c5dde38d8c2b7dfa292afb969",
+                "source_summary": {
+                  "rows_by_table": {
+                    "CURRTYPE": 19,
+                    "OBS": 1,
+                    "PROJECT": 1,
+                    "CALENDAR": 2,
+                    "PROJWBS": 8,
+                    "TASK": 16,
+                    "TASKPRED": 3
+                  },
+                  "fields_by_table": {
+                    "CURRTYPE": 209,
+                    "OBS": 6,
+                    "PROJECT": 68,
+                    "CALENDAR": 26,
+                    "PROJWBS": 208,
+                    "TASK": 960,
+                    "TASKPRED": 30
+                  },
+                  "literal_cases": {
+                    "empty_literal_fields": 643,
+                    "tasks_with_actual_date": 16,
+                    "zero_lags": 3
+                  },
+                  "expected_projection_holds": []
+                },
+                "operation": {
+                  "file": "DHTMLX-PROJECT.xer",
+                  "extension": ".xer",
+                  "expected_sha256": "caf1c7a2310d2ebfe2d87fb8e069d4244343b5d61c2e9ad674e3d3d4a682dc44",
+                  "benchmark_accuracy": null,
+                  "extractor": "p6-extractor-standard",
+                  "extraction_status": "SUCCESS",
+                  "raw_record_count": 78,
+                  "persisted_counts": {
+                    "p6_projects": 1,
+                    "p6_wbs": 8,
+                    "p6_activities": 16,
+                    "p6_relations": 3,
+                    "p6_raw_rows": 50
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "independent_source_table_rows": {
+                      "CURRTYPE": 19,
+                      "OBS": 1,
+                      "PROJECT": 1,
+                      "CALENDAR": 2,
+                      "PROJWBS": 8,
+                      "TASK": 16,
+                      "TASKPRED": 3
+                    },
+                    "persisted_raw_table_rows": {
+                      "CALENDAR": 2,
+                      "CURRTYPE": 19,
+                      "OBS": 1,
+                      "PROJECT": 1,
+                      "PROJWBS": 8,
+                      "TASK": 16,
+                      "TASKPRED": 3
+                    },
+                    "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+                    "raw_rows_complete": true
+                  },
+                  "holds": {},
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REQUIRED_DATA_PRESENT",
+                  "seconds": 0.19,
+                  "qualification_freeze": {
+                    "batch_sha256": "738bf057d7f1de8d98f0ef2a71ec6566c3078127351e5abef762996b0c7410ae",
+                    "purpose": "holdout",
+                    "class_id": "A15",
+                    "slot": 1,
+                    "source_family": "DHTMLX example project distinct from MassDOT and prior MPXJ/P6flow demos",
+                    "oracle_sha256": "cad6c37770c47fdb944cb9dbd2cbdff4e2b1404c5dde38d8c2b7dfa292afb969",
+                    "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                  }
+                },
+                "raw_rows": {
+                  "expected": 50,
+                  "observed": 50,
+                  "correct": 50,
+                  "missing_or_wrong": 0,
+                  "unexpected_or_wrong": 0,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "per_table": {
+                  "CALENDAR": {
+                    "rows": {
+                      "expected": 2,
+                      "observed": 2,
+                      "correct": 2,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 26,
+                      "observed": 26,
+                      "correct": 26,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "CURRTYPE": {
+                    "rows": {
+                      "expected": 19,
+                      "observed": 19,
+                      "correct": 19,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 209,
+                      "observed": 209,
+                      "correct": 209,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "OBS": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 6,
+                      "observed": 6,
+                      "correct": 6,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJECT": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 68,
+                      "observed": 68,
+                      "correct": 68,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJWBS": {
+                    "rows": {
+                      "expected": 8,
+                      "observed": 8,
+                      "correct": 8,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 208,
+                      "observed": 208,
+                      "correct": 208,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASK": {
+                    "rows": {
+                      "expected": 16,
+                      "observed": 16,
+                      "correct": 16,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 960,
+                      "observed": 960,
+                      "correct": 960,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASKPRED": {
+                    "rows": {
+                      "expected": 3,
+                      "observed": 3,
+                      "correct": 3,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 30,
+                      "observed": 30,
+                      "correct": 30,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  }
+                },
+                "projection_relations": {
+                  "expected": 3,
+                  "observed": 3,
+                  "correct": 3,
+                  "missing": 0,
+                  "unexpected": 0
+                },
+                "projection_holds": [],
+                "original_version_header_archived": "31382e38",
+                "nonascii_literal_byte_fields": [
+                  [
+                    7,
+                    "CURRTYPE",
+                    "curr_symbol",
+                    "88"
+                  ]
+                ],
+                "raw_encoding_convention": "latin-1"
+              },
+              {
+                "file": "negative-lag.xer",
+                "source_sha256": "38813d814a48f188c957bc8785da8943e8f6f3191c441a5d4a4f53d3ba617c22",
+                "oracle_sha256": "4c6b81f6a338dcda67eb1d701dda18c1697fbb958dcc67ef2d67b5f1ee2e59ac",
+                "source_summary": {
+                  "rows_by_table": {
+                    "PROJECT": 1,
+                    "PROJWBS": 2,
+                    "CALENDAR": 1,
+                    "TASK": 2,
+                    "TASKPRED": 1
+                  },
+                  "fields_by_table": {
+                    "PROJECT": 7,
+                    "PROJWBS": 10,
+                    "CALENDAR": 4,
+                    "TASK": 30,
+                    "TASKPRED": 5
+                  },
+                  "literal_cases": {
+                    "empty_literal_fields": 1,
+                    "omitted_trailing_fields": 3,
+                    "declared_total_float": 2,
+                    "negative_lags": 1,
+                    "missing_relation_project": 1
+                  },
+                  "expected_projection_holds": []
+                },
+                "operation": {
+                  "file": "negative-lag.xer",
+                  "extension": ".xer",
+                  "expected_sha256": "38813d814a48f188c957bc8785da8943e8f6f3191c441a5d4a4f53d3ba617c22",
+                  "benchmark_accuracy": null,
+                  "extractor": "p6-extractor-standard",
+                  "extraction_status": "SUCCESS",
+                  "raw_record_count": 13,
+                  "persisted_counts": {
+                    "p6_projects": 1,
+                    "p6_wbs": 2,
+                    "p6_activities": 2,
+                    "p6_relations": 1,
+                    "p6_raw_rows": 7
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "independent_source_table_rows": {
+                      "PROJECT": 1,
+                      "PROJWBS": 2,
+                      "CALENDAR": 1,
+                      "TASK": 2,
+                      "TASKPRED": 1
+                    },
+                    "persisted_raw_table_rows": {
+                      "CALENDAR": 1,
+                      "PROJECT": 1,
+                      "PROJWBS": 2,
+                      "TASK": 2,
+                      "TASKPRED": 1
+                    },
+                    "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+                    "raw_rows_complete": true
+                  },
+                  "holds": {},
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REQUIRED_DATA_PRESENT",
+                  "seconds": 0.19,
+                  "qualification_freeze": {
+                    "batch_sha256": "738bf057d7f1de8d98f0ef2a71ec6566c3078127351e5abef762996b0c7410ae",
+                    "purpose": "holdout",
+                    "class_id": "A15",
+                    "slot": 2,
+                    "source_family": "Independent published synthetic negative lag control",
+                    "oracle_sha256": "4c6b81f6a338dcda67eb1d701dda18c1697fbb958dcc67ef2d67b5f1ee2e59ac",
+                    "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                  }
+                },
+                "raw_rows": {
+                  "expected": 7,
+                  "observed": 7,
+                  "correct": 7,
+                  "missing_or_wrong": 0,
+                  "unexpected_or_wrong": 0,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "per_table": {
+                  "CALENDAR": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 4,
+                      "observed": 4,
+                      "correct": 4,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJECT": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 7,
+                      "observed": 7,
+                      "correct": 7,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJWBS": {
+                    "rows": {
+                      "expected": 2,
+                      "observed": 2,
+                      "correct": 2,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 10,
+                      "observed": 10,
+                      "correct": 10,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASK": {
+                    "rows": {
+                      "expected": 2,
+                      "observed": 2,
+                      "correct": 2,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 30,
+                      "observed": 30,
+                      "correct": 30,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASKPRED": {
+                    "rows": {
+                      "expected": 1,
+                      "observed": 1,
+                      "correct": 1,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 5,
+                      "observed": 5,
+                      "correct": 5,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  }
+                },
+                "projection_relations": {
+                  "expected": 1,
+                  "observed": 1,
+                  "correct": 1,
+                  "missing": 0,
+                  "unexpected": 0
+                },
+                "projection_holds": [],
+                "original_version_header_archived": "32342e3132",
+                "nonascii_literal_byte_fields": [],
+                "raw_encoding_convention": "latin-1"
+              },
+              {
+                "file": "multi_project_schedule.xer",
+                "source_sha256": "401fb9ae6395e2b82c66f61c4e96b4a283b7f71838c05600e57bbb24a1647de9",
+                "oracle_sha256": "cc675d9f0ba056ff1097f748a05abdb6440ac5303c67354e5e434383c956d8f8",
+                "source_summary": {
+                  "rows_by_table": {
+                    "PROJECT": 2,
+                    "PROJWBS": 3,
+                    "TASK": 4,
+                    "TASKPRED": 3,
+                    "CALENDAR": 4
+                  },
+                  "fields_by_table": {
+                    "PROJECT": 8,
+                    "PROJWBS": 15,
+                    "TASK": 36,
+                    "TASKPRED": 15,
+                    "CALENDAR": 44
+                  },
+                  "literal_cases": {
+                    "empty_literal_fields": 9,
+                    "zero_lags": 3,
+                    "missing_relation_project": 3
+                  },
+                  "expected_projection_holds": [
+                    "21"
+                  ]
+                },
+                "operation": {
+                  "file": "multi_project_schedule.xer",
+                  "extension": ".xer",
+                  "expected_sha256": "401fb9ae6395e2b82c66f61c4e96b4a283b7f71838c05600e57bbb24a1647de9",
+                  "benchmark_accuracy": null,
+                  "extractor": "p6-extractor-standard",
+                  "extraction_status": "PARTIAL",
+                  "raw_record_count": 26,
+                  "persisted_counts": {
+                    "p6_projects": 2,
+                    "p6_wbs": 2,
+                    "p6_activities": 4,
+                    "p6_relations": 2,
+                    "p6_raw_rows": 16
+                  },
+                  "required_data_presence": true,
+                  "observations": {
+                    "nonempty_source_text_records": 0,
+                    "independent_source_table_rows": {
+                      "PROJECT": 2,
+                      "PROJWBS": 3,
+                      "TASK": 4,
+                      "TASKPRED": 3,
+                      "CALENDAR": 4
+                    },
+                    "persisted_raw_table_rows": {
+                      "CALENDAR": 4,
+                      "PROJECT": 2,
+                      "PROJWBS": 3,
+                      "TASK": 4,
+                      "TASKPRED": 3
+                    },
+                    "required_information": "Primavera project/WBS/activities/relationships plus all raw source rows including calendars.",
+                    "raw_rows_complete": true
+                  },
+                  "holds": {
+                    "partial": true,
+                    "coverage_holds": [
+                      "Some XER source rows lack unambiguous projection data; exact raw rows retained."
+                    ]
+                  },
+                  "failed_jobs": [],
+                  "archive_exact": true,
+                  "independent_restore_exact": true,
+                  "operation": "READ_REVIEW_OR_PARTIAL",
+                  "seconds": 0.21,
+                  "qualification_freeze": {
+                    "batch_sha256": "738bf057d7f1de8d98f0ef2a71ec6566c3078127351e5abef762996b0c7410ae",
+                    "purpose": "holdout",
+                    "class_id": "A15",
+                    "slot": 2,
+                    "source_family": "Independent published multi-project synthetic parser control",
+                    "oracle_sha256": "cc675d9f0ba056ff1097f748a05abdb6440ac5303c67354e5e434383c956d8f8",
+                    "semantic_score": "PENDING_INDEPENDENT_ADAPTER"
+                  }
+                },
+                "raw_rows": {
+                  "expected": 16,
+                  "observed": 16,
+                  "correct": 16,
+                  "missing_or_wrong": 0,
+                  "unexpected_or_wrong": 0,
+                  "recall_pct": 100.0,
+                  "precision_pct": 100.0
+                },
+                "per_table": {
+                  "CALENDAR": {
+                    "rows": {
+                      "expected": 4,
+                      "observed": 4,
+                      "correct": 4,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 44,
+                      "observed": 44,
+                      "correct": 44,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJECT": {
+                    "rows": {
+                      "expected": 2,
+                      "observed": 2,
+                      "correct": 2,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 8,
+                      "observed": 8,
+                      "correct": 8,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "PROJWBS": {
+                    "rows": {
+                      "expected": 3,
+                      "observed": 3,
+                      "correct": 3,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 15,
+                      "observed": 15,
+                      "correct": 15,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASK": {
+                    "rows": {
+                      "expected": 4,
+                      "observed": 4,
+                      "correct": 4,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 36,
+                      "observed": 36,
+                      "correct": 36,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  },
+                  "TASKPRED": {
+                    "rows": {
+                      "expected": 3,
+                      "observed": 3,
+                      "correct": 3,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    },
+                    "literal_fields": {
+                      "expected": 15,
+                      "observed": 15,
+                      "correct": 15,
+                      "missing_or_wrong": 0,
+                      "unexpected_or_wrong": 0,
+                      "recall_pct": 100.0,
+                      "precision_pct": 100.0
+                    }
+                  }
+                },
+                "projection_relations": {
+                  "expected": 2,
+                  "observed": 2,
+                  "correct": 2,
+                  "missing": 0,
+                  "unexpected": 0
+                },
+                "projection_holds": [
+                  {
+                    "table": "PROJWBS",
+                    "source_line": 10,
+                    "reason": "MISSING_OR_AMBIGUOUS_PROJECTION_IDENTITY"
+                  },
+                  {
+                    "table": "TASKPRED",
+                    "source_line": 21,
+                    "reason": "RELATION_PROJECT_ID_UNRESOLVED"
+                  }
+                ],
+                "original_version_header_archived": "32332e3132",
+                "nonascii_literal_byte_fields": [],
+                "raw_encoding_convention": "latin-1"
+              }
+            ]
+          },
+          "whole_raw": {
+            "rows_expected": 15060,
+            "rows_observed": 15060,
+            "rows_correct": 15060,
+            "fields_expected": 345884,
+            "fields_observed": 345884,
+            "fields_correct": 345884,
+            "projection_relations": 606
+          },
+          "per_table_literal_field_totals": {
+            "ACCOUNT": {
+              "expected": 32340,
+              "observed": 32340,
+              "correct": 32340
+            },
+            "ACTVCODE": {
+              "expected": 1760,
+              "observed": 1760,
+              "correct": 1760
+            },
+            "ACTVTYPE": {
+              "expected": 96,
+              "observed": 96,
+              "correct": 96
+            },
+            "CALENDAR": {
+              "expected": 672,
+              "observed": 672,
+              "correct": 672
+            },
+            "CURRTYPE": {
+              "expected": 583,
+              "observed": 583,
+              "correct": 583
+            },
+            "FINTMPL": {
+              "expected": 6,
+              "observed": 6,
+              "correct": 6
+            },
+            "OBS": {
+              "expected": 18,
+              "observed": 18,
+              "correct": 18
+            },
+            "PROJECT": {
+              "expected": 225,
+              "observed": 225,
+              "correct": 225
+            },
+            "PROJWBS": {
+              "expected": 5303,
+              "observed": 5303,
+              "correct": 5303
+            },
+            "RSRC": {
+              "expected": 868,
+              "observed": 868,
+              "correct": 868
+            },
+            "RSRCRATE": {
+              "expected": 220,
+              "observed": 220,
+              "correct": 220
+            },
+            "SCHEDOPTIONS": {
+              "expected": 50,
+              "observed": 50,
+              "correct": 50
+            },
+            "SHIFT": {
+              "expected": 4,
+              "observed": 4,
+              "correct": 4
+            },
+            "SHIFTPER": {
+              "expected": 6,
+              "observed": 6,
+              "correct": 6
+            },
+            "TASK": {
+              "expected": 30794,
+              "observed": 30794,
+              "correct": 30794
+            },
+            "TASKACTV": {
+              "expected": 9756,
+              "observed": 9756,
+              "correct": 9756
+            },
+            "TASKPRED": {
+              "expected": 6650,
+              "observed": 6650,
+              "correct": 6650
+            },
+            "TASKRSRC": {
+              "expected": 256150,
+              "observed": 256150,
+              "correct": 256150
+            },
+            "UDFTYPE": {
+              "expected": 117,
+              "observed": 117,
+              "correct": 117
+            },
+            "UDFVALUE": {
+              "expected": 266,
+              "observed": 266,
+              "correct": 266
+            }
+          },
+          "literal_source_cases": {
+            "empty_literal_fields": 88406,
+            "declared_total_float": 490,
+            "zero_lags": 600,
+            "positive_lags": 6,
+            "tasks_with_actual_date": 16,
+            "omitted_trailing_fields": 3,
+            "negative_lags": 1,
+            "missing_relation_project": 4
+          },
+          "version_observations": "Actual ERMHDR 23.12 MassDOT DB/DBB publication; toolkit page describes P6 20.0 creation, current bytes version 23.12. DHTMLX original import example 18.8. Controls 24.12 and 23.12, synthetic. Original ZIP SHA and member path preserved in receipt. 20 source table types, 88406 explicit empty cells, 3 omitted trailing fields, 490 declared total floats, 6 positive and 1 negative raw lag (negative synthetic), 16 actual start/finish activity records; 606 qualifying projected relations match, one cross-project ambiguous missing project ID held in synthetic source. No derived CPM, hours->days or fact values scored as authored.",
+          "charset_source_hold": "All source fields match original byte-reversible Latin-1, nine non-ASCII currency fields in three originals remain unqualified for character interpretation; codepage unknown. Shared explicit partial/coverage hold and source line/column previews when non-ASCII, preserving exact bytes and old raw rows; no guessed currency symbols. Original holdout score preserved; status-only safety guard tested on independent synthetic byte fixture, no retest/tuning to final source cohort. Seven focused P6 tests pass zero skipped.",
+          "remaining": "Full actual authored multi-project negative lag and version scope incl. other source charset; AZDOT official download 403; genuine original P6 sources qualified scoped (three, not five independent P6 publishers). No repeat of accepted raw data. Move to material OCR/native/Office source gaps.",
+          "reproducibility": {
+            "oracle_adapter_source": "\"\"\"Independent original XER source byte oracle and actual app mount/restore.\"\"\"\nimport collections,decimal,hashlib,json,pathlib,sys,sqlite3,datetime,re\nP=pathlib.Path('/tmp/ev300')\nsha=lambda b:hashlib.sha256(b).hexdigest()\ndef source(p):\n    b=p.read_bytes();raw={};table=None;columns=[];header=[];declarations=[];nonascii=[]\n    for i,line in enumerate(re.split(rb'\\r\\n|\\n|\\r',b),1):\n        parts=line.split(b'\\t');marker=parts[0]\n        if marker==b'ERMHDR':header=[x.hex() for x in parts]\n        elif marker==b'%T':\n            table=parts[1].decode('latin1');columns=[];declarations.append([i,table,[]])\n        elif marker==b'%F':\n            columns=[x.decode('latin1') for x in parts[1:]];declarations[-1][2]=columns[:]\n        elif marker==b'%R':\n            assert table and columns,(p.name,i)\n            raw[str(i)]=[table,columns[:],[x.decode('latin1') for x in parts[1:]]]\n            for j,v in enumerate(parts[1:]):\n                if any(c>=128 for c in v):nonascii.append([i,table,columns[j],v.hex()])\n    return {'rows':raw,'header_hex':header,'version_hex':header[1] if len(header)>1 else None,'declared_tables_fields':declarations,'nonascii_fields':nonascii}\ndef outline(o):\n    t=collections.Counter();f=collections.Counter();cases=collections.Counter();activities=collections.defaultdict(list);projects=collections.Counter();rel=[]\n    for i,(table,cols,values) in o['rows'].items():\n        t[table]+=1;f[table]+=len(values);r=dict(zip(cols,values))\n        if len(values)<len(cols):cases['omitted_trailing_fields']+=len(cols)-len(values)\n        cases['empty_literal_fields']+=sum(v=='' for v in values)\n        if table=='PROJECT':projects[r.get('proj_id')]+=1\n        if table=='TASK':\n            activities[r.get('task_id')].append(r.get('proj_id'))\n            if r.get('total_float_hr_cnt') not in ('',None):cases['declared_total_float']+=1\n            if r.get('act_start_date') or r.get('act_end_date'):cases['tasks_with_actual_date']+=1\n            if not r.get('task_code'):cases['missing_activity_code']+=1\n        if table=='TASKPRED':\n            rel.append((i,r))\n            lg=r.get('lag_hr_cnt') or r.get('lag')\n            try:\n                v=decimal.Decimal(lg)\n                cases['negative_lags' if v<0 else 'positive_lags' if v>0 else 'zero_lags']+=1\n            except Exception:cases['unknown_lags']+=1\n            if not r.get('proj_id'):cases['missing_relation_project']+=1\n            if r.get('proj_id') and r.get('pred_proj_id') and r['proj_id']!=r['pred_proj_id']:cases['cross_project_relations']+=1\n    tuples=[];holds=[]\n    # Independent diagnostic projection only: source raw evidence is separately scored.\n    for i,r in rel:\n        pred=r.get('pred_task_id');succ=r.get('task_id');proj=r.get('proj_id')\n        if not pred or not succ:holds.append(i);continue\n        if not proj:\n            a,b=activities[pred],activities[succ]\n            if len(a)!=1 or len(b)!=1 or a[0]!=b[0] or projects[b[0]]!=1:holds.append(i);continue\n            proj=b[0]\n        elif len(activities[succ])==1 and proj!=activities[succ][0]:holds.append(i);continue\n        lag_vals=[r.get(k) for k in ('lag_hr_cnt','lag') if r.get(k) not in ('',None)]\n        try:\n            values=[decimal.Decimal(x) for x in lag_vals]\n            lag=float(values[0]) if values and len(set(values))==1 and all(v.is_finite() for v in values) else None\n        except Exception:lag=None\n        tuples.append([proj,pred,succ,r.get('pred_type'),lag])\n    return {'rows_by_table':dict(t),'fields_by_table':dict(f),'literal_cases':dict(cases),'projection_relations':sorted(tuples,key=str),'expected_projection_holds':holds}\ndef freeze():\n    matrix=json.load(open('benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json'))['general_qualification']['qualification_matrix_v2']\n    prior={q['sha256'] for q in matrix['inventory']['prior_receipt_index']}|set(matrix['inventory']['prior_observed_source_sha_exclusion'])\n    a=json.loads((P/'sources.json').read_text());out=[]\n    for f in a:\n        p=P/'corpus'/f['file'];b=p.read_bytes();assert sha(b)==f['sha256'] and f['sha256'] not in prior\n        o=source(p);o['summary']=outline(o);o['source_sha256']=sha(b);of=p.with_name(p.name+'.oracle.json');of.write_text(json.dumps(o,ensure_ascii=False,indent=2))\n        out.append({**f,'oracle_file':of.name,'oracle_sha256':sha(of.read_bytes()),'oracle_scope':'Independent physical CRLF/LF/CR byte lines, native table/schema declarations and ordered row literals reversible as mono-byte source, no encoding inference; relation projection scope separately scored.',\n                    'independence_audit':'Source bytes and publisher/model families excluded from prior XER sources. MassDOT templates same publisher, distinct DB/DBB files, DHTMLX independent publisher and version, synthetic controls not counted as genuine P6-export author.'})\n        print(p.name,sum(o['summary']['rows_by_table'].values()),sum(o['summary']['fields_by_table'].values()),o['summary']['literal_cases'],flush=True)\n    (P/'batch.json').write_text(json.dumps({'schema':'serapeum.qualification.batch/v1','purpose':'holdout','frozen_at_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'inputs':out},indent=2)+'\\n')\n    print('FROZEN',sha((P/'batch.json').read_bytes()),flush=True)\ndef score(a,b):\n    common=set(a)&set(b);good=sum(a[k]==b[k] for k in common)\n    return {'expected':len(a),'observed':len(b),'correct':good,'missing_or_wrong':len(a)-good,'unexpected_or_wrong':len(b)-good,'recall_pct':100*good/len(a) if a else None,'precision_pct':100*good/len(b) if b else None}\ndef compare():\n    b=json.loads((P/'batch.json').read_text());ops=json.loads((P/'after'/'operation-results.json').read_text());results=[]\n    for f in b['inputs']:\n        src=P/'corpus'/f['file'];assert sha(src.read_bytes())==f['sha256'];of=P/'corpus'/f['oracle_file'];assert sha(of.read_bytes())==f['oracle_sha256'];oracle=json.loads(of.read_text());raw=oracle['rows'];summary=oracle['summary'];op=next(x for x in ops if x['file']==src.name)\n        row={'file':src.name,'source_sha256':f['sha256'],'oracle_sha256':f['oracle_sha256'],'source_summary':{k:v for k,v in summary.items() if k!='projection_relations'},'operation':op}\n        if op.get('independent_restore_exact'):\n            root=next(x for x in (P/'after').glob('project_'+f['sha256'][:12]+'_*') if not x.name.endswith('__original'));dbfile=next(root.rglob('.serapeum/*.sqlite3'));c=sqlite3.connect(dbfile)\n            if not c.execute(\"select name from sqlite_master where name='p6_raw_rows'\").fetchone():\n                c.close();dbfile=next(root.rglob('.serapeum/serapeum*.sqlite3'));c=sqlite3.connect(dbfile)\n            assert c.execute('pragma integrity_check').fetchone()[0]=='ok' and not c.execute('pragma foreign_key_check').fetchall()\n            obs={str(i):[t,json.loads(k),json.loads(v)] for i,t,k,v in c.execute('select source_line,source_table,field_names_json,field_values_json from p6_raw_rows order by source_line')}\n            categories={}\n            for table in sorted({x[0] for x in raw.values()}|{x[0] for x in obs.values()}):\n                er={i:x for i,x in raw.items() if x[0]==table};orr={i:x for i,x in obs.items() if x[0]==table}\n                def cells(q):\n                    return {(i,j,names[j] if j<len(names) else '<extra>'):v for i,(_,names,vals) in q.items() for j,v in enumerate(vals)}\n                categories[table]={'rows':score(er,orr),'literal_fields':score(cells(er),cells(orr))}\n            expect=collections.Counter(tuple(x) for x in summary['projection_relations'])\n            actual=collections.Counter(tuple(x) for x in c.execute('select p6_project_id,pred_activity_id,succ_activity_id,rel_type,lag from p6_relations'))\n            relcorrect=sum((expect&actual).values());meta=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0])\n            row.update(raw_rows=score(raw,obs),per_table=categories,projection_relations={'expected':sum(expect.values()),'observed':sum(actual.values()),'correct':relcorrect,\n                'missing':sum((expect-actual).values()),'unexpected':sum((actual-expect).values())},projection_holds=meta.get('projection_holds',[]),\n                original_version_header_archived=oracle['version_hex'],nonascii_literal_byte_fields=oracle['nonascii_fields'],raw_encoding_convention=meta.get('raw_xer_encoding'))\n            original=(P/'after'/(root.name+'__original'))/dbfile.relative_to(root);cc=sqlite3.connect(original)\n            query='select source_line,source_table,field_names_json,field_values_json from p6_raw_rows order by source_line'\n            assert c.execute(query).fetchall()==cc.execute(query).fetchall()\n            for digest,rel in c.execute('select sha256,archive_relpath from file_versions'):assert sha((root/'.serapeum'/rel).read_bytes())==digest\n            cc.close();c.close()\n        results.append(row)\n        print(src.name,op['operation'],row.get('raw_rows'),row.get('projection_relations'),'nonascii',len(oracle['nonascii_fields']),flush=True)\n    (P/'result.json').write_text(json.dumps({'freeze_sha256':sha((P/'batch.json').read_bytes()),'results':results},ensure_ascii=False,indent=2))\nif sys.argv[1]=='freeze':freeze()\nelif sys.argv[1]=='score':compare()\n",
+            "oracle_adapter_sha256": "d3300135af9fadddb8ebb6d5601da52b4ffefe1c33db2cc48b46e6b6b6f3e152",
+            "result_sha256": "8aa58d6b3d60a59d1e29339a9a9bee3ecc28d8a6c2edb1b7b187b6cdb4c76898",
+            "operation_sha256": "d3aa5a442bf4f7c6dca0a547d8bd21bcadee6590aca5a0eaa9e0c4a7f8b064c6",
+            "test_log_sha256": "0b8c2985182b95058e346f14a2976a289ddebeee245838651c60163a89b88d16",
+            "oracle_definition": "Physical CRLF/LF/CR source byte lines, table and column order, row/cell identity and original code page not inferred; full category row/field metrics."
           }
         }
       }

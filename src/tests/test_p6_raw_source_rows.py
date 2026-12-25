@@ -62,3 +62,18 @@ def test_existing_successful_xer_without_raw_rows_requalifies_once(tmp_path):
             assert db.execute("SELECT COUNT(*) FROM p6_activities").fetchone()[0]==1
         finally:
             scanner.close();m.stop();db.close_all_connections()
+
+
+def test_non_ascii_xer_byte_evidence_explicit_codepage_hold(tmp_path):
+    from src.engine.extractors.p6_extractor import P6Extractor
+    # Synthetic byte fixture: the byte is retained exactly, not inferred to
+    # be a currency symbol without independently established encoding.
+    p=tmp_path/"legacy.xer"
+    p.write_bytes(b"ERMHDR\t18.8\n%T\tPROJECT\n%F\tproj_id\tproj_short_name\n%R\t1\tDemo\n%T\tTASK\n%F\ttask_id\tproj_id\twbs_id\ttask_code\n%R\t1\t1\t2\tA\n%T\tCURRTYPE\n%F\tcurr_id\tcurr_symbol\n%R\t1\t\x80\n%E\n")
+    got=P6Extractor().extract(str(p),{"run_id":"proof"})
+    assert got.success and got.metadata["partial"]
+    disposition=got.metadata["raw_xer_text_disposition"]
+    assert disposition["status"]=="UNDECLARED_CODEPAGE_BYTE_REVERSIBLE" and disposition["fields_requiring_codepage_review"]==1
+    assert disposition["preview_locations"]==[{"source_table":"CURRTYPE","source_line":10,"field_index":1,"field":"curr_symbol"}]
+    values=next(x["data"]["field_values"] for x in got.records if x["type"]=="p6_raw_row" and x["data"]["source_table"]=="CURRTYPE")
+    assert values[1].encode("latin-1")==b"\x80"

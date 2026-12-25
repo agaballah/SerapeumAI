@@ -170,13 +170,31 @@ class P6Extractor(BaseExtractor):
                 records.append({"type":"p6_relation", "data":row,
                     "provenance":{"table":"TASKPRED","line":row["source_line"],
                                   "project_basis":row["projection_project_basis"]}})
+            # Latin-1 preserves byte identity; it does not prove the original
+            # P6 export code page. Unqualified high bytes (e.g. in currency
+            # symbols) must never be represented as certified Unicode text.
+            non_ascii_count=0
+            non_ascii_locations=[]
+            for raw in raw_rows:
+                for index,value in enumerate(raw["field_values"]):
+                    if not value.isascii():
+                        non_ascii_count+=1
+                        if len(non_ascii_locations)<50:
+                            non_ascii_locations.append({"source_table":raw["source_table"],
+                                "source_line":raw["source_line"],"field_index":index,
+                                "field":raw["field_names"][index]})
             metadata={"raw_xer_row_count":len(raw_rows),
                       "raw_xer_table_counts":{k:len(v) for k,v in tables.items()},
                       "raw_xer_encoding":"latin-1",
                       "calendar_status":"RAW_SOURCE_ONLY_NOT_INTERPRETED",
-                      "projection_holds":holds}
+                      "projection_holds":holds,
+                      "raw_xer_text_disposition":{"status":"UNDECLARED_CODEPAGE_BYTE_REVERSIBLE" if non_ascii_count else "ASCII_LITERAL",
+                                "fields_requiring_codepage_review":non_ascii_count,"preview_locations":non_ascii_locations}}
             if holds or not projects or not tasks:
                 metadata.update(partial=True,coverage_holds=["Some XER source rows lack unambiguous projection data; exact raw rows retained."])
+            if non_ascii_count:
+                metadata["partial"]=True
+                metadata.setdefault("coverage_holds",[]).append("XER non-ASCII source bytes retained reversibly; original export code page is unqualified. Do not treat affected field text or symbols as certified Unicode.")
             return ExtractionResult(records=records, diagnostics=diagnostics, success=True, metadata=metadata)            
         except Exception as e:
             logger.error(f"P6 Extraction failed: {e}")
