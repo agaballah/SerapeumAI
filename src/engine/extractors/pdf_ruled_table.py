@@ -201,7 +201,26 @@ def read_table(path,sha,op):
                 return out
             finally:im.close()
         ocr=review_cell_readings(gray,grid,read_image)
-        return {**grid_receipt,"status":"TABLE_OCR_REVIEW_ONLY","native":native,"ocr":ocr}
+        receipt={**grid_receipt,"status":"TABLE_OCR_REVIEW_ONLY","native":native,"ocr":ocr}
+        # Source-development qualification only, using the existing pinned
+        # independent model. A model reading cannot replace OCR or become
+        # a fact. No frozen/installed application feature is enabled.
+        from src.engine.extractors.independent_ocr import source_candidate_enabled,independent_image_candidate
+        if image_frame is not None and op["language"]=="eng" and source_candidate_enabled():
+            cells=[{"row":row["row"],"column":c["column"],"bbox":c["bbox"],"source_crop_sha256":c["source_crop_sha256"]}
+                   for row in ocr["rows"] for c in row["cells"] if "source_crop_sha256" in c]
+            im=Image.fromarray(gray).convert("RGB")
+            try:candidate=independent_image_candidate(im,ruled_cells=cells,
+                        timeout=min(12.,max(1.,55-(time.monotonic()-start))))
+            finally:im.close()
+            if candidate and candidate.get("ruled_cell_review"):
+                receipt["independent_cell_review"]={**candidate["ruled_cell_review"],
+                    "model_sha256":candidate["model_sha256"],"engine_versions":candidate["engine_versions"],
+                    "status":"UNVERIFIED_SOURCE_REVIEW"}
+            else:
+                receipt["independent_cell_review"]={"status":"UNAVAILABLE","authority":"OCR_REVIEW_ONLY",
+                    "can_govern_truth":False,"reason":(candidate or {}).get("reason","Independent reviewer unavailable")}
+        return receipt
     except (ValueError,OSError,RuntimeError,TypeError,subprocess.SubprocessError) as exc:
         return {**grid_receipt,"status":"TABLE_OCR_HELD","native":native,"ocr":None,"grid":grid,"ocr_hold":str(exc)[:180]}
     finally:local_ocr._worker_languages.reset(token)
@@ -342,3 +361,48 @@ def validate_table_receipt(payload,op,expected_sha):
             signature.append(sr)
         if geometry_signature is None:geometry_signature=(xb,yb,signature)
         elif geometry_signature!=(xb,yb,signature):raise ValueError("Native and OCR table coordinates differ.")
+
+    independent=payload.get("independent_cell_review")
+    if independent is not None:
+        from src.engine.extractors.rapid_ocr_worker import PINS,VERSIONS
+        if (not isinstance(independent,dict) or independent.get("authority")!="OCR_REVIEW_ONLY"
+                or independent.get("can_govern_truth") is not False or img is None or native is not None or ocr is None):
+            raise ValueError("Independent source table authority mismatch.")
+        if independent.get("status")=="UNAVAILABLE":
+            if not isinstance(independent.get("reason"),str):raise ValueError("Independent reviewer hold absent.")
+        else:
+            if (independent.get("schema")!="independent-ruled-cell-ocr/v1"
+                    or independent.get("status")!="UNVERIFIED_SOURCE_REVIEW" or independent.get("model_sha256")!=PINS
+                    or independent.get("engine_versions")!=VERSIONS
+                    or independent.get("source_analysis_pixels_sha256")!=analysis_sha
+                    or independent.get("width")!=ocr["width"] or independent.get("height")!=ocr["height"]):
+                raise ValueError("Independent source table provenance mismatch.")
+            expected=[(row["row"],c["column"],c["bbox"],c["source_crop_sha256"])
+                      for row in ocr["rows"] for c in row["cells"] if "source_crop_sha256" in c]
+            rows=independent.get("rows")
+            if not isinstance(rows,list) or len(rows)!=len(expected) or len(rows)>256:
+                raise ValueError("Independent source table cell extent differs.")
+            def candidate(obj):
+                if not isinstance(obj,dict) or not isinstance(obj.get("literal"),str) or len(obj["literal"])>8192:return False
+                z=obj.get("confidence_raw")
+                return z is None or (type(z) in (float,int) and math.isfinite(z) and 0<=z<=1)
+            for row,e in zip(rows,expected):
+                if (not isinstance(row,dict) or (row.get("row"),row.get("column"),row.get("bbox"),row.get("source_crop_sha256"))!=e
+                        or row.get("authority")!="OCR_REVIEW_ONLY" or row.get("can_govern_truth") is not False
+                        or not candidate(row.get("whole_cell")) or not digest(row.get("recognition_view_sha256"))):
+                    raise ValueError("Independent source cell identity mismatch.")
+                local=row.get("recognition_view_bbox")
+                if not box(local,w,h) or not e[2][0]<=local[0]<local[2]<=e[2][2] or not e[2][1]<=local[1]<local[3]<=e[2][3]:
+                    raise ValueError("Independent recognition view outside source cell.")
+                lines=row.get("lines")
+                if not isinstance(lines,list) or not 1<=len(lines)<=8:
+                    raise ValueError("Independent source review line budget.")
+                last=local[1]
+                for line in lines:
+                    b=line.get("bbox")
+                    if (not box(b,w,h) or not local[0]<=b[0]<b[2]<=local[2] or not last<=b[1]<b[3]<=local[3]
+                            or not candidate(line) or not digest(line.get("analysis_pixels_sha256"))):
+                        raise ValueError("Independent candidate line outside exact source cell.")
+                    last=b[3]
+                if row.get("joined_literal")!=" ".join(x["literal"] for x in lines).strip():
+                    raise ValueError("Independent joined source candidate mismatch.")

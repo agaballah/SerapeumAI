@@ -33,7 +33,7 @@ def source_candidate_enabled():
     return not getattr(sys,'frozen',False) and bool(os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_ASSETS'))
 
 
-def independent_image_candidate(image):
+def independent_image_candidate(image, *, ruled_cells=None, timeout=60):
     # Never use source overrides or launch unrestricted code in frozen builds.
     # The final app-owned Windows isolated runtime has not yet been qualified.
     if not source_candidate_enabled():
@@ -42,6 +42,8 @@ def independent_image_candidate(image):
     base = {'strategy': 'INDEPENDENT_RAPIDOCR', 'status': 'UNAVAILABLE', 'angle_degrees': 0,
             'psm': None, 'languages': 'eng_candidate_only', 'words': [], 'lines': [], 'authority': 'OCR_REVIEW_ONLY'}
     try:
+        if type(timeout) not in (int,float) or not math.isfinite(timeout) or not 0<timeout<=60:
+            raise ValueError("Independent OCR time budget invalid")
         if image.mode != 'RGB' or not 0 < image.width * image.height <= MAX_PIXELS:
             raise ValueError('Independent OCR image pixel budget exceeded')
         asset_paths(assets)
@@ -52,14 +54,25 @@ def independent_image_candidate(image):
             image.save(source, format='PNG')
             png_digest = digest(source); pixel_digest = hashlib.sha256(image.tobytes()).hexdigest()
             command = [sys.executable, '-I', str(runner), str(source), str(output), str(Path(assets).resolve()), *dependencies]
+            if ruled_cells is not None:
+                from src.engine.extractors.ruled_cell_ocr_review import validate_request
+                validate_request(ruled_cells,image.width,image.height)
+                cells_path=workspace/"cells.json"
+                cells_path.write_text(json.dumps(ruled_cells,allow_nan=False),encoding="utf-8")
+                command += ["--ruled-cells",str(cells_path)]
             table_asset=os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_ARABIC_ASSET');table_fonts=os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_FONTS')
             if table_asset:command += ['--table-arabic-asset',str(Path(table_asset).resolve())]
             if table_fonts:command += ['--table-font-dir',str(Path(table_fonts).resolve())]
             if os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_DIMENSION_ROWS')=='1':command += ['--dimension-rows']
             if os.environ.get('SERAPEUM_RAPID_OCR_SOURCE_STACKED_FRACTIONS')=='1':command += ['--stacked-fractions']
-            subprocess.run(command, cwd=workspace, env=reader_environment(sys.executable, workspace),
+            env=reader_environment(sys.executable,workspace)
+            # The source worker's inherited 2 GiB virtual-memory budget
+            # must remain intact. Prevent BLAS/OpenMP pools reserving many
+            # native stacks before ONNX's own bounded inference threads.
+            env.update({"OMP_NUM_THREADS":"1","OPENBLAS_NUM_THREADS":"1","MKL_NUM_THREADS":"1","NUMEXPR_NUM_THREADS":"1"})
+            subprocess.run(command, cwd=workspace, env=env,
                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           timeout=60, check=True, creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0) if os.name=='nt' else 0)
+                           timeout=timeout, check=True, creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0) if os.name=='nt' else 0)
             if (not output.is_file() or output.is_symlink() or output.stat().st_size > MAX_JSON or
                     getattr(output.lstat(), 'st_file_attributes', 0) & 0x400 or digest(source) != png_digest):
                 raise ValueError('Independent OCR output or disposable source invalid')
@@ -76,6 +89,12 @@ def independent_image_candidate(image):
                 raise ValueError('Independent OCR observation envelope invalid')
             for group,held in zip(rows,(False,False,True)):
                 for row in group:_validate_observation(row,image.width,image.height,held)
+            if ruled_cells is not None:
+                from src.engine.extractors.ruled_cell_ocr_review import validate_receipt
+                import numpy as np
+                validate_receipt(received.get("ruled_cell_review"),ruled_cells,np.asarray(image.convert("L"),dtype=np.uint8))
+            elif "ruled_cell_review" in received:
+                raise ValueError("Unsolicited source cell review.")
             if 'table_review' in received:
                 from src.engine.extractors.raster_table_candidates import validate_table_receipt
                 validate_table_receipt(received['table_review'],image.width,image.height)

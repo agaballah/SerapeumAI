@@ -65,7 +65,7 @@ def _observation(text, score, polygon, width, height, line, word):
             "source_region_valid": 0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height}
 
 
-def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None, dimension_rows=False, stacked_fractions=False):
+def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None, dimension_rows=False, stacked_fractions=False, ruled_cells=None):
     paths = asset_paths(model_dir)
     if any(version(name) != expected for name, expected in VERSIONS.items()):
         raise ValueError('Independent OCR engine version mismatch')
@@ -91,6 +91,34 @@ def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None, dim
             'EngineConfig.onnxruntime.inter_op_num_threads': 1,
             'Global.log_level': 'warning',
         })
+        if ruled_cells is not None:
+            import importlib.util
+            import numpy as np
+            from PIL import ImageOps
+            # No separate model or provider: reuse the already pinned engine.
+            spec=importlib.util.spec_from_file_location("ruled_cell_ocr_review",Path(__file__).with_name("ruled_cell_ocr_review.py"))
+            module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+            with Image.open(source) as image:
+                gray=np.asarray(image.convert("L"),dtype=np.uint8).copy()
+            def recognize(crop):
+                yy,xx=np.where(crop<170)
+                if not len(yy):return "",None
+                raw=Image.fromarray(crop[yy.min():yy.max()+1,xx.min():xx.max()+1])
+                factor=min(4.,6000/max(raw.width,raw.height),math.sqrt(3_000_000/(raw.width*raw.height)))
+                # Limit the analysis allocation for unusually long cells.
+                # A bounded scale and source receipt are never geometry claims.
+                im=ImageOps.expand(raw.resize((max(1,round(raw.width*factor)),max(1,round(raw.height*factor))),Image.Resampling.BICUBIC),border=8,fill=255).convert("RGB")
+                result=engine(np.array(im)[:,:,::-1].copy(),use_det=False,use_cls=False,use_rec=True,text_score=.0)
+                return (str(result.txts[0]),float(result.scores[0])) if result.txts else ("",None)
+            review=module.review_cells(gray,ruled_cells,recognize)
+            module.validate_receipt(review,ruled_cells,gray)
+            asset_paths(model_dir)
+            return {"schema":"independent-raster-ocr/v1","status":"UNVERIFIED","strategy":"INDEPENDENT_RAPIDOCR",
+                    "angle_degrees":0,"psm":None,"languages":"eng_candidate_only","engine_versions":VERSIONS,
+                    "model_sha256":PINS,"coordinate_space":"original_image_pixels_top_left","width":width,"height":height,
+                    "rgb_pixel_sha256":pixel_hash,"staged_png_sha256":digest(source),"authority":"OCR_REVIEW_ONLY",
+                    "execution":"SOURCE_CHILD_PYTHON_NETWORK_GUARD_ONLY","words":[],"lines":[],"geometry_holds":[],
+                    "ruled_cell_review":review}
         result = engine(str(source), return_word_box=True)
         dimension_review=None
         if dimension_rows:
@@ -193,7 +221,7 @@ def extract(source, model_dir, table_arabic_asset=None, table_font_dir=None, dim
 def main():
     import argparse
     parser=argparse.ArgumentParser();parser.add_argument('source',type=Path);parser.add_argument('output',type=Path);parser.add_argument('model_dir',type=Path)
-    parser.add_argument('dependencies',nargs='*');parser.add_argument('--table-arabic-asset',type=Path);parser.add_argument('--table-font-dir',type=Path);parser.add_argument('--dimension-rows',action='store_true');parser.add_argument('--stacked-fractions',action='store_true');args=parser.parse_args()
+    parser.add_argument('dependencies',nargs='*');parser.add_argument('--table-arabic-asset',type=Path);parser.add_argument('--table-font-dir',type=Path);parser.add_argument('--dimension-rows',action='store_true');parser.add_argument('--stacked-fractions',action='store_true');parser.add_argument('--ruled-cells',type=Path);args=parser.parse_args()
     source,output,model_dir=args.source,args.output,args.model_dir
     if not source.is_file() or source.is_symlink() or source.stat().st_size > 100 * 1024 * 1024 or output.exists():
         raise ValueError('Invalid independent OCR workspace')
@@ -204,7 +232,13 @@ def main():
         if not path.is_dir():
             raise ValueError('Source dependency directory invalid')
         sys.path.insert(0, str(path))
-    payload = extract(source, model_dir,args.table_arabic_asset,args.table_font_dir,args.dimension_rows,args.stacked_fractions)
+    cells=None
+    if args.ruled_cells:
+        rp=args.ruled_cells
+        if (not rp.is_file() or rp.is_symlink() or rp.resolve().parent!=source.resolve().parent
+                or rp.stat().st_size>128*1024):raise ValueError("Invalid independent source cell manifest.")
+        cells=json.loads(rp.read_text(encoding="utf-8"))
+    payload = extract(source, model_dir,args.table_arabic_asset,args.table_font_dir,args.dimension_rows,args.stacked_fractions,cells)
     data = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
     if len(data) > MAX_JSON:
         raise ValueError('Independent OCR response exceeds budget')

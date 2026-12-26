@@ -121,6 +121,52 @@ def test_native_scan_receipt_rejects_wrong_crop_and_authority():
     bad=deepcopy(receipt);bad["native_scan_image_frame"]["image_width"]=10000;bad["native_scan_image_frame"]["image_height"]=10000
     with raises(ValueError,match="Invalid embedded scan geometry"):validate_table_receipt(bad,op,sha)
 
+
+def test_independent_table_cell_receipt_never_promotes_candidate():
+    # Optional reviewer dependency is already source-only. Skip importing it
+    # when OpenCV is unavailable, but exercise the exact receipt validation
+    # itself with a fake recognition callback and deterministic line stub.
+    import copy
+    from unittest.mock import patch
+    from src.engine.extractors import ruled_cell_ocr_review as rr
+    a=table();g=discover_selected_grid(a)
+    e=[]
+    for row in g["rows"]:
+        for c in row["cells"]:
+            x,y,X,Y=c["bbox"];e.append({"row":row["row"],"column":c["column"],"bbox":c["bbox"],
+                "source_crop_sha256":hashlib.sha256(a[y:Y,x:X].tobytes()).hexdigest()})
+    with patch.object(rr,"_line_boxes",lambda q:([[0,0,q.shape[1],q.shape[0]]],"WHOLE_CELL_REVIEW")):
+        review=rr.review_cells(a,e,lambda _:("candidate",.99))
+    rr.validate_receipt(review,e,a)
+    assert not review["can_govern_truth"] and all(r["authority"]=="OCR_REVIEW_ONLY" for r in review["rows"])
+    bad=copy.deepcopy(review);bad["rows"][0]["lines"][0]["bbox"][0]-=1
+    with raises(ValueError,match="source receipt mismatch"):rr.validate_receipt(bad,e,a)
+    bad=copy.deepcopy(review);bad["rows"][0]["can_govern_truth"]=True
+    with raises(ValueError,match="identity or authority"):rr.validate_receipt(bad,e,a)
+    bad=copy.deepcopy(review);bad["rows"][0]["source_crop_sha256"]="0"*64
+    with raises(ValueError,match="identity or authority"):rr.validate_receipt(bad,e,a)
+    from src.engine.extractors.pdf_ruled_table import validate_table_receipt
+    from src.engine.extractors.rapid_ocr_worker import PINS,VERSIONS
+    h,w=a.shape;sha=hashlib.sha256(a.tobytes()).hexdigest()
+    op={"page":1,"region":[0,0,w/2,h/2],"language":"eng"}
+    receipt={"schema":"pdf-selected-ruled-table/v1","source_sha256":sha,"physical_page":1,
+             "region_user_points":op["region"],"display_crop_points":[0,0,w/2,h/2],
+             "source_page_bbox":op["region"],"language":"eng","pixels_per_display_point":4.0,
+             "source_pixels_sha256":sha,"analysis_pixels_sha256":sha,"deskew":None,
+             "native_text_manifest":{"source_sha256":sha,"page_no":1,"characters":0},
+             "native_scan_image_frame":{"schema":"pdf-single-native-bilevel-image/v1",
+                 "image_width":w,"image_height":h,"image_bounds_user_points":op["region"],
+                 "original_image_pixels_sha256":sha,"source_crop_pixels":[0,0,w,h],
+                 "source_crop_pixels_sha256":sha,"source_pixel_origin":"TOP_LEFT","native_image_only":True},
+             "status":"TABLE_OCR_REVIEW_ONLY","native":None,"ocr":review_cell_readings(a,g,lambda _:["a","b"]),
+             "independent_cell_review":{**review,"status":"UNVERIFIED_SOURCE_REVIEW","model_sha256":PINS,"engine_versions":VERSIONS},
+             "can_govern_truth":False}
+    validate_table_receipt(receipt,op,sha)
+    bad=copy.deepcopy(receipt);bad["independent_cell_review"]["model_sha256"]={}
+    with raises(ValueError,match="provenance mismatch"):validate_table_receipt(bad,op,sha)
+    bad=copy.deepcopy(receipt);bad["independent_cell_review"]["rows"][0]["lines"][0]["bbox"][0]-=1
+    with raises(ValueError,match="outside exact source cell"):validate_table_receipt(bad,op,sha)
+
 if __name__=="__main__":
-    for test in (test_merged_rows_and_aligned_glyphs,test_changed_pixels_and_ocr_disagreement_never_authority,test_exact_native_descender_baseline_and_map_hold,test_scan_deskew_invertible_source_shifts,test_scan_two_axis_grid_preserves_every_pixel_and_row,test_native_scan_receipt_rejects_wrong_crop_and_authority):
+    for test in (test_merged_rows_and_aligned_glyphs,test_changed_pixels_and_ocr_disagreement_never_authority,test_exact_native_descender_baseline_and_map_hold,test_scan_deskew_invertible_source_shifts,test_scan_two_axis_grid_preserves_every_pixel_and_row,test_native_scan_receipt_rejects_wrong_crop_and_authority,test_independent_table_cell_receipt_never_promotes_candidate):
         test(); print(test.__name__,"PASS")
