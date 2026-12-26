@@ -10,6 +10,46 @@ MAX_OCR_CELLS=256
 MAX_OCR_SECONDS=43
 
 
+def _native_scan_crop(pg,region,frame,manifest):
+    """Use original decoded samples of a single full-page bilevel image.
+
+    A rendered page can interpolate a 144dpi scan and create new glyph-like
+    grid remnants. Do not take the bitmap shortcut for mixed, rotated,
+    masked/colored or nested content. Source sample units are explicit,
+    separate from the PDF display-point frame.
+    """
+    import numpy as np
+    import pypdfium2
+    if manifest.get("status")!="NATIVE_TEXT_CAPTURED" or manifest.get("characters")!=0 or pg.get_rotation()!=0:
+        return None,None
+    objects=list(pg.get_objects(max_depth=1))
+    if len(objects)!=1 or objects[0].type!=pypdfium2.raw.FPDF_PAGEOBJ_IMAGE:
+        return None,None
+    image=objects[0];m=image.get_matrix();w,h=image.get_px_size()
+    if (not 0<w*h<=12_000_000 or max(w,h)>6000 or m.a<=0 or m.d<=0
+            or abs(m.b)>1e-7 or abs(m.c)>1e-7):
+        return None,None
+    bounds=[m.e,m.f,m.e+m.a,m.f+m.d]
+    if any(abs(x-y)>1.01 for x,y in zip(bounds,frame)):
+        return None,None
+    bm=image.get_bitmap(render=False)
+    try:
+        if bm.mode!="L" or (bm.width,bm.height)!=(w,h):
+            return None,None
+        full=np.asarray(bm.to_pil(),dtype=np.uint8).copy()
+    finally:bm.close()
+    # A strict original monochrome image is a narrow qualified source class.
+    if full.ndim!=2 or np.any((full!=0)&(full!=255)):return None,None
+    L=max(0,math.floor((region[0]-m.e)*w/m.a));R=min(w,math.ceil((region[2]-m.e)*w/m.a))
+    T=max(0,math.floor((m.f+m.d-region[3])*h/m.d));B=min(h,math.ceil((m.f+m.d-region[1])*h/m.d))
+    if not 0<=L<R<=w or not 0<=T<B<=h:return None,None
+    crop=full[T:B,L:R].copy()
+    return crop,{"schema":"pdf-single-native-bilevel-image/v1","image_width":w,"image_height":h,
+                 "image_bounds_user_points":bounds,"original_image_pixels_sha256":hashlib.sha256(full.tobytes()).hexdigest(),
+                 "source_crop_pixels":[L,T,R,B],"source_crop_pixels_sha256":hashlib.sha256(crop.tobytes()).hexdigest(),
+                 "source_pixel_origin":"TOP_LEFT","native_image_only":True}
+
+
 def read_table(path,sha,op):
     import numpy as np
     from PIL import Image,ImageOps
@@ -18,7 +58,7 @@ def read_table(path,sha,op):
     from src.infra.adapters.pdfium_page_reader import PdfiumPage
     from src.engine.extractors.pdfium_text_evidence import capture_page_text
     from src.engine.extractors import local_ocr
-    from src.application.services.ruled_table_source_review import discover_selected_grid,native_cells,review_cell_readings,deskew_ruled_scan
+    from src.application.services.ruled_table_source_review import discover_selected_grid,native_cells,review_cell_readings,discover_scan_grid
     check_source_size(path)
     with pypdfium2.PdfDocument(str(path)) as doc:
         count=check_page_count(len(doc)); n=op["page"]
@@ -36,20 +76,21 @@ def read_table(path,sha,op):
             # unbounded whole-sheet 288 DPI bitmaps.
             scale=4.0
             check_render(R-l,B-t,scale,max_pixels=12_000_000)
-            bm=pg.render(scale=scale,crop=(l,h-B,w-R,t),may_draw_forms=False)
-            try:im=bm.to_pil().convert("L").copy()
-            finally:bm.close()
-            gray=np.asarray(im,dtype=np.uint8).copy();im.close()
-            original_sha=hashlib.sha256(gray.tobytes()).hexdigest();deskew=None
             manifest,chunks,_=capture_page_text(PdfiumPage(pg,pypdfium2.raw),sha,n,"table-source",0,16*1024*1024)
+            gray,image_frame=_native_scan_crop(pg,region,frame,manifest)
+            if gray is None:
+                bm=pg.render(scale=scale,crop=(l,h-B,w-R,t),may_draw_forms=False)
+                try:im=bm.to_pil().convert("L").copy()
+                finally:bm.close()
+                gray=np.asarray(im,dtype=np.uint8).copy();im.close()
+            original_sha=hashlib.sha256(gray.tobytes()).hexdigest();deskew=None
             chars=[c for r in chunks for c in r["data"]["raw"]["records"]]
-            try:grid=discover_selected_grid(gray)
+            try:grid=discover_selected_grid(gray,scan_rules=image_frame is not None)
             except ValueError:
                 # Keep a mapped drawing's text coordinate frame exact; only
                 # an original scan with no native characters may use shear.
                 if manifest.get("status")!="NATIVE_TEXT_CAPTURED" or manifest.get("characters")!=0:raise
-                gray,deskew=deskew_ruled_scan(gray)
-                grid=discover_selected_grid(gray)
+                gray,grid,deskew=discover_scan_grid(gray)
         finally:pg.close()
     grid_receipt={"schema":"pdf-selected-ruled-table/v1","source_sha256":sha,"physical_page":n,
                   "region_user_points":region,"display_crop_points":[l,t,R,B],
@@ -59,8 +100,9 @@ def read_table(path,sha,op):
                   "deskew":deskew,
                   "native_text_manifest":{k:v for k,v in manifest.items() if k not in ("run_id","first_ordinal")},
                   "language":op["language"],"can_govern_truth":False}
+    if image_frame is not None:grid_receipt["native_scan_image_frame"]=image_frame
     native=None
-    if manifest["status"]=="NATIVE_TEXT_CAPTURED" and deskew is None:
+    if manifest["status"]=="NATIVE_TEXT_CAPTURED" and deskew is None and image_frame is None:
         native=native_cells(grid,{"status":"NATIVE_TEXT_CAPTURED","manifest":manifest,"characters":chars},
                             crop_origin_display_points=[l,t],pixels_per_point=scale)
         # Unmapped or absent native text can never be a trusted empty cell
@@ -102,7 +144,22 @@ def read_table(path,sha,op):
             pad=2
             content=view[max(0,int(yy.min())-pad):min(view.shape[0],int(yy.max())+pad+1),
                          max(0,int(xx.min())-pad):min(view.shape[1],int(xx.max())+pad+1)]
-            im=ImageOps.expand(Image.fromarray(content),border=12,fill=255)
+            if image_frame is not None:
+                # Existing scan cell benchmark uses an inset recognition view
+                # on preserved full original cell samples. Do not remove
+                # content touching a row boundary from the stored evidence.
+                if min(view.shape)>5:
+                    inner=view[1:-1,1:-1]
+                    yy,xx=np.where(inner<grid["threshold"])
+                    if not len(yy):return ["",""]
+                    content=inner[max(0,int(yy.min())-1):min(inner.shape[0],int(yy.max())+2),
+                                  max(0,int(xx.min())-1):min(inner.shape[1],int(xx.max())+2)]
+                src=Image.fromarray(content)
+                try:scaled=src.resize((src.width*4,src.height*4),Image.Resampling.BICUBIC)
+                finally:src.close()
+                try:im=ImageOps.expand(scaled,border=16,fill=255)
+                finally:scaled.close()
+            else:im=ImageOps.expand(Image.fromarray(content),border=12,fill=255)
             try:
                 out=[]
                 # Segmentation strategy follows visible crop geometry, not
@@ -162,18 +219,60 @@ def validate_table_receipt(payload,op,expected_sha):
         raise ValueError("No table source evidence.")
     analysis_sha=payload.get("analysis_pixels_sha256");deskew=payload.get("deskew")
     if not digest(analysis_sha):raise ValueError("Missing exact analysis crop identity.")
+    w0,h0=(frame[2]-frame[0])*4,(frame[3]-frame[1])*4
+    img=payload.get("native_scan_image_frame")
+    if img is not None:
+        if (not isinstance(img,dict) or img.get("schema")!="pdf-single-native-bilevel-image/v1"
+                or img.get("native_image_only") is not True or img.get("source_pixel_origin")!="TOP_LEFT"
+                or img.get("source_crop_pixels_sha256")!=payload["source_pixels_sha256"]
+                or not digest(img.get("original_image_pixels_sha256")) or manifest.get("characters")!=0 or native is not None):
+            raise ValueError("Invalid original embedded scan receipt.")
+        iw,ih=img.get("image_width"),img.get("image_height")
+        ib,cb=img.get("image_bounds_user_points"),img.get("source_crop_pixels")
+        if (type(iw) is not int or type(ih) is not int or not 0<iw*ih<=12_000_000 or max(iw,ih)>6000
+                or not isinstance(ib,list) or len(ib)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) for v in ib)
+                or not 0<ib[2]-ib[0] or not 0<ib[3]-ib[1] or not box(cb,iw,ih)):
+            raise ValueError("Invalid embedded scan geometry.")
+        page_box=payload.get("source_page_bbox")
+        if not isinstance(page_box,list) or len(page_box)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) for v in page_box):
+            raise ValueError("Missing native scan page bounds.")
+        reg=op["region"];sx=iw/(ib[2]-ib[0]);sy=ih/(ib[3]-ib[1])
+        expected=[max(0,math.floor((reg[0]-ib[0])*sx)),max(0,math.floor((ib[3]-reg[3])*sy)),
+                  min(iw,math.ceil((reg[2]-ib[0])*sx)),min(ih,math.ceil((ib[3]-reg[1])*sy))]
+        if cb!=expected or any(abs(a-b)>1.01 for a,b in zip(ib,page_box)):
+            raise ValueError("Native scan crop does not bind to selected original page.")
+        w0,h0=cb[2]-cb[0],cb[3]-cb[1]
+    padding=0
+    def valid_shear(v,w,h):
+        return (isinstance(v,dict) and v.get("schema")=="scan-ruled-table-row-shear/v1"
+                and v.get("width")==w and v.get("height")==h
+                and digest(v.get("original_pixels_sha256")) and digest(v.get("analysis_pixels_sha256"))
+                and v.get("lost_source_ink")==0 and v.get("original_y_equals_analysis_y_plus_column_shift") is True
+                and isinstance(v.get("column_y_shifts"),list) and len(v["column_y_shifts"])==w<=6000
+                and all(type(k) is int and abs(k)<=100 for k in v["column_y_shifts"]))
     if deskew is None:
         if analysis_sha!=payload["source_pixels_sha256"]:raise ValueError("Unexplained source raster change.")
     else:
-        shifts=deskew.get("column_y_shifts") if isinstance(deskew,dict) else None
-        if (not isinstance(deskew,dict) or deskew.get("schema")!="scan-ruled-table-row-shear/v1"
-                or deskew.get("original_pixels_sha256")!=payload["source_pixels_sha256"]
-                or deskew.get("analysis_pixels_sha256")!=analysis_sha
-                or deskew.get("lost_source_ink")!=0 or deskew.get("original_y_equals_analysis_y_plus_column_shift") is not True
-                or not isinstance(shifts,list) or len(shifts)!=deskew.get("width") or len(shifts)>6000
-                or any(type(v) is not int or abs(v)>100 for v in shifts)
+        if (not isinstance(deskew,dict) or deskew.get("original_pixels_sha256")!=payload["source_pixels_sha256"]
+                or deskew.get("analysis_pixels_sha256")!=analysis_sha or deskew.get("lost_source_ink")!=0
                 or manifest.get("characters")!=0 or native is not None):
             raise ValueError("Invalid original scan coordinate correction.")
+        if deskew.get("schema")=="scan-ruled-table-row-shear/v1":
+            w,h=deskew.get("width"),deskew.get("height")
+            if (type(w) is not int or type(h) is not int or abs(w-w0)>2 or abs(h-h0)>2 or not valid_shear(deskew,w,h)):
+                raise ValueError("Invalid original scan coordinate correction.")
+        elif deskew.get("schema")=="scan-ruled-table-two-shear/v1":
+            padding=deskew.get("padding");ow,oh=deskew.get("original_width"),deskew.get("original_height")
+            w,h=deskew.get("width"),deskew.get("height")
+            row,col=deskew.get("row_shear"),deskew.get("column_shear_transposed")
+            if (type(padding) is not int or not 1<=padding<=63 or type(ow) is not int or type(oh) is not int
+                    or abs(ow-w0)>2 or abs(oh-h0)>2 or w!=ow+2*padding or h!=oh+2*padding
+                    or type(w) is not int or type(h) is not int or not 0<w*h<=12_000_000
+                    or deskew.get("row_then_column_integer_inverse") is not True
+                    or deskew.get("all_original_pixels_round_trip") is not True
+                    or not valid_shear(row,w,h) or not valid_shear(col,h,w)):
+                raise ValueError("Invalid bounded two-axis scan correction.")
+        else:raise ValueError("Unknown original scan coordinate correction.")
     geometry_signature=None
     for mode,lane in (("native",native),("ocr",ocr),("geometry",grid)):
         if lane is None:continue
@@ -181,7 +280,7 @@ def validate_table_receipt(payload,op,expected_sha):
             raise ValueError("Table lanes differ from original crop.")
         w,h=lane.get("width"),lane.get("height")
         if (type(w) is not int or type(h) is not int or not 0<w*h<=12_000_000
-                or abs(w-(frame[2]-frame[0])*4)>2 or abs(h-(frame[3]-frame[1])*4)>2):
+                or abs(w-w0-2*padding)>2 or abs(h-h0-2*padding)>2):
             raise ValueError("Table grid bounds mismatch.")
         rows=lane.get("rows");xb=lane.get("vertical_bands");yb=lane.get("horizontal_bands")
         if not isinstance(rows,list) or not 1<=len(rows)<=128 or not isinstance(xb,list) or not 2<=len(xb)<=128 or not isinstance(yb,list) or len(yb)!=len(rows)+1:

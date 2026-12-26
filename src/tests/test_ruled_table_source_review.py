@@ -9,7 +9,7 @@ def raises(error,match):
     except error as exc:assert match in str(exc)
     else:raise AssertionError("Expected explicit review hold.")
 from src.application.services.ruled_table_source_review import (
-    discover_selected_grid, native_cells, review_cell_readings, deskew_ruled_scan,
+    discover_selected_grid, native_cells, review_cell_readings, deskew_ruled_scan, discover_scan_grid,
 )
 
 def table():
@@ -71,6 +71,54 @@ def test_scan_deskew_invertible_source_shifts():
     assert r["corrected_projection_score"]>r["baseline_projection_score"]
     assert r["original_y_equals_analysis_y_plus_column_shift"]
 
+
+def test_scan_two_axis_grid_preserves_every_pixel_and_row():
+    original=np.full((600,1100),255,dtype=np.uint8)
+    for y in range(20,581,20):original[y:y+2,20:1080]=0
+    for x in (20,205,650,850,1078):original[20:582,x:x+2]=0
+    for y in range(20,561,20):original[y+5:y+14,70:74]=0
+    def shear(a,slope):
+        h,w=a.shape;out=np.full_like(a,255)
+        for x,k in enumerate(np.rint((np.arange(w)-(w-1)/2)*slope).astype(int)):
+            if k>=0:out[k:,x]=a[:h-k,x]
+            else:out[:h+k,x]=a[-k:,x]
+        return out
+    # Both axes are slightly skewed in the original. Boundary margin
+    # correction must not manufacture any missing rule or lose source ink.
+    skew=shear(shear(original,.009).T,-.009).T.copy()
+    analysis,grid,receipt=discover_scan_grid(skew)
+    assert receipt["schema"]=="scan-ruled-table-two-shear/v1"
+    assert receipt["all_original_pixels_round_trip"] and receipt["lost_source_ink"]==0
+    assert np.count_nonzero(analysis<170)==np.count_nonzero(skew<170)
+    assert len(grid["rows"])==28 and all(len(r["cells"])==4 for r in grid["rows"])
+    pad=receipt["padding"];dy=receipt["row_shear"]["column_y_shifts"];dx=receipt["column_shear_transposed"]["column_y_shifts"]
+    for y,x in ((0,0),(10,100),(300,500),(599,1099)):
+        X=x+pad;Y=y+pad-dy[X];xx=X-dx[Y]
+        assert analysis[Y,xx]==skew[y,x]
+
+
+def test_native_scan_receipt_rejects_wrong_crop_and_authority():
+    from copy import deepcopy
+    from src.engine.extractors.pdf_ruled_table import validate_table_receipt
+    a=table();h,w=a.shape;sha=hashlib.sha256(a.tobytes()).hexdigest()
+    op={"page":1,"region":[0,0,w/2,h/2],"language":"eng"}
+    receipt={"schema":"pdf-selected-ruled-table/v1","source_sha256":sha,"physical_page":1,
+             "region_user_points":op["region"],"display_crop_points":[0,0,w/2,h/2],
+             "source_page_bbox":op["region"],"language":"eng","pixels_per_display_point":4.0,
+             "source_pixels_sha256":sha,"analysis_pixels_sha256":sha,"deskew":None,
+             "native_text_manifest":{"source_sha256":sha,"page_no":1,"characters":0},
+             "native_scan_image_frame":{"schema":"pdf-single-native-bilevel-image/v1",
+                 "image_width":w,"image_height":h,"image_bounds_user_points":op["region"],
+                 "original_image_pixels_sha256":sha,"source_crop_pixels":[0,0,w,h],
+                 "source_crop_pixels_sha256":sha,"source_pixel_origin":"TOP_LEFT","native_image_only":True},
+             "status":"TABLE_OCR_HELD","ocr_hold":"Synthetic test","native":None,"ocr":None,
+             "grid":discover_selected_grid(a),"can_govern_truth":False}
+    validate_table_receipt(receipt,op,sha)
+    bad=deepcopy(receipt);bad["native_scan_image_frame"]["source_crop_pixels"][0]=1
+    with raises(ValueError,match="does not bind"):validate_table_receipt(bad,op,sha)
+    bad=deepcopy(receipt);bad["can_govern_truth"]=True
+    with raises(ValueError,match="receipt invalid"):validate_table_receipt(bad,op,sha)
+
 if __name__=="__main__":
-    for test in (test_merged_rows_and_aligned_glyphs,test_changed_pixels_and_ocr_disagreement_never_authority,test_exact_native_descender_baseline_and_map_hold,test_scan_deskew_invertible_source_shifts):
+    for test in (test_merged_rows_and_aligned_glyphs,test_changed_pixels_and_ocr_disagreement_never_authority,test_exact_native_descender_baseline_and_map_hold,test_scan_deskew_invertible_source_shifts,test_scan_two_axis_grid_preserves_every_pixel_and_row,test_native_scan_receipt_rejects_wrong_crop_and_authority):
         test(); print(test.__name__,"PASS")

@@ -64,7 +64,7 @@ def _state(mask, xb, y0, y1):
     return "AMBIGUOUS", ratio
 
 
-def discover_selected_grid(gray):
+def discover_selected_grid(gray, *, scan_rules=False):
     """Return source-space ruled bands and row-specific cell spans.
 
     Require a selected complete outer table. Full-width horizontal rules are
@@ -84,7 +84,19 @@ def discover_selected_grid(gray):
         raise ValueError("Unqualified dark or nonuniform table background.")
     threshold = min(170, int(background) - 55)
     mask = gray < threshold
-    ybands = _bounded_lines(mask, 1, .80)
+    if scan_rules:
+        # A raster rule can step between adjacent pixel rows even after
+        # reversible deskew. Require evidence over the actual full width
+        # of a narrow band, not one arbitrarily chosen center row.
+        strength=mask.mean(axis=1)
+        max_thickness=max(4,round(w*.004))
+        ybands=[r for r in _bands(np.flatnonzero(strength>=.45))
+                if r[1]-r[0]+1<=max_thickness
+                and np.any(mask[r[0]:r[1]+1],axis=0).mean()>=.80]
+        if not 2<=len(ybands)<=MAX_BANDS:
+            raise ValueError("Missing or incomplete scan rule bands.")
+    else:
+        ybands = _bounded_lines(mask, 1, .80)
     projected_x = _bounded_lines(mask, 0, .55)
     # Repeated vertically aligned text (e.g. centered item numbers) can have
     # high column pixel occupancy. A true common grid axis must form an
@@ -354,6 +366,50 @@ def deskew_ruled_scan(gray):
                 "baseline_projection_score":baseline[0],"corrected_projection_score":best[0],
                 "corrected_strong_row_count":best[1],"lost_source_ink":lost_ink,
                 "authority":"SOURCE_GEOMETRY_REVIEW_ONLY"}
+
+
+def discover_scan_grid(gray):
+    """Read one selected scan without discarding ink or interpolating pixels.
+
+    Preserve the existing inexpensive single-axis path. A genuinely skewed
+    two-axis scan can have row rules but no continuous vertical rules after
+    the first correction. Add a bounded white analysis margin and compose
+    integer row/column shears, retaining the exact inverse source mapping.
+    This is source navigation only, never a drawing-scale correction.
+    """
+    import numpy as np
+    try:
+        corrected, receipt = deskew_ruled_scan(gray)
+        return corrected, discover_selected_grid(corrected,scan_rules=True), receipt
+    except ValueError:
+        pass
+    h,w=gray.shape
+    padding=math.ceil(.02*max(h,w)/2)+3
+    if (h+2*padding)*(w+2*padding)>MAX_PIXELS or max(h,w)+2*padding>6000:
+        raise ValueError("Selected scan exceeds padded source-analysis budget.")
+    padded=np.pad(gray,((padding,padding),(padding,padding)),constant_values=255)
+    row_corrected,row=deskew_ruled_scan(padded)
+    transposed,col=deskew_ruled_scan(row_corrected.T.copy())
+    corrected=transposed.T.copy()
+    # Both steps preserve ink; additionally verify every original pixel by
+    # the composed integer inverse, including blank source pixels.
+    dy=np.asarray(row["column_y_shifts"],dtype=np.int32)
+    dx=np.asarray(col["column_y_shifts"],dtype=np.int32)
+    xs=np.arange(w,dtype=np.int32)+padding
+    for y in range(h):
+        ys=y+padding-dy[xs]
+        outx=xs-dx[ys]
+        if np.any(outx<0) or np.any(outx>=corrected.shape[1]) or not np.array_equal(corrected[ys,outx],gray[y]):
+            raise ValueError("Padded scan correction failed exact source-pixel round trip.")
+    grid=discover_selected_grid(corrected,scan_rules=True)
+    receipt={"schema":"scan-ruled-table-two-shear/v1",
+             "original_pixels_sha256":hashlib.sha256(gray.tobytes()).hexdigest(),
+             "analysis_pixels_sha256":hashlib.sha256(corrected.tobytes()).hexdigest(),
+             "original_width":w,"original_height":h,"width":corrected.shape[1],"height":corrected.shape[0],
+             "padding":padding,"row_shear":row,"column_shear_transposed":col,
+             "row_then_column_integer_inverse":True,"all_original_pixels_round_trip":True,
+             "lost_source_ink":0,"authority":"SOURCE_GEOMETRY_REVIEW_ONLY"}
+    return corrected,grid,receipt
 
 
 TABLE_FACT_TYPE="project.observation.ruled_table_source"

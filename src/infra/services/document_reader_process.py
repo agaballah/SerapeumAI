@@ -52,7 +52,8 @@ def _launch_source(work,timeout):
                 "SERAPEUM_RAPID_OCR_SOURCE_ARABIC_ASSET","SERAPEUM_RAPID_OCR_SOURCE_FONTS",
                 "SERAPEUM_RAPID_OCR_SOURCE_DIMENSION_ROWS","SERAPEUM_RAPID_OCR_SOURCE_STACKED_FRACTIONS",
                 "SERAPEUM_NUMERIC_GLYPH_SOURCE_FONTS"):
-        if route in ("image","pdf") and os.environ.get(key) and len(os.environ[key])<=8192:env[key]=os.environ[key]
+        if ((route in ("image","pdf") or (route in ("pdf_operation","raster_operation") and key=="TESSDATA_PREFIX"))
+                and os.environ.get(key) and len(os.environ[key])<=8192):env[key]=os.environ[key]
     opts={"cwd":str(work),"env":env,"stdin":subprocess.DEVNULL,"stdout":subprocess.DEVNULL,
           "stderr":subprocess.DEVNULL,"close_fds":True}
     if os.name=="nt":opts["creationflags"]=getattr(subprocess,"CREATE_NO_WINDOW",0)
