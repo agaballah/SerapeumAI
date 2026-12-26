@@ -8,6 +8,10 @@ from src.engine.extractors.pdf_resource_limits import check_source_size,check_pa
 
 MAX_OCR_CELLS=256
 MAX_OCR_SECONDS=43
+# Full native grayscale scan is decoded once under the existing PDF render
+# process budget; the selected source crop/grid remains capped at 12M.
+MAX_NATIVE_SCAN_PIXELS=40_000_000
+MAX_NATIVE_SCAN_EDGE=10_000
 
 
 def _native_scan_crop(pg,region,frame,manifest):
@@ -26,26 +30,40 @@ def _native_scan_crop(pg,region,frame,manifest):
     if len(objects)!=1 or objects[0].type!=pypdfium2.raw.FPDF_PAGEOBJ_IMAGE:
         return None,None
     image=objects[0];m=image.get_matrix();w,h=image.get_px_size()
-    if (not 0<w*h<=12_000_000 or max(w,h)>6000 or m.a<=0 or m.d<=0
+    if (not 0<w*h<=MAX_NATIVE_SCAN_PIXELS or max(w,h)>MAX_NATIVE_SCAN_EDGE or m.a<=0 or m.d<=0
             or abs(m.b)>1e-7 or abs(m.c)>1e-7):
         return None,None
     bounds=[m.e,m.f,m.e+m.a,m.f+m.d]
     if any(abs(x-y)>1.01 for x,y in zip(bounds,frame)):
         return None,None
-    bm=image.get_bitmap(render=False)
-    try:
-        if bm.mode!="L" or (bm.width,bm.height)!=(w,h):
-            return None,None
-        full=np.asarray(bm.to_pil(),dtype=np.uint8).copy()
-    finally:bm.close()
-    # A strict original monochrome image is a narrow qualified source class.
-    if full.ndim!=2 or np.any((full!=0)&(full!=255)):return None,None
     L=max(0,math.floor((region[0]-m.e)*w/m.a));R=min(w,math.ceil((region[2]-m.e)*w/m.a))
     T=max(0,math.floor((m.f+m.d-region[3])*h/m.d));B=min(h,math.ceil((m.f+m.d-region[1])*h/m.d))
-    if not 0<=L<R<=w or not 0<=T<B<=h:return None,None
-    crop=full[T:B,L:R].copy()
+    if not 0<=L<R<=w or not 0<=T<B<=h or (R-L)*(B-T)>12_000_000 or max(R-L,B-T)>6000:return None,None
+    bm=image.get_bitmap(render=False)
+    try:
+        if bm.mode not in ("L","BGR","RGB") or (bm.width,bm.height)!=(w,h):
+            return None,None
+        pil=bm.to_pil()
+        try:
+            full=np.asarray(pil,dtype=np.uint8)
+            if full.shape not in ((h,w),(h,w,3)):return None,None
+            gray=full if full.ndim==2 else full[:,:,0]
+            # Some exact monochrome CCITT sources are decoded by PDFium
+            # into three equal RGB channels. Qualify that case only on
+            # equality of every original sample, never color conversion.
+            hasher=hashlib.sha256()
+            for y in range(0,h,128):
+                block=gray[y:y+128]
+                if (full.ndim==3 and (not np.array_equal(block,full[y:y+128,:,1])
+                        or not np.array_equal(block,full[y:y+128,:,2]))):return None,None
+                if np.any((block!=0)&(block!=255)):return None,None
+                hasher.update(block.tobytes())
+            original_hash=hasher.hexdigest()
+            crop=gray[T:B,L:R].copy()
+        finally:pil.close()
+    finally:bm.close()
     return crop,{"schema":"pdf-single-native-bilevel-image/v1","image_width":w,"image_height":h,
-                 "image_bounds_user_points":bounds,"original_image_pixels_sha256":hashlib.sha256(full.tobytes()).hexdigest(),
+                 "image_bounds_user_points":bounds,"original_image_pixels_sha256":original_hash,
                  "source_crop_pixels":[L,T,R,B],"source_crop_pixels_sha256":hashlib.sha256(crop.tobytes()).hexdigest(),
                  "source_pixel_origin":"TOP_LEFT","native_image_only":True}
 
@@ -229,9 +247,10 @@ def validate_table_receipt(payload,op,expected_sha):
             raise ValueError("Invalid original embedded scan receipt.")
         iw,ih=img.get("image_width"),img.get("image_height")
         ib,cb=img.get("image_bounds_user_points"),img.get("source_crop_pixels")
-        if (type(iw) is not int or type(ih) is not int or not 0<iw*ih<=12_000_000 or max(iw,ih)>6000
+        if (type(iw) is not int or type(ih) is not int or not 0<iw*ih<=MAX_NATIVE_SCAN_PIXELS or max(iw,ih)>MAX_NATIVE_SCAN_EDGE
                 or not isinstance(ib,list) or len(ib)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) for v in ib)
-                or not 0<ib[2]-ib[0] or not 0<ib[3]-ib[1] or not box(cb,iw,ih)):
+                or not 0<ib[2]-ib[0] or not 0<ib[3]-ib[1] or not box(cb,iw,ih)
+                or (cb[2]-cb[0])*(cb[3]-cb[1])>12_000_000 or max(cb[2]-cb[0],cb[3]-cb[1])>6000):
             raise ValueError("Invalid embedded scan geometry.")
         page_box=payload.get("source_page_bbox")
         if not isinstance(page_box,list) or len(page_box)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) for v in page_box):

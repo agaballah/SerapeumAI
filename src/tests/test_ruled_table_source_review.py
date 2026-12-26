@@ -118,6 +118,8 @@ def test_native_scan_receipt_rejects_wrong_crop_and_authority():
     with raises(ValueError,match="does not bind"):validate_table_receipt(bad,op,sha)
     bad=deepcopy(receipt);bad["can_govern_truth"]=True
     with raises(ValueError,match="receipt invalid"):validate_table_receipt(bad,op,sha)
+    bad=deepcopy(receipt);bad["native_scan_image_frame"]["image_width"]=10000;bad["native_scan_image_frame"]["image_height"]=10000
+    with raises(ValueError,match="Invalid embedded scan geometry"):validate_table_receipt(bad,op,sha)
 
 if __name__=="__main__":
     for test in (test_merged_rows_and_aligned_glyphs,test_changed_pixels_and_ocr_disagreement_never_authority,test_exact_native_descender_baseline_and_map_hold,test_scan_deskew_invertible_source_shifts,test_scan_two_axis_grid_preserves_every_pixel_and_row,test_native_scan_receipt_rejects_wrong_crop_and_authority):
