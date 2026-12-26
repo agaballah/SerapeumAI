@@ -8,7 +8,7 @@ import hashlib
 import math
 from src.engine.extractors.base import ExtractionResult
 
-PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_reference_text","pdf_native_text_set","pdf_quote_crop","pdf_visual_region","pdf_sheet_ocr"}
+PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_reference_text","pdf_native_text_set","pdf_quote_crop","pdf_visual_region","pdf_sheet_ocr","pdf_ruled_table"}
 RASTER_EXTENSIONS={".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"}
 MAX_RASTER_PIXELS=32_000_000
 MAX_PIXEL_BYTES=3*MAX_RASTER_PIXELS
@@ -93,6 +93,12 @@ def validate_operation(route,op):
         from src.engine.extractors.local_ocr import validate_languages
         fields.add("language")
         validate_languages(op.get("language"))
+    if kind=="pdf_ruled_table":
+        from src.engine.extractors.local_ocr import validate_languages
+        fields.update(("region","language"));r=op.get("region")
+        validate_languages(op.get("language"))
+        if not isinstance(r,list) or len(r)!=4 or any(type(v) not in (int,float) or not math.isfinite(v) or abs(v)>100000 for v in r) or not (r[0]<r[2] and r[1]<r[3]):
+            raise ValueError("Invalid selected original PDF table region")
     if kind=="pdf_visual_region":
         fields.update(("region","rotation","psm","language"));r=op.get("region")
         import re
@@ -238,6 +244,9 @@ def review_source(route,path,context):
         elif kind=="pdf_sheet_ocr":
             from src.engine.extractors.pdf_sheet_ocr import read_sheet
             payload=read_sheet(path,sha,op)
+        elif kind=="pdf_ruled_table":
+            from src.engine.extractors.pdf_ruled_table import read_table
+            payload=read_table(path,sha,op)
         elif kind=="pdf_visual_region":
             from src.engine.extractors.pdf_visual_region import read_region
             payload,image=read_region(path,sha,op)

@@ -227,3 +227,15 @@ def inspect_selected_schedule(db,selection):
             "recommendations":["Review the native cells, matched labels and held occurrences on the original."],
             "provenance":[{"file_version_id":selection["file_version_id"],"source_sha256":r["source_sha256"],"page":selection["page"]}],
             "limitations":r["holds"],"supporting_only":True,"can_govern_truth":False,"tool_id":TOOL_ID,"tool_version":TOOL_VERSION}
+
+
+def inspect_selected_ruled_table(db,selection):
+    """Read the original selected ruled table, using the existing inspection skill."""
+    from src.application.services.ruled_table_source_review import review_current_pdf_table
+    r=review_current_pdf_table(db,selection)
+    return {"inspection_type":"selected_ruled_table_source","status":"review_only","findings":[r],
+            "recommendations":["Review the original source table, unconfirmed grid rules and any held cell readings."],
+            "provenance":[{"file_version_id":selection["file_version_id"],"source_sha256":r["source_sha256"],
+                           "page":selection["page"],"region_user_points":selection["region_user_points"]}],
+            "limitations":["Source cell reading only; native and OCR lanes remain separate. No contractual quantity, fact authority or engineering approval inferred."],
+            "supporting_only":True,"can_govern_truth":False,"tool_id":TOOL_ID,"tool_version":TOOL_VERSION}

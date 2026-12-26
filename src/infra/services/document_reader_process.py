@@ -367,6 +367,9 @@ def _validate_review_operation(work,req,result):
             finally:original.close()
         result.metadata["_pixels_rgb"]=raw
     elif pixels is not None or path.exists():raise ValueError("Unexpected review pixel payload")
+    if op["kind"]=="pdf_ruled_table":
+        from src.engine.extractors.pdf_ruled_table import validate_table_receipt
+        validate_table_receipt(payload,op,req["context"]["source_sha256"])
     if op["kind"]=="pdf_sheet_ocr":
         import math,re
         size=payload.get("render_size_px");frame=payload.get("page_bbox");lines=payload.get("lines")
