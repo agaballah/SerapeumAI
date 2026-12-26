@@ -607,6 +607,33 @@ def verified_inspector_archive(db,row):
         raise ValueError("Archived original missing or failed SHA-256 verification")
     return archive
 
+def resolve_intake_inspector_source(db,project_id,project_root,inventory,source_path,observed_sha):
+    """Open the exact current mounted intake row, never "latest basename".
+
+    A held/failed read may have an immutable archived original; an unsafe,
+    pending or changed live file must not silently open an older version.
+    """
+    from pathlib import Path
+    from src.application.services.project_intake import authorized_source
+    from src.infra.persistence.original_archive import sha256_file
+    if not db or db.project_id!=project_id or not project_root or Path(db.root_dir).parent.resolve()!=Path(project_root).resolve():
+        raise ValueError("Project changed. Reopen the intake list for this project.")
+    if not isinstance(source_path,str) or not isinstance(observed_sha,str) or not re.fullmatch(r"[0-9a-f]{64}",observed_sha):
+        raise ValueError("This source has no captured current version to inspect. Check its intake status.")
+    if not isinstance(inventory,dict) or inventory.get(source_path)!=observed_sha:
+        raise ValueError("File selection changed. Select its current intake row again.")
+    live=authorized_source(project_root,source_path)
+    if sha256_file(live)!=observed_sha:
+        raise ValueError("Source changed since intake. Sync Project before opening this current source.")
+    rows=db.execute("""SELECT v.file_version_id FROM file_versions v JOIN file_registry f ON f.file_id=v.file_id
+        JOIN documents d ON d.project_id=f.project_id AND d.abs_path=v.source_path AND d.file_hash=v.sha256
+        WHERE f.project_id=? AND v.source_path=? AND v.sha256=? LIMIT 2""",(project_id,source_path,observed_sha)).fetchall()
+    if len(rows)!=1:raise ValueError("The current version is not captured or is ambiguous. Wait for intake or review the file status.")
+    row=resolve_inspector_version(db,file_path=source_path,file_version_id=rows[0][0])
+    verified_inspector_archive(db,row)
+    return row
+
+
 class ArchivedPdfPageUnavailable(ValueError):
     pass
 
@@ -835,6 +862,16 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                     raw.append("HOLD: main story source identity mismatch.")
                     continue
                 raw.extend([f"--- {item['native_or_derivative_id']} | review only ---",_trim(json.dumps(record,ensure_ascii=False),10000),""])
+    if info.get("legacy_ppt_source"):
+        ppt=info["legacy_ppt_source"]
+        summaries.append(f"Original binary PPT: {ppt.get('active_slide_count',0)} logical slide references; {ppt.get('atom_count',0)} authored text atoms. Rendering, layout and masters/notes applicability held.")
+        entries=_query_rows(db,"SELECT native_or_derivative_id,raw_json,derivative_sha256 FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type='legacy_ppt_text_atom' ORDER BY ordinal LIMIT 100",(vid,run["run_id"]))
+        raw.append("Original binary PPT physical text atoms with source offsets, active/historical role (review only):")
+        for item in entries:
+            rec=_safe_json(item["raw_json"]) or {}
+            if item["derivative_sha256"]!=version["sha256"] or rec.get("source_sha256")!=version["sha256"]:
+                raw.append("HOLD: presentation atom source identity mismatch.");continue
+            raw.extend([f"--- {item['native_or_derivative_id']} | {rec.get('role')} ---",_trim(json.dumps(rec,ensure_ascii=False),10000),""])
     if info.get("pdf_embedded_3d_receipts"):
         for rec in info["pdf_embedded_3d_receipts"]:
             summaries.append("Embedded 3D evidence: "+json.dumps(rec,ensure_ascii=False))

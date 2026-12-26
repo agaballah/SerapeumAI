@@ -20,7 +20,7 @@ ROUTES={
     "pdf":{".pdf"},
     "image":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
     "word":{".docx",".odt"}, "excel":{".xlsx",".xlsm",".xls"},
-    "pptx":{".pptx"}, "dxf":{".dxf"}, "dgn":{".dgn"}, "p6":{".xer"},
+    "pptx":{".pptx"}, "ppt_legacy":{".ppt"}, "dxf":{".dxf"}, "dgn":{".dgn"}, "p6":{".xer"},
     "text":{".txt",".md",".log"}, "csv":{".csv",".tsv"},
     "json":{".json"}, "yaml":{".yaml",".yml"}, "xml":{".xml"},
 }
@@ -108,6 +108,31 @@ def allowed_record(route,record,context):
         return (typ=="document_review_result" and set(data)=={"source_sha256","operation","payload","pixels"}
                 and data["source_sha256"]==context["source_sha256"] and isinstance(data["operation"],dict)
                 and isinstance(data["payload"],dict) and (data["pixels"] is None or isinstance(data["pixels"],dict)))
+    if route=="ppt_legacy":
+        from src.engine.extractors.legacy_ppt_source import MAX_ATOM,HOLD,TEXT_TYPES,sha
+        if typ=="pdf_page":
+            meta=data.get("metadata")
+            return (type(data.get("page_no")) is int and data["page_no"]>0 and isinstance(data.get("text_content"),str)
+                    and isinstance(meta,dict) and meta.get("source_type")=="legacy_office_unverified"
+                    and meta.get("location_kind")=="native_ppt_slide_text" and meta.get("evidence_quality")==HOLD
+                    and meta.get("source_sha256")==context["source_sha256"] and meta.get("can_govern_project_fact") is False)
+        raw=data.get("raw")
+        if (typ!="native_reader_record" or data.get("run_id")!=context["run_id"] or data.get("record_type")!="legacy_ppt_text_atom"
+            or data.get("derivative_sha256")!=context["source_sha256"] or not isinstance(raw,dict)
+            or raw.get("source_sha256")!=context["source_sha256"] or raw.get("can_govern_project_fact") is not False
+            or type(data.get("ordinal")) is not int or data["ordinal"]<0
+            or type(raw.get("offset")) is not int or raw["offset"]<0
+            or data.get("native_or_derivative_id")!=f"ppt:text:{raw['offset']}"
+            or raw.get("record_type") not in TEXT_TYPES or not isinstance(raw.get("raw_hex"),str)
+            or len(raw["raw_hex"])>MAX_ATOM*2):return False
+        try:
+            payload=bytes.fromhex(raw["raw_hex"])
+            if len(payload)!=raw.get("byte_count") or sha(payload)!=raw.get("raw_sha256"):return False
+            if raw.get("status")==HOLD:
+                text=payload.decode("utf-16le" if raw["record_type"]==4000 else "latin1","strict")
+                return "\x00" not in text and text==raw.get("literal")
+            return raw.get("status")=="PPT_TEXT_ENCODING_HOLD" and raw.get("literal") is None
+        except (ValueError,UnicodeError):return False
     if route=="mpp_derivative":
         return (typ=="mspdi_record" and data.get("run_id")==context["run_id"] and data.get("source_kind")=="MPP_DERIVATIVE"
                 and type(data.get("ordinal")) is int and data["ordinal"]>=0 and data.get("record_kind") in {"project","task","relation","calendar","raw_xml_section","raw_xml_root"}
@@ -174,6 +199,9 @@ def read_source(route,path,context,include_appenders):
     if route in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation"):
         from src.workers.document_review_operations import review_source
         return review_source(route,path,context)
+    if route=="ppt_legacy":
+        from src.engine.extractors.legacy_ppt_source import extract_legacy_ppt
+        return extract_legacy_ppt(path,context)
     if route=="mpp_derivative":
         from src.engine.extractors.mpxj_wrapper import _result,derivative_identity_inventory
         result=_result(path,context,"MPP_DERIVATIVE",{"derivative_source_sha256":context["source_sha256"]})

@@ -125,8 +125,9 @@ def resolve_clause(db,global_db,project_id,target,standard_id,locator):
     clause=json.loads(raw or "{}")
     if clause.get("source_sha256")!=digest or not str(text).strip():
         raise ValueError("Clause lacks exact source binding")
-    from src.reference_service.native_reference_pages import verify_indexed_page
-    verify_indexed_page(archive,path,text,clause)
+    from src.reference_service.native_reference_pages import verify_indexed_clause
+    try:verify_indexed_clause(archive,meta["source_path"],path,text,clause)
+    except (OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:raise ValueError("Reference clause original verification unavailable.") from exc
     return {**{k:meta[k] for k in fields},"standard_id":standard_id,"locator":path,"clause_sha256":hashlib.sha256(text.encode("utf-8")).hexdigest(),
             "excerpt":text,"quality":clause.get("quality"),"authority":"ENGINEER_SELECTED_SOURCE_REVIEW_ONLY"}
 

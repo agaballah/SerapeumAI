@@ -502,28 +502,33 @@ class MainApp(ctk.CTk):
             threading.Thread(target=sample_resources,args=(db,project),daemon=True).start()
         self._safe_after(15000,self._poll_trial_resources)
 
-    def _export_trial_diagnostics(self):
+    def _export_trial_diagnostics(self, *, parent=None):
+        owner=parent if parent is not None else self
         from tkinter import filedialog
         from src.application.services.trial_diagnostics import export_report
         if not self.db or not self.active_project_id:
-            messagebox.showinfo("Trial diagnostics","Open a project first to export its diagnostics.",parent=self)
+            messagebox.showinfo("Trial diagnostics","Open a project first to export its diagnostics.",parent=owner)
             return
-        destination=filedialog.asksaveasfilename(parent=self,title="Save local, privacy-safe trial diagnostics",
+        selected_db,selected_project,selected_root=self.db,self.active_project_id,self.project_root
+        destination=filedialog.asksaveasfilename(parent=owner,title="Save local, privacy-safe trial diagnostics",
                     initialfile="SerapeumAI-Trial-Diagnostics.zip",defaultextension=".zip",
                     filetypes=[("ZIP report","*.zip")])
         if not destination:
             return
+        if self.db is not selected_db or self.active_project_id!=selected_project or self.project_root!=selected_root:
+            messagebox.showwarning("Trial diagnostics","Project changed. Reopen diagnostics for the active project.",parent=self)
+            return
         if self.project_root and Path(destination).resolve().is_relative_to(Path(self.project_root).resolve()):
-            messagebox.showerror("Trial diagnostics","Choose a new filename outside the project folder.",parent=self)
+            messagebox.showerror("Trial diagnostics","Choose a new filename outside the project folder.",parent=owner)
             return
         try:
             export_report(self.db,self.active_project_id,self._intake_readiness,destination,
                           assistant_status=self._runtime_status_code,initially_ready=self._initial_chat_ready)
         except Exception:
             logger.exception("Trial diagnostics export failed")
-            messagebox.showerror("Trial diagnostics","Could not save the report. Choose a new writable filename.",parent=self)
+            messagebox.showerror("Trial diagnostics","Could not save the report. Choose a new writable filename.",parent=owner)
             return
-        messagebox.showinfo("Trial diagnostics","Saved locally. Project contents, file paths and chat text are excluded. Review the ZIP before sharing.",parent=self)
+        messagebox.showinfo("Trial diagnostics","Saved locally. Project contents, file paths and chat text are excluded. Review the ZIP before sharing.",parent=owner)
 
     def _dismiss_inspector(self, _event=None):
         if not self._inspector_open:
@@ -903,7 +908,7 @@ class MainApp(ctk.CTk):
         except Exception as exc:
             messagebox.showerror("Restore blocked",str(exc),parent=self)
             return
-        if not messagebox.askyesno("Restore project",f"Restore the validated backup to its original location:\n{destination}\nExisting folders will not be overwritten. Continue?",parent=self):
+        if not messagebox.askyesno("Restore project",f"Restore the selected backup to its recorded original location:\n{destination}\nThe backup will be checked before restoration. Existing folders will not be overwritten. Continue?",parent=self):
             return
         self._backup_busy=True
         self._run_project_io("Validating and restoring backup",lambda:restore_backup(source,destination),
@@ -1031,11 +1036,48 @@ class MainApp(ctk.CTk):
         dlg.title("حالة قراءة ملفات المشروع" if ar else "Project file intake")
         dlg.geometry(f"{min(700, dlg.winfo_screenwidth()-60)}x{min(480, dlg.winfo_screenheight()-120)}")
         dlg.transient(self)
-        editor = ctk.CTkTextbox(dlg, wrap="word")
-        editor.pack(fill="both", expand=True, padx=12, pady=12)
+        dlg.controller=self  # File Inspector belongs to this mounted project.
+        ctk.CTkLabel(dlg,text="حدد ملفاً لعرض الأصل والاستخراج" if ar else "Select a file to inspect its original and extraction.",anchor="w").pack(fill="x",padx=12,pady=(8,0))
+        frame=ctk.CTkFrame(dlg)
+        frame.pack(fill="both",expand=True,padx=12,pady=8)
+        frame.grid_rowconfigure(0,weight=1);frame.grid_columnconfigure(0,weight=1)
+        editor=tk.Listbox(frame,selectmode="browse",exportselection=False,activestyle="none",
+                          font=Theme.FONT_SMALL,bg=Theme.BG_DARKER,fg=Theme.TEXT_OFFWHITE,
+                          selectbackground=Theme.SURFACE,selectforeground=Theme.TEXT_OFFWHITE,highlightthickness=0)
+        editor.grid(row=0,column=0,sticky="nsew")
+        vertical=tk.Scrollbar(frame,orient="vertical",command=editor.yview);vertical.grid(row=0,column=1,sticky="ns")
+        horizontal=tk.Scrollbar(frame,orient="horizontal",command=editor.xview);horizontal.grid(row=1,column=0,sticky="ew")
+        editor.configure(yscrollcommand=vertical.set,xscrollcommand=horizontal.set)
+        editor.bind("<Double-Button-1>",self._open_intake_selected_source)
         self._intake_files_editor = editor
-        ctk.CTkButton(dlg, text="إغلاق" if ar else "Close", command=dlg.destroy).pack(pady=(0, 12))
+        self._intake_file_rows = []
+        self._intake_display_lines = ()
+        ctk.CTkLabel(dlg,text="اكتمال القراءة ليس دقة المحتوى." if ar else "File status and record counts do not certify extraction accuracy.",wraplength=620,anchor="w").pack(fill="x",padx=12)
+        actions=ctk.CTkFrame(dlg,fg_color="transparent");actions.pack(fill="x",padx=12,pady=(4,12))
+        ctk.CTkButton(actions,text="عرض الملف المحدد" if ar else "Open selected file",command=self._open_intake_selected_source).pack(side="left",padx=(0,6))
+        ctk.CTkButton(actions,text="تصدير تقرير التشخيص" if ar else "Export trial diagnostics",command=lambda:self._export_trial_diagnostics(parent=dlg)).pack(side="left",padx=6)
+        ctk.CTkButton(actions,text="إغلاق" if ar else "Close",command=dlg.destroy,width=70).pack(side="right")
         self._update_intake_files_dialog()
+
+    def _open_intake_selected_source(self,_event=None):
+        dlg=self._intake_files_dialog
+        if dlg is None or not dlg.winfo_exists():return
+        selected=self._intake_files_editor.curselection()
+        rows=getattr(self,"_intake_file_rows",[])
+        if len(selected)!=1 or selected[0]>=len(rows) or rows[selected[0]] is None:
+            messagebox.showinfo("File intake","اختر ملفاً من القائمة." if self._shell_arabic else "Select an individual file in the intake list.",parent=dlg)
+            return
+        path,digest=rows[selected[0]]
+        from src.application.services.file_inspector_presentation import resolve_intake_inspector_source
+        from src.ui.panels.file_detail_panel import FileDetailPanel
+        try:
+            row=resolve_intake_inspector_source(self.db,self.active_project_id,self.project_root,
+                    (self._last_intake_result or {}).get("inventory",{}),path,digest)
+            panel=FileDetailPanel(dlg,self.db,file_path=row["source_path"],file_version_id=row["file_version_id"],project_id=self.active_project_id)
+            from src.application.services.raster_dimension_review import EXTENSIONS
+            if row["file_ext"].lower() in EXTENSIONS|{".pdf"}:panel.tabview.set("Original Source")
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+            messagebox.showwarning("Current source held",str(exc),parent=dlg)
 
     def _update_intake_files_dialog(self):
         if self._intake_files_dialog is None or not self._intake_files_dialog.winfo_exists():
@@ -1047,10 +1089,11 @@ class MainApp(ctk.CTk):
                      "partial":"قراءة جزئية", "review_required":"تحتاج مراجعة", "needs_visual":"تحتاج قراءة بصرية",
                      "unsupported":"غير مدعوم", "failed":"تعذّرت القراءة",
                      "building_facts":"جارٍ بناء الحقائق", "fact_review_required":"بناء الحقائق يحتاج مراجعة"}
-        lines = []
+        lines = [];rows=[]
+        inventory=(self._last_intake_result or {}).get("inventory",{})
         if readiness:
             for source in readiness.sources:
-                status = labels_ar[source.state] if ar else source.state.replace("_", " ")
+                status = labels_ar.get(source.state,source.state) if ar else source.state.replace("_", " ")
                 coverage=[]
                 if source.structure_unit=="DXF_LAYOUT_ENTITIES_VISITED":
                     coverage.append((f"عناصر الرسم المقروءة {source.structure_observed}/{source.structure_expected}" if ar
@@ -1065,15 +1108,25 @@ class MainApp(ctk.CTk):
                     coverage.append((f"حقول المصدر {score:.1f}%" if ar else f"source-field coverage {score:.1f}%"))
                 suffix=" ("+"; ".join(coverage)+")" if coverage else ""
                 lines.append(f"{status}: {os.path.relpath(source.path, self.project_root)}{suffix}")
-            lines.append("اكتمال المحتوى غير مقاس إلا بمرجع مستقل." if ar else
-                         "Recorded pages/entities and source-field coverage are not measured content accuracy.")
-        lines.extend((self._last_intake_result or {}).get("blocked", ()))
+                rows.append((source.path,inventory.get(source.path)))
+        for text in (self._last_intake_result or {}).get("blocked",()):
+            lines.append(str(text));rows.append(None)
         if not lines:
-            lines.append("مفيش ملفات متاحة للعرض." if ar else "No file states available.")
-        editor.configure(state="normal")
-        editor.delete("1.0", "end")
-        editor.insert("1.0", "\n".join(lines))
-        editor.configure(state="disabled")
+            lines.append("مفيش ملفات متاحة للعرض." if ar else "No file states available.");rows.append(None)
+        prior=getattr(self,"_intake_file_rows",[])
+        if tuple(lines)==getattr(self,"_intake_display_lines",()) and rows==prior:return
+        selection=editor.curselection()
+        token=prior[selection[0]] if len(selection)==1 and selection[0]<len(prior) else None
+        # A new version must be selected again; don't silently preserve a
+        # selection when the observed digest changed during intake.
+        scroll=editor.yview()[0]
+        editor.delete(0,"end")
+        editor.insert("end",*lines)
+        self._intake_file_rows=rows
+        self._intake_display_lines=tuple(lines)
+        if token is not None and token in rows:
+            editor.selection_set(rows.index(token))
+        editor.yview_moveto(scroll)
 
     def _show_intake_holds(self, _event=None):
         if not self.db:
@@ -1293,6 +1346,7 @@ class MainApp(ctk.CTk):
         if self._intake_files_dialog is not None and self._intake_files_dialog.winfo_exists():
             self._intake_files_dialog.destroy()
         self._intake_files_dialog = self._intake_files_editor = None
+        self._intake_file_rows = []
         if self._auto_after:
             self._safe_after_cancel(self._auto_after)
             self._auto_after = None

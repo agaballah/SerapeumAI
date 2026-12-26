@@ -15,7 +15,13 @@ import math
 import time
 from pathlib import Path
 from contextvars import ContextVar
-import pytesseract
+try:
+    import pytesseract
+except ImportError:
+    # The wrapper is only needed to locate the developer-source command.
+    # Installed builds use the pinned executable; non-OCR readers must
+    # remain available even if the optional source wrapper is missing.
+    pytesseract = None
 from src.infra.config.configuration_manager import get_config
 
 
@@ -49,7 +55,9 @@ def _ocr_runtime():
                 or not data.resolve().is_relative_to(root)):
             raise RuntimeError("App-local OCR executable or language data not installed")
         return executable.resolve(),data.resolve()
-    command=str(pytesseract.pytesseract.tesseract_cmd)
+    # This path already invokes the CLI directly, rather than using the
+    # wrapper. Keep its standard executable default in development only.
+    command=str(pytesseract.pytesseract.tesseract_cmd) if pytesseract is not None else "tesseract"
     found=shutil.which(command)
     if not found:
         raise RuntimeError("Local OCR executable not installed")
@@ -270,6 +278,17 @@ def recognize_image_candidates(image,lang,budget_seconds=75):
         except Exception as exc:
             info.update(status="UNAVAILABLE",reason=str(exc)[:200])
     return result
+
+
+def missing_runtime_hold(info):
+    """Retry only an explicit missing OCR prerequisite, not low accuracy,
+    unreadable artwork, malformed source, or ordinary review-only OCR."""
+    for hold in info.get("ocr_holds",[]):
+        reason=str(hold.get("reason","") if isinstance(hold,dict) else hold).casefold()
+        if any(marker in reason for marker in ("ocr executable not installed","ocr executable or language data not installed",
+                  "ocr language data not installed","ocr python wrapper not installed","ocr python wrapper is unavailable","tesseract not installed","tesseract is not installed","not in your path")):
+            return True
+    return False
 
 
 def ready():

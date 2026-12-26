@@ -243,6 +243,32 @@ def _compare_project(prior,current):
             add("CALENDAR_RECORD_CHANGED","Calendar UID "+uid,summarize(x),summarize(y),"OBSERVED_RECORDED_CHANGE")
     return issues
 
+def native_relation_presence(source):
+    """A literal MSPDI endpoint register, not professional schedule logic
+    screening. No inferred dates, driving links, exceptions or compliance."""
+    if source[4]!="MSPDI_SOURCE":raise ValueError("Exact original MSPDI records required.")
+    from collections import defaultdict
+    tasks=source[1];rels=source[2];incoming=defaultdict(list);outgoing=defaultdict(list);held_in=defaultdict(list);held_out=defaultdict(list);ordinal=defaultdict(int);links=[]
+    for i,r in enumerate(rels,1):
+        pred,succ=r.get("predecessor_uid"),r.get("successor_uid");ordinal[succ]+=1
+        local=pred in tasks and succ in tasks and pred!=succ and r.get("cross_project") in (None,"","0","false")
+        state="RECORDED_LOCAL_ENDPOINTS" if local else "HOLD_UNRESOLVED_ENDPOINT_OR_SCOPE"
+        if local:incoming[succ].append(i);outgoing[pred].append(i)
+        else:
+            if succ in tasks:held_in[succ].append(i)
+            if pred in tasks:held_out[pred].append(i)
+        links.append({"occurrence":i,"source_location":f"MSPDI Task UID {succ} / PredecessorLink {ordinal[succ]}","predecessor_uid":pred,"successor_uid":succ,"type_code":r.get("type_code"),"lag_raw":r.get("lag_raw"),"lag_format_code":r.get("lag_format_code"),"cross_project":r.get("cross_project"),"state":state})
+    def presence(known,held):
+        return "RECORDED_LOCAL_LINK" if known else "HOLD_UNRESOLVED_RECORDED_LINK" if held else "NO_RECORDED_LOCAL_LINK"
+    rows=[]
+    for uid,t in sorted(tasks.items()):
+        rows.append({"uid":uid,"location":f"MSPDI Task UID {uid}","name":t.get("name"),"summary_raw":t.get("summary"),"milestone_raw":(t.get("raw_fields") or {}).get("Milestone"),
+                     "predecessor_presence":presence(incoming[uid],held_in[uid]),"successor_presence":presence(outgoing[uid],held_out[uid]),
+                     "incoming_occurrences":incoming[uid],"outgoing_occurrences":outgoing[uid],"held_incoming":held_in[uid],"held_outgoing":held_out[uid]})
+    counts={key:dict(Counter(r[key] for r in rows)) for key in ("predecessor_presence","successor_presence")}
+    counts["recorded_relationships"]=dict(Counter(r["state"] for r in links))
+    return {"task_count":len(tasks),"relationship_count":len(rels),"counts":counts,"task_register":rows,"link_register":links,"professional_assessment":"NOT_ESTABLISHED","can_govern_truth":False,"scope_limits":["Absence of a recorded local endpoint is not a missing-logic defect or proof of a schedule error.","Activity type, allowable exceptions, delay, dates, driving relationships, calendar and critical path not assessed.","Select the applicable professional scheduling method and review actual source context before any judgement."]}
+
 def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
     current_only=schedule_current_intent(query)
     task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U05",intent="SCHEDULE_CURRENT_REVIEW" if current_only else "SCHEDULE_REVISION_COMPARISON",
@@ -260,8 +286,17 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
                 d=result["converted_record_counts"];n=result["native_record_counts"]
                 answer+=f"\nConverted review only: {d['calendar_records']} calendars, {d['total_slack_values']} TotalSlack values. Native total slack literals: {result['total_slack_source_disposition']['native_literal_count']}; duration format not captured for {result['native_duration_format_missing_count']} task records."
                 if result["derivative_only_calendar_ids"]:answer+=" Converted-only calendar IDs: "+", ".join(result["derivative_only_calendar_ids"])+"."
-            for x in result["issues"][:20]:answer+=f"\n{x['kind']} | {x['location']} | {x['classification']}"
-            if len(result["issues"])>20:answer+="\nFull register retained in saved review."
+            presence=result.get("native_relation_presence")
+            if presence:
+                counts=presence["counts"]
+                answer+="\nSource-only dependency presence: "+str(counts["predecessor_presence"].get("NO_RECORDED_LOCAL_LINK",0))+" activities have no recorded local predecessor; "+str(counts["successor_presence"].get("NO_RECORDED_LOCAL_LINK",0))+" have no recorded local successor. Select the applicable professional method before calling these defects."
+                answer+="\nExamples from exact source (all rows in the review workbook):"
+                for row in [t for t in presence["task_register"] if "NO_RECORDED_LOCAL_LINK" in (t["predecessor_presence"],t["successor_presence"])][:8]:
+                    answer+=f"\nUID {row['uid']} | {row['name']} | predecessor {row['predecessor_presence']} | successor {row['successor_presence']}"
+                answer+=f"\n{len(result['issues'])} separate recorded-field issues are retained in the saved review; not a critical-path result."
+            else:
+                for x in result["issues"][:20]:answer+=f"\n{x['kind']} | {x['location']} | {x['classification']}"
+                if len(result["issues"])>20:answer+="\nFull register retained in saved review."
             screen=result.get("selected_method_screening")
             if screen:
                 check=screen.get("observations") or {}
@@ -274,7 +309,7 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
                 else:answer+="\nSelected method screening held: "+str(check.get("reason",screen.get("reason","source not qualified")))
         response={"answer":answer,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,"engineering_work_run":w,
                 "citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"]} for x in items]}
-        if state=="PROPOSED" and (result.get("comparison_scope")=="CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE" or (result.get("selected_method_screening") or {}).get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1"):
+        if state=="PROPOSED" and (result.get("comparison_scope") in ("CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE","CURRENT_NATIVE_RELATION_PRESENCE") or (result.get("selected_method_screening") or {}).get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1"):
             from src.application.services.engineering_dossier import export_engineering_dossier
             try:response["artifact_receipt"]=export_engineering_dossier(db,global_db,project_id,task.run_id,project_output="Working")
             except (ValueError,TypeError,OSError,KeyError,ImportError) as exc:response["answer"]+="\nDraft export held: "+str(exc)
@@ -329,6 +364,12 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
                 from src.domain.facts.repository import FactRepository
                 FactRepository(db).save_facts(list(logic_facts(db,project_id,query,items[0],skill["observations"])))
             result["native_record_counts"]={"activities":len(after[1]),"relationships":len(after[2]),"calendars":len(after[3])}
+            if not logic_selected and skill is None and after[4]=="MSPDI_SOURCE":
+                register=native_relation_presence(after)
+                result["native_relation_presence"]=register
+                result["comparison_scope"]="CURRENT_NATIVE_RELATION_PRESENCE"
+                result["summary"]+=f" Independent source endpoint register: {register['task_count']} activity rows and {register['relationship_count']} authored relationship rows. Professional assessment not established."
+                if native_relation_presence(_read(db,c))!=register:raise ValueError("Native source relation presence changed during review.")
             if not logic_selected:result["summary"]+=f" {len(after[1])} recorded activities, {len(after[2])} relationships, {len(after[3])} calendars. No baseline variance or delay determined."
         elif after[4]=="XER":
             result["programme_identity_basis"]="MATCHING_NATIVE_GUID" if after[6] else "LOCAL_ID_AND_PATH_ONLY"

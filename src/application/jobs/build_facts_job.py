@@ -71,8 +71,12 @@ class BuildFactsJob(Job):
         for label,unit in sorted({(f.subject_id,f.unit) for f in facts}):
             group = current_numeric_assertion_group(db,self.project_id,label,unit)
             conflicts.extend(detect_and_store_conflicts(db,self.project_id,group))
+        from src.application.services.source_quantity_observations import build as build_written
+        row=db.execute("SELECT file_ext FROM file_versions WHERE file_version_id=?",(self.snapshot_id,)).fetchone()
+        written,coverage=(build_written(db,self.project_id,self.snapshot_id) if row and row[0].lower()==".pdf" else ([],{"status":"OUTSIDE_NATIVE_PDF_SCOPE"}))
+        FactRepository(db).save_facts(written)
         return {"source_assertion_v1":True,"source_assertion_count":len(facts),
-                "source_assertion_conflicts":len(conflicts)}
+                "source_assertion_conflicts":len(conflicts),"source_written_quantity_v1":True,"source_written_quantity_coverage":coverage}
 
     def run(self, context) -> Any:
         db = context["db"]

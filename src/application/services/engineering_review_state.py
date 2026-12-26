@@ -64,6 +64,11 @@ def validate_current_work(db,global_db,project_id,query,work):
         if work.get("reference_roles") and _review_method_role(procedure_status(db,global_db,project_id,"U01"))!=work["reference_roles"]["method"]:
             raise ValueError("Review method changed; run the review again before export.")
     elif journey=="U02":
+        from src.application.services.structured_register_review import METHOD as STRUCTURED_METHOD,validate_saved as validate_structured
+        if envelope.get("intent")==STRUCTURED_METHOD:return validate_structured(db,project_id,query,work)
+        if envelope.get("intent")=="LINKED_EVIDENCE_REVIEW":
+            from src.application.services.linked_evidence_review import validate_saved_review
+            return validate_saved_review(db,project_id,work)
         if envelope.get("intent")=="PDF_NATIVE_SCHEDULE_TAG_REVIEW":
             from src.application.services.drawing_schedule_review import validate_saved_review
             return validate_saved_review(db,project_id,work)
@@ -94,6 +99,8 @@ def validate_current_work(db,global_db,project_id,query,work):
                 raise ValueError("Saved explicit revision review scope or summary changed.")
             verify_revision_facts(db,project_id,query,result,inputs)
     elif journey=="U04":
+        from src.application.services.payment_basis_review import RULE as PAYMENT_RULE,validate_saved as validate_payment
+        if envelope.get("intent")==PAYMENT_RULE:return validate_payment(db,global_db,project_id,query,work)
         from src.application.services.quantity_register_review import METHOD as REGISTER_METHOD,validate_saved as validate_register
         if envelope.get("intent")==REGISTER_METHOD:return validate_register(db,project_id,query,work)
         from src.application.services.engineering_boq_workflow import _current_check,validate_saved_boq,validate_saved_boq_batch
@@ -142,6 +149,11 @@ def validate_current_work(db,global_db,project_id,query,work):
             screening=execute_selected_skill(db,global_db,project_id,source)
             if screening!=work["result"].get("selected_method_screening"):
                 raise ValueError("Selected schedule method screening changed.")
+            if work["result"].get("comparison_scope")=="CURRENT_NATIVE_RELATION_PRESENCE":
+                from src.application.services.engineering_schedule_workflow import native_relation_presence
+                if screening is not None or native_relation_presence(source)!=work["result"].get("native_relation_presence"):
+                    raise ValueError("Saved native relation presence or selected method changed.")
+            elif work["result"].get("native_relation_presence") is not None:raise ValueError("Programme source-only review classification changed.")
             if (screening or {}).get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1":
                 from src.application.services.authoritative_schedule_skill import verify_logic_facts,logic_summary,logic_limits
                 if (work["result"].get("comparison_scope")!="CURRENT_NATIVE_LOGIC_REVIEW"
@@ -191,6 +203,10 @@ def explicit_draft_approval_hold(work):
         return "Written dimension envelope is not measured net geometry or an approved quantity; approval held."
     if intent=="AVERAGE_END_AREA_US_CY_REVIEW_V1":
         return "Unadjusted worksheet review does not establish final surveyed or payment quantities; approval held."
+    if result.get("comparison_scope")=="CURRENT_NATIVE_RELATION_PRESENCE":
+        return "Native dependency presence is not a professional schedule logic assessment; approval held."
+    if intent=="LINKED_EVIDENCE_REVIEW":
+        return "Selected evidence and written arithmetic do not establish governing scope, physical quantities or compliance; approval held."
     if intent=="PDF_NATIVE_SCHEDULE_TAG_REVIEW":
         return "Selected schedule ID and tag agreement does not establish complete scope or physical element count; approval held."
     if intent=="PDF_NATIVE_VIEW_DIMENSION_CHAIN":
@@ -199,10 +215,14 @@ def explicit_draft_approval_hold(work):
         return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
     if intent in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1"):
         return "Source agreement does not establish as-built asset identity or operating acceptance; approval held."
+    if intent=="NATIVE_PROPOSAL_MEASUREMENT_PAYMENT_REVIEW_V1":
+        return "Issued tender quantities and selected payment basis do not establish actual accepted work or payable quantity; approval held."
     if intent=="IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1":
         return "Authored quantity comparison is not physical measurement or contractual scope equivalence; approval held."
     if intent=="EXPLICIT_WRITTEN_LIMIT_REVIEW_V1":
         return "Selected written numerical comparison is not an applicability, physical measurement or compliance decision; approval held."
+    if intent=="EXPLICIT_STRUCTURED_KEY_REVIEW_V1":
+        return "Exact register matching does not establish actual work or governing source; approval held."
     if intent=="EXPLICIT_PRIOR_CURRENT_NATIVE_TEXT_REVIEW_V1":
         return "Explicit native text comparison does not establish governing revision, visual equivalence or engineering impact; approval held."
     if intent=="BID_ADDENDUM_IMPACT":

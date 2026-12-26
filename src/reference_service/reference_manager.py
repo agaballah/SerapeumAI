@@ -186,11 +186,13 @@ class ReferenceManager:
                 clause=json.loads(row.get("clause_meta") or "{}")
                 if clause.get("source_sha256")!=digest or not row.get("path"):
                     continue
+                from src.reference_service.native_reference_pages import verify_indexed_clause
+                verify_indexed_clause(source,meta["source_path"],row["path"],row["text"],clause)
                 rows.append({**row,"edition":pinned["edition"],"source_sha256":pinned["source_sha256"],
                              "source_path":meta["source_path"],"file_version_id":meta.get("file_version_id"),"archive_path":str(source),"quality":clause.get("quality"),
                              "publisher":pinned["publisher"],"source_type":pinned["source_type"],"region":pinned["region"],
                              "applicability":"ENGINEER_SELECTED_REVIEW_ONLY","reference_status":"PROJECT_SELECTED_REVIEW_ONLY"})
-            except (ValueError,KeyError,OSError):
+            except (ValueError,KeyError,OSError,RuntimeError,TypeError,ImportError):
                 continue
         return rows
 

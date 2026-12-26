@@ -192,7 +192,11 @@ class ReviewOfficeArtifacts:
         def leaves(key,value):
             if isinstance(value,dict):
                 for k,v in value.items():
-                    if (packet.get("result") or {}).get("comparison_scope")=="SELECTED_NATIVE_DRAWING_SCHEDULE_REVIEW_V1" and k in ("row_register","other_enclosed_labels"):
+                    if (packet.get("result") or {}).get("comparison_scope")=="SELECTED_LINKED_EVIDENCE_REVIEW_V1" and k in ("source_receipt","source_observation_receipt","native_quote","original_native_span"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Exact original receipt retained in JSON dossier.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="SELECTED_LINKED_EVIDENCE_REVIEW_V1" and k in ("source_register","groups","arithmetic_checks","comparisons","candidate_relationships"):
+                        yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated evidence review worksheets and JSON dossier")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="SELECTED_NATIVE_DRAWING_SCHEDULE_REVIEW_V1" and k in ("row_register","other_enclosed_labels"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see Schedule register / Other labels and JSON dossier")
                     elif (packet.get("result") or {}).get("comparison_scope")=="NATIVE_DRAWING_VIEW_CHAIN_REVIEW_V1" and k in ("row_register","view_source_notes","chain_checks","held_chains"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated view Excel worksheets and complete JSON dossier")
@@ -204,6 +208,10 @@ class ReviewOfficeArtifacts:
                         yield cls._text(f"{key}.{k}"),cls._text("Optional visual week-band review — see dedicated Week-band review and Week anchors sheets and full JSON dossier.")
                     elif (packet.get("result") or {}).get("comparison_scope") in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1","IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1") and k in ("row_register","issues","unlisted_model_ids"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated COBie Excel register and exact JSON dossier")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="EXPLICIT_STRUCTURED_KEY_REVIEW_V1" and k in ("row_register","empty_rows","held_rows","right_only_column_values","date_checks"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Complete register in dedicated Excel worksheets and JSON dossier.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="CURRENT_NATIVE_RELATION_PRESENCE" and k in ("native_relation_presence","issues"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Exact dependency/field register retained in dedicated Excel sheets and JSON dossier.")
                     elif (packet.get("result") or {}).get("comparison_scope")=="CURRENT_NATIVE_LOGIC_REVIEW" and k in ("task_register","link_register","issues"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated Schedule logic Excel registers and full JSON dossier")
                     else:yield from leaves(f"{key}.{k}",v)
@@ -640,6 +648,62 @@ class ReviewOfficeArtifacts:
             if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(schedule_doc)).tables[0].rows]!=compact:raise ValueError("Drawing schedule note read-back mismatch.")
         programme=packet.get("result") or {}
         programme_doc=None
+        if programme.get("comparison_scope")=="EXPLICIT_STRUCTURED_KEY_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            data=[("Source key","Disposition","Left original row / values","Right original row / values","Literal same-name field checks")]
+            data.extend(tuple(cls._text(r[k]) for k in ("key","status","left","right","literal_checks")) for r in programme["row_register"])
+            loc=[("Source","Disposition","Logical row","Physical start","Physical end")]
+            for kind in ("empty_rows","held_rows"):
+                for side,entries in programme[kind].items():
+                    loc.extend((side,kind,*(str(v) for v in entry)) for entry in entries)
+            values=[("Right-only column","Authored value","Occurrences")]
+            for col,counts in programme["right_only_column_values"].items():
+                values.extend((col,v or "[empty]",str(n)) for v,n in sorted(counts.items()))
+            sheets=[("Key comparisons",data,(45,28,90,90,60)),("Unkeyed source rows",loc,(16,18,16,16,16)),("Right-only authored values",values,(30,60,16))]
+            if programme.get("calendar_date_review"):
+                fields=("key","left_field","right_field","left_row","right_row","left_literal","right_literal","calendar_days","status")
+                dates=[fields]+[tuple(cls._text(r[k]) for k in fields) for r in programme["calendar_date_review"]["date_checks"]]
+                sheets.append(("Written date checks",dates,(50,24,24,15,15,20,20,18,35)))
+            for name,rows,widths in sheets:
+                ws=book.create_sheet(name)
+                for i,row in enumerate(rows,1):
+                    for j,v in enumerate(row,1):
+                        if len(v)>32767:raise ValueError("Source value exceeds Excel cell budget; narrow the register.")
+                        c=ws.cell(i,j,v);c.data_type="s";c.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:c.fill=PatternFill("solid",fgColor="214761");c.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=24 if i==1 else 50
+                for j,width in enumerate(widths,1):ws.column_dimensions[get_column_letter(j)].width=width
+                ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[name]=rows
+        if programme.get("comparison_scope")=="CURRENT_NATIVE_RELATION_PRESENCE":
+            from openpyxl.utils import get_column_letter
+            native=programme["native_relation_presence"]
+            specifications=[
+                ("Dependency presence",("uid","name","location","summary_raw","milestone_raw","predecessor_presence","successor_presence","incoming_occurrences","outgoing_occurrences","held_incoming","held_outgoing"),native["task_register"],(12,55,32,18,18,39,39,24,24,24,24)),
+                ("Authored relationships",("occurrence","source_location","predecessor_uid","successor_uid","type_code","lag_raw","lag_format_code","cross_project","state"),native["link_register"],(14,52,20,20,16,16,18,18,40)),
+                ("Separate field issues",("kind","location","before","after","classification"),programme["issues"],(32,32,45,45,32))]
+            for name,cols,items,widths in specifications:
+                ws=book.create_sheet(name)
+                data=[tuple(cols)]+[tuple(cls._text(r.get(k,"")) for k in cols) for r in items]
+                for i,row in enumerate(data,1):
+                    for j,v in enumerate(row,1):
+                        c=ws.cell(i,j,v);c.data_type="s";c.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:c.fill=PatternFill("solid",fgColor="214761");c.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=24 if i==1 else 42
+                for j,width in enumerate(widths,1):ws.column_dimensions[get_column_letter(j)].width=width
+                ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[name]=data
+            small=Document();small.styles["Normal"].font.name="Calibri"
+            small.add_heading("Programme dependency presence — source review only",0)
+            counts=native["counts"]
+            small.add_paragraph(f"{native['task_count']} authored activities; {native['relationship_count']} authored dependencies.")
+            small.add_paragraph(f"{counts['predecessor_presence'].get('NO_RECORDED_LOCAL_LINK',0)} activities have no recorded local predecessor; {counts['successor_presence'].get('NO_RECORDED_LOCAL_LINK',0)} have no recorded local successor.")
+            small.add_paragraph("Professional method not established. Select applicable professional standard and review exceptions before considering these defects.")
+            for r in native["task_register"][:8]:small.add_paragraph(f"UID {r['uid']} | {r['name']} | {r['predecessor_presence']} | {r['successor_presence']}")
+            for e in packet["sources"]:small.add_paragraph(f"{Path(e['source_path']).name} | {e['source_sha256']}")
+            small.add_paragraph("Complete exact source register and separate field issues are in the companion Word/Excel/JSON review.")
+            for h in native["scope_limits"]:small.add_paragraph(h)
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);programme_doc=cls._zip_normalize(stream.getvalue())
+            if "Professional method not established." not in " ".join(p.text for p in Document(BytesIO(programme_doc)).paragraphs):raise ValueError("Source-only programme note read-back mismatch.")
+
         if programme.get("comparison_scope")=="cobie_space_exact_identity_review_v1":
             from openpyxl.utils import get_column_letter
             heading="COBie spaces";ws=book.create_sheet(heading)
@@ -816,6 +880,69 @@ class ReviewOfficeArtifacts:
             if len(programme["issues"])>8:small.add_paragraph("Additional issues in the complete register.")
             small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);programme_doc=cls._zip_normalize(stream.getvalue())
             if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(programme_doc)).tables[0].rows]!=items:raise ValueError("Programme summary read-back mismatch")
+        linked_doc=None
+        linked=packet.get("result") or {}
+        if linked.get("comparison_scope")=="SELECTED_LINKED_EVIDENCE_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            specifications=[
+                ("Evidence sources",["source_number","status","source_path","location","quote","classification","source_sha256"],linked["source_register"],[12,30,38,32,90,34,68]),
+                ("Evidence groups",["topic","review_question","sources","status"],linked["groups"],[32,78,22,44]),
+                ("Written arithmetic",["title","status","operation","operands","expected","computed","unit","difference","basis"],linked["arithmetic_checks"],[38,43,18,70,56,16,12,16,65]),
+                ("Literal differences",["title","status","left","right","authority_statement","basis"],linked["comparisons"],[36,40,55,55,55,60]),
+                ("Candidate relationships",["type","status","left","right","authority","link_id"],linked["candidate_relationships"],[45,24,60,60,60,65]),
+                ("Review holds",["hold"],[{"hold":x} for x in linked["holds"]],[100])]
+            for name,columns,items,widths in specifications:
+                ws=book.create_sheet(name);rows=[tuple(columns)]+[tuple(cls._text(x.get(k,"")) for k in columns) for x in items]
+                for i,row in enumerate(rows,1):
+                    for j,v in enumerate(row,1):
+                        c=ws.cell(i,j,v);c.data_type="s";c.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:c.fill=PatternFill("solid",fgColor="214761");c.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=24 if i==1 else 65
+                for j,width in enumerate(widths,1):ws.column_dimensions[get_column_letter(j)].width=width
+                ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[name]=rows
+            small=Document();small.styles["Normal"].font.name="Calibri"
+            small.add_heading("Linked engineering evidence — review only",0)
+            small.add_paragraph(linked["summary"])
+            small.add_paragraph("No scope precedence, physical quantity, payment or compliance certification.")
+            for e in linked["source_register"]:
+                if e["status"]=="HOLD":small.add_paragraph(f"Source {e['source_number']}: HELD — {e['reason']}")
+                else:
+                    small.add_paragraph(f"Source {e['source_number']}: {Path(e['source_path']).name} | {e['location']}")
+                    small.add_paragraph(e["quote"])
+            for c in linked["arithmetic_checks"]:
+                small.add_paragraph(c["title"]+": "+(c["computed"]+" "+c["unit"]+"; difference "+c["difference"] if c["status"]!="HOLD" else c["reason"]))
+            small.add_heading("Engineer review holds",1)
+            for h in linked["holds"]:small.add_paragraph(h)
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);linked_doc=cls._zip_normalize(stream.getvalue())
+            if linked["summary"] not in [p.text for p in Document(BytesIO(linked_doc)).paragraphs]:raise ValueError("Linked review note read-back mismatch.")
+        payment_doc=None
+        payment=packet.get("result") or {}
+        if payment.get("comparison_scope")=="NATIVE_PROPOSAL_MEASUREMENT_PAYMENT_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            cols=("item","code","section","description","authored_tender_quantity","authored_unit","review_normalized_quantity","review_unit","method_unit","actual_payable_quantity","payment_status")
+            records=[tuple(cols)]+[tuple("HELD — NOT MEASURED" if k=="actual_payable_quantity" and r.get(k) is None else cls._text(r.get(k,"")) for k in cols) for r in payment["row_register"]]
+            holdrows=[("Method / evidence requirement","Status")]+[(v,"REVIEW REQUIRED") for v in payment["method_steps"]]+[(payment["scope_difference"],"SCOPE HOLD")]+[(h,"MISSING OR UNVERIFIED") for h in payment["holds"]]
+            for sheet,rows,widths in (("Payment basis",records,(12,24,14,45,22,18,24,18,18,28,40)),("Payment controls",holdrows,(100,30))):
+                ws=book.create_sheet(sheet)
+                for i,row in enumerate(rows,1):
+                    for j,v in enumerate(row,1):
+                        c=ws.cell(i,j,v);c.data_type="s";c.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:c.fill=PatternFill("solid",fgColor="214761");c.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=25 if i==1 else 58
+                for j,width in enumerate(widths,1):ws.column_dimensions[get_column_letter(j)].width=width
+                ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[sheet]=rows
+            small=Document();small.styles["Normal"].font.name="Calibri"
+            small.add_heading("Measurement and payment basis — review only",0)
+            small.add_paragraph(payment["summary"]);small.add_paragraph(payment["scope_difference"])
+            for r in payment["row_register"]:
+                small.add_paragraph(f"Issued: {r['authored_tender_quantity']} {r['authored_unit']} | normalized for review: {r['review_normalized_quantity']} {r['review_unit']} | actual payable quantity: HELD.")
+            small.add_heading("Exact selected evidence",1)
+            for e in packet["sources"]:small.add_paragraph(f"{Path(e['source_path']).name} | {e['location']} | {e['quote']}")
+            for ref in packet["references"]:small.add_paragraph(f"{ref['code']} | edition {ref['edition']} | {ref['locator']}")
+            small.add_heading("Method and missing evidence",1)
+            for h in payment["method_steps"]+payment["holds"]:small.add_paragraph(h)
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);payment_doc=cls._zip_normalize(stream.getvalue())
+            if payment["summary"] not in [p.text for p in Document(BytesIO(payment_doc)).paragraphs]:raise ValueError("Payment draft read-back mismatch.")
         book.properties.creator="SerapeumAI";book.properties.title=title
         stream=BytesIO();book.save(stream);book.close()
         excel=cls._zip_normalize(stream.getvalue())
@@ -832,6 +959,8 @@ class ReviewOfficeArtifacts:
                     raise ValueError("Excel review read-back differs from saved evidence.")
         finally:check.close()
         results={"review.docx":word,"review.xlsx":excel}
+        if linked_doc is not None:results["linked_evidence_note.docx"]=linked_doc
+        if payment_doc is not None:results["payment_basis_note.docx"]=payment_doc
         if scope_doc is not None:results["scope_review.docx"]=scope_doc
         if concise is not None:results["bid_impact_note.docx"]=concise
         if dimension_doc is not None:results["dimension_chain_note.docx"]=dimension_doc

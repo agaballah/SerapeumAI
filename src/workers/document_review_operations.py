@@ -86,6 +86,9 @@ def validate_operation(route,op):
             if op["backend"]!="pdfium" or not isinstance(pages,list) or not 1<=len(pages)<=1000 or any(type(n) is not int or not 1<=n<=4096 for n in pages) or pages!=sorted(set(pages)) or op["page"]!=pages[0]:
                 raise ValueError("Invalid selected native bid pages")
         else:raise ValueError("Invalid native text operation mode")
+    if kind=="pdf_reference_text" and "backend" in op:
+        fields.add("backend")
+        if op["backend"] not in ("pdfium","pypdf"):raise ValueError("Invalid native reference backend")
     if kind=="pdf_sheet_ocr":
         from src.engine.extractors.local_ocr import validate_languages
         fields.add("language")
@@ -266,7 +269,7 @@ def review_source(route,path,context):
             payload=read_workbook_source(path,kind,op.get("sheet"),op.get("columns"))
         elif kind=="pdf_reference_text":
             from src.reference_service.native_reference_pages import _native_page_text
-            payload={"text":_native_page_text(path,page)}
+            payload={"text":_native_page_text(path,page,backend=op.get("backend","pdfium"))}
         elif kind=="pdf_words":
             import fitz
             from src.engine.extractors.pdf_written_anchor import MAX_WORDS,scaling_restriction

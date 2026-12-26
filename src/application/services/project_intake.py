@@ -133,6 +133,7 @@ class ProjectIntake:
         found, blocked = set(), []
         inventory, walk_failed = {}, False
         count = 0
+        ocr_ready = None
         def walk_error(exc):
             nonlocal walk_failed
             walk_failed = True
@@ -219,8 +220,26 @@ class ProjectIntake:
                         from src.engine.extractors.legacy_doc_fields import needs_main_story_backfill
                         prior=db.execute("SELECT er.status,er.diagnostics_json FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id WHERE fv.source_path=? AND fv.sha256=? ORDER BY er.rowid DESC LIMIT 1",(key,digest)).fetchone()
                         retry_doc_main=bool(prior and prior[0]=="PARTIAL" and needs_main_story_backfill(json.loads(prior[1] or "{}")))
+                    # Upgrade a previously archive-only legacy PPT once,
+                    # not accepted native or existing converted evidence.
+                    retry_ppt_raw=False
+                    if path.suffix.lower()==".ppt" and registered.get(key)==digest:
+                        from src.engine.extractors.legacy_ppt_source import needs_native_ppt_backfill
+                        prior=db.execute("SELECT er.status,er.diagnostics_json FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id WHERE fv.source_path=? AND fv.sha256=? ORDER BY er.rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        retry_ppt_raw=bool(prior and prior[0]=="PARTIAL" and needs_native_ppt_backfill(json.loads(prior[1] or "{}")))
+                    # An existing visual hold can become readable after
+                    # the local OCR runtime is repaired. Retry on first
+                    # observation or explicit Sync; never poll unchanged
+                    # known holds or re-run accepted extraction.
+                    retry_ocr = False
+                    if path.suffix.lower() in (".pdf",".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp") and registered.get(key)==digest:
+                        from src.engine.extractors.local_ocr import missing_runtime_hold,ready as local_ocr_ready
+                        prior=db.execute("SELECT er.status,er.diagnostics_json FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id WHERE fv.source_path=? AND fv.sha256=? ORDER BY er.rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        if prior and prior[0]=="PARTIAL" and missing_runtime_hold(json.loads(prior[1] or "{}")):
+                            if ocr_ready is None:ocr_ready=local_ocr_ready()
+                            retry_ocr=bool(ocr_ready)
                     retry_extract = (key, digest) in failed_extractions
-                    if registered.get(key) != digest or retry_native or retry_xer_raw or retry_dgn_raw or retry_doc_main or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
+                    if registered.get(key) != digest or retry_native or retry_xer_raw or retry_dgn_raw or retry_doc_main or retry_ppt_raw or retry_ocr or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
                         if stopped():
                             break
                         self.manager.submit(IngestFileJob(
@@ -269,8 +288,14 @@ class ProjectIntake:
                     version=data["snapshot_id"]
                     if status in ("PENDING","RUNNING"):
                         pending.add(version)
-                    elif status=="COMPLETED" and json.loads(result or "{}").get("source_assertion_v1"):
-                        accepted.add(version)
+                    elif status=="COMPLETED":
+                        payload=json.loads(result or "{}")
+                        if payload.get("source_assertion_v1") and payload.get("source_written_quantity_v1"):
+                            ext=db.execute("SELECT file_ext FROM file_versions WHERE file_version_id=?",(version,)).fetchone()
+                            latest=db.execute("SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version,)).fetchone()
+                            receipt=payload.get("source_written_quantity_coverage") or {}
+                            if ext and (ext[0].lower()!=".pdf" or latest and receipt.get("source_run_id")==latest[0]):
+                                accepted.add(version)
                     elif status in ("FAILED","CANCELLED"):
                         failed.add(version)
                 except (TypeError,ValueError,KeyError,AttributeError):
@@ -281,7 +306,7 @@ class ProjectIntake:
                 JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
                 WHERE d.project_id=? AND fv.file_ext IN ('.pdf','.docx','.txt','.md','.log')
                 AND (SELECT status FROM extraction_runs WHERE file_version_id=fv.file_version_id
-                     ORDER BY rowid DESC LIMIT 1)='SUCCESS'
+                     ORDER BY rowid DESC LIMIT 1) IN ('SUCCESS','PARTIAL')
                 """,(self.project_id,)):
                 if (stopped() or inventory.get(str(Path(path)))!=digest
                         or version in pending or version in accepted

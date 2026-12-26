@@ -119,36 +119,20 @@ class ValidationQueuePage(BasePage):
         self.lbl_count.configure(text=f"({len(self.tree.get_children())} items total)")
 
     def _on_approve(self):
-        # Implementation of certification logic
-        selected = self.tree.selection()
-        if not selected: return
-        
-        for item in selected:
-            vals = self.tree.item(item, "values")
-            id_val = vals[0]
-            domain = vals[2]
-            
-            if domain == 'LINK':
-                self.controller.db.execute("UPDATE links SET status = 'VALIDATED', validated_at = strftime('%s','now') WHERE link_id = ?", (id_val,))
-            else:
-                self.controller.db.execute("UPDATE facts SET status = 'VALIDATED', updated_at = strftime('%s','now') WHERE fact_id = ?", (id_val,))
-        
-        self.controller.db.commit()
+        from src.domain.facts.repository import FactRepository
+        repo=FactRepository(self.controller.db);held=0
+        for item in self.tree.selection():
+            vals=self.tree.item(item,"values")
+            ok=repo.update_link_status(vals[0],"VALIDATED") if vals[2]=="LINK" else repo.certify_fact(vals[0])
+            if not ok:held+=1
         self._load_queue()
+        if held:self.lbl_count.configure(text=f"{held} selection(s) held: source observations or candidate links require engineering review.")
 
     def _on_reject(self):
-        selected = self.tree.selection()
-        if not selected: return
-        
-        for item in selected:
-            vals = self.tree.item(item, "values")
-            id_val = vals[0]
-            domain = vals[2]
-            
-            if domain == 'LINK':
-                self.controller.db.execute("UPDATE links SET status = 'REJECTED' WHERE link_id = ?", (id_val,))
-            else:
-                self.controller.db.execute("UPDATE facts SET status = 'REJECTED' WHERE fact_id = ?", (id_val,))
-        
-        self.controller.db.commit()
+        from src.domain.facts.repository import FactRepository
+        repo=FactRepository(self.controller.db)
+        for item in self.tree.selection():
+            vals=self.tree.item(item,"values")
+            if vals[2]=="LINK":repo.update_link_status(vals[0],"REJECTED")
+            else:repo.reject_fact(vals[0])
         self._load_queue()

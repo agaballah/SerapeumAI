@@ -30,7 +30,7 @@ class FactRepository:
         if not existing:
             return False
 
-        if existing["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.mpp_native_schedule","project.observation.printed_programme_label","project.observation.cobie_space_reconciliation","project.observation.cobie_door_reconciliation","project.observation.explicit_revision_difference","project.observation.schedule_logic_screen","project.observation.written_requirement_value","project.observation.ifc_workbook_quantity_reconciliation","project.observation.written_drawing_dimension","project.observation.pdf_drawing_region","project.observation.pdf_visual_region","project.observation.drawing_note_reconciliation","project.observation.drawing_sheet_register","project.observation.drawing_view_register","project.observation.drawing_schedule_reconciliation") and status in ("VALIDATED","HUMAN_CERTIFIED"):
+        if existing["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.raster_visual_region","project.observation.mpp_native_schedule","project.observation.printed_programme_label","project.observation.cobie_space_reconciliation","project.observation.cobie_door_reconciliation","project.observation.explicit_revision_difference","project.observation.schedule_logic_screen","project.observation.written_requirement_value","project.observation.ifc_workbook_quantity_reconciliation","project.observation.written_drawing_dimension","project.observation.pdf_drawing_region","project.observation.pdf_visual_region","project.observation.drawing_note_reconciliation","project.observation.drawing_sheet_register","project.observation.drawing_view_register","project.observation.drawing_schedule_reconciliation","project.observation.written_quantity_occurrence","project.observation.native_statement") and status in ("VALIDATED","HUMAN_CERTIFIED"):
             # Exact source observation is not a settled payment entitlement.
             return False
         if status == FactStatus.HUMAN_CERTIFIED.value and existing["fact_type"] == "project.assertion.numeric":
@@ -138,12 +138,29 @@ class FactRepository:
                         (fact.fact_id, inp.file_version_id, json.dumps(inp.location), inp.input_kind)
                     )
 
+    def update_link_status(self, link_id: str, new_status: str) -> bool:
+        from src.domain.facts.models import LinkStatus
+        target=str(new_status).upper()
+        if target not in {s.value for s in LinkStatus}:raise ValueError("Unsupported link status")
+        row=self.db.execute("SELECT project_id,method_id,status FROM links WHERE link_id=?",(link_id,)).fetchone()
+        if not row or row["project_id"]!=self.db.project_id:return False
+        if row["method_id"]=="related_evidence_candidate.v1" and target!="REJECTED":return False
+        self.db.execute("UPDATE links SET status=?,validated_at=? WHERE link_id=?",(target,self.db._ts() if target=="VALIDATED" else None,link_id));self.db.commit()
+        return True
+
     def save_links(self, links: List[Link]):
         if not links:
             return
 
         with self.db.transaction():
             for link in links:
+                if link.method_id=="related_evidence_candidate.v1" and link.project_id!=self.db.project_id:raise ValueError("Link belongs to another project")
+                existing=self.db.execute("SELECT project_id,method_id,status FROM links WHERE link_id=?",(link.link_id,)).fetchone()
+                if existing and existing["project_id"]!=link.project_id:raise ValueError("Link identifier belongs to another project")
+                if link.method_id=="related_evidence_candidate.v1":
+                    if link.status.value!="CANDIDATE" or link.confidence_tier!="CANDIDATE":raise ValueError("Related evidence remains candidate-only.")
+                    if existing and (existing["method_id"]!=link.method_id or existing["status"]=="REJECTED"):continue
+                if existing and existing["method_id"]=="related_evidence_candidate.v1" and link.method_id!=existing["method_id"]:raise ValueError("Related evidence link cannot be overwritten.")
                 self.db.execute(
                     """
                     INSERT OR REPLACE INTO links 

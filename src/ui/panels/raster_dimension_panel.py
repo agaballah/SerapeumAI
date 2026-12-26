@@ -4,21 +4,23 @@ import tkinter as tk
 import customtkinter as ctk
 from PIL import ImageTk
 from src.application.services.raster_dimension_review import (
-    KIND,VALUE,read_raster_frame,region_evidence,
+    KIND,VALUE,read_raster_frame,region_evidence,save_visual_review,
 )
 
 class RasterDimensionPanel(ctk.CTkToplevel):
-    def __init__(self,parent,db,version,page,controller):
+    def __init__(self,parent,db,version,page,controller,*,visual_text=False):
         super().__init__(parent)
-        self.title("Check written dimension chain")
+        self.visual_text=visual_text
+        self.title("Review visible drawing text" if visual_text else "Check written dimension chain")
         self.geometry(f"{min(1250,self.winfo_screenwidth()-60)}x{min(850,self.winfo_screenheight()-100)}")
         self.db=db;self.version=version;self.page=page;self.controller=controller
         self.image,self.row,self.meta,_=read_raster_frame(db,version["file_version_id"],page,current=True)
         self.picks=[];self.pending=None;self.start=None;self.scale=.25;self.rotation=0
         self.protocol("WM_DELETE_WINDOW",self._close)
         bar=ctk.CTkFrame(self);bar.pack(fill="x",padx=8,pady=5)
-        ctk.CTkLabel(bar,text="Select overall label first, then each segment in source order.").pack(side="left",padx=5)
-        self.axis=ctk.CTkOptionMenu(bar,values=["horizontal","vertical"]);self.axis.pack(side="left",padx=5)
+        ctk.CTkLabel(bar,text="Select a visible label or note. Transcribe only what you can read." if visual_text else "Select overall label first, then each segment in source order.").pack(side="left",padx=5)
+        self.axis=ctk.CTkOptionMenu(bar,values=["horizontal","vertical"])
+        if not visual_text:self.axis.pack(side="left",padx=5)
         ctk.CTkButton(bar,text="Zoom −",width=70,command=lambda:self._zoom(.75)).pack(side="left",padx=4)
         ctk.CTkButton(bar,text="Zoom +",width=70,command=lambda:self._zoom(1.4)).pack(side="left",padx=4)
         body=ctk.CTkFrame(self);body.pack(fill="both",expand=True,padx=8)
@@ -33,16 +35,18 @@ class RasterDimensionPanel(ctk.CTkToplevel):
         self.canvas.bind("<ButtonPress-1>",self._down);self.canvas.bind("<B1-Motion>",self._drag);self.canvas.bind("<ButtonRelease-1>",self._up)
         side=ctk.CTkFrame(body,width=330);side.grid(row=0,column=1,sticky="ns",padx=8)
         ctk.CTkLabel(side,text="Exact label crop").pack(pady=4)
-        self.crop_label=ctk.CTkLabel(side,text="Drag around one written number");self.crop_label.pack(pady=5)
+        self.crop_label=ctk.CTkLabel(side,text="Drag around visible text" if visual_text else "Drag around one written number");self.crop_label.pack(pady=5)
         ctk.CTkButton(side,text="Rotate crop (display only)",command=self._rotate).pack(pady=4)
         self.ocr=ctk.CTkLabel(side,text="OCR observations (not approved)",wraplength=310,justify="left");self.ocr.pack(padx=6,pady=4)
-        self.entry=ctk.CTkEntry(side,placeholder_text="Transcribe visible number");self.entry.pack(fill="x",padx=8,pady=5)
-        self.add=ctk.CTkButton(side,text="Keep selected label",command=self._keep,state="disabled");self.add.pack(fill="x",padx=8,pady=3)
-        ctk.CTkButton(side,text="Undo last label",command=self._undo).pack(fill="x",padx=8,pady=3)
+        self.entry=ctk.CTkEntry(side,placeholder_text="Transcribe exact visible text" if visual_text else "Transcribe visible number");self.entry.pack(fill="x",padx=8,pady=5)
+        self.add=ctk.CTkButton(side,text="Save source observation" if visual_text else "Keep selected label",command=self._keep,state="disabled");self.add.pack(fill="x",padx=8,pady=3)
+        if not visual_text:ctk.CTkButton(side,text="Undo last label",command=self._undo).pack(fill="x",padx=8,pady=3)
         self.selected=ctk.CTkTextbox(side,height=170,width=310);self.selected.pack(fill="both",expand=True,padx=8,pady=5)
-        self.confirm=ctk.CTkCheckBox(side,text="I confirm chain spans the same extent");self.confirm.pack(pady=5,padx=5)
-        ctk.CTkButton(side,text="Check arithmetic and save draft",command=self._run).pack(fill="x",padx=8,pady=6)
-        self.status=ctk.CTkLabel(self,text="Drawing units are not inferred; read the original. No measured quantities.",wraplength=1000,justify="left")
+        self.confirm=ctk.CTkCheckBox(side,text="I confirm chain spans the same extent")
+        if not visual_text:
+            self.confirm.pack(pady=5,padx=5)
+            ctk.CTkButton(side,text="Check arithmetic and save draft",command=self._run).pack(fill="x",padx=8,pady=6)
+        self.status=ctk.CTkLabel(self,text="Saved observations are review-only, not approved facts." if visual_text else "Drawing units are not inferred; read the original. No measured quantities.",wraplength=1000,justify="left")
         self.status.pack(fill="x",padx=10,pady=8)
         self._redraw()
 
@@ -82,10 +86,14 @@ class RasterDimensionPanel(ctk.CTkToplevel):
         try:
             self.pending=region_evidence(self.image,self.row,self.meta,self.page,box)
             self.rotation=0;self._show_crop()
-            readings=[f"{r['pass']}: {r['text']}" for r in self.pending[1]["ocr_readings"] if r["text"]]
-            self.ocr.configure(text="OCR review only:\n"+("\n".join(readings[:8]) or "No stored OCR reading; inspect pixels."))
+            observations=self.pending[1]["ocr_readings"]
+            primary=next((r["text"] for r in observations if r["pass"]=="PRIMARY"),"")
+            readings=["PRIMARY: "+(primary or "No reading")]
+            readings.extend(f"{r['pass']}: {r['text']}" for r in observations if r["pass"]!="PRIMARY" and r["text"])
+            if len(readings)>8:readings=readings[:8]+["Additional unverified passes retained in source evidence."]
+            self.ocr.configure(text="OCR review only:\n"+"\n".join(readings))
             self.add.configure(state="normal")
-            self.status.configure(text="Read the exact crop. If illegible, do not invent a number.")
+            self.status.configure(text="Read the exact crop. If illegible, leave unresolved.")
         except (ValueError,RuntimeError,OSError,KeyError) as exc:self.status.configure(text=str(exc))
         self._redraw()
 
@@ -100,6 +108,21 @@ class RasterDimensionPanel(ctk.CTkToplevel):
 
     def _keep(self):
         value=self.entry.get().strip()
+        if self.visual_text:
+            if getattr(self.controller,"db",None) is not self.db or getattr(self.controller,"active_project_id",None)!=self.version["registry_project_id"]:
+                self.status.configure(text="Active project changed or unavailable. Reopen drawing from Project Files.");return
+            if not self.pending or not value:
+                self.status.configure(text="Select a crop and enter exact visible wording.");return
+            try:
+                receipt=self.pending[1]
+                fid=save_visual_review(self.db,receipt,value)
+                self.picks.append({"bbox_px":receipt["bbox_px"],"literal":value,"fact_id":fid})
+                self.pending[0].close();self.pending=None;self.add.configure(state="disabled")
+                self.selected.insert("end",value+" | saved for review\n")
+                self.status.configure(text="Source observation saved for review in Project Facts. No governing conclusion.")
+                self._redraw()
+            except (ValueError,RuntimeError,OSError,KeyError,TypeError) as exc:self.status.configure(text=str(exc))
+            return
         if not self.pending or not VALUE.fullmatch(value):
             self.status.configure(text="Enter only the visible positive written number.");return
         receipt=self.pending[1];box=receipt["bbox_px"]

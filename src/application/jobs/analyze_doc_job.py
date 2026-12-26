@@ -5,10 +5,17 @@ from src.application.jobs.job_base import Job, RuntimeNotReady
 from src.analysis_engine.page_analysis import PageAnalyzer
 from src.infra.adapters.llm_service import LLMService
 from src.infra.config.configuration_manager import get_config
-from src.infra.services.runtime_setup_service import LocalRuntimeSetupService
 from src.infra.adapters.cancellation import CancellationError
 
 logger = logging.getLogger(__name__)
+
+
+def LocalRuntimeSetupService(config):
+    """Resolve the optional model runtime only when an analysis job runs.
+    Keep the ordinary ingestion handlers importable and preserve the
+    existing injectable runtime-service constructor seam."""
+    from src.infra.services.runtime_setup_service import LocalRuntimeSetupService as service
+    return service(config)
 
 class AnalyzeDocJob(Job):
     """

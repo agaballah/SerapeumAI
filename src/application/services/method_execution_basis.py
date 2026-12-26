@@ -25,6 +25,11 @@ def capture(db,global_db,project_id,journey,method_descriptor,route_authority):
 
 def verify(db,global_db,project_id,envelope):
     old=envelope.get("method_execution_basis")
-    if old is None:return # pre-existing saved records retain their original gates
+    selected=envelope.get("method_selection_authority")
+    if envelope.get("contract_version")==2 and any(t.get("stage")=="EVIDENCE_BOUND" for t in envelope.get("transitions",[])) and (old is None or selected is None):
+        raise ValueError("Required method-selection or execution authority receipt is missing; regenerate.")
+    if old is None:return # legacy records and earlier held requests retain their original gates
+    if selected is not None and selected!={k:old.get(k) for k in ("internal_template_sha256","selection_state","selected_sources")}:
+        raise ValueError("Recorded source authority differs from the method selected at request start; regenerate.")
     now=capture(db,global_db,project_id,envelope["journey"],envelope.get("method"),envelope.get("method_authority"))
     if old!=now:raise ValueError("Review method changed: current professional method basis or exact selected source differs; regenerate.")

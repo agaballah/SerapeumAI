@@ -229,10 +229,10 @@ class SettingsDialog(tk.Toplevel):
 
     def _test_lm_studio(self):
         try:
-            import requests
+            from src.infra.services.local_http import local_get
 
             url = self.lm_studio_url.get()
-            response = requests.get(f"{url}/api/v1/models", timeout=3)
+            response = local_get(f"{url}/api/v1/models", timeout=3)
             response.raise_for_status()
 
             models = response.json()

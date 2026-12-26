@@ -97,6 +97,59 @@ def get_region(db,version_id,page,box,*,current=False):
     try:return region_evidence(image,row,meta,page,box)
     finally:image.close()
 
+VISUAL_FACT_TYPE="project.observation.raster_visual_region"
+VISUAL_METHOD="engineer_selected_raster_literal.v1"
+
+
+def _visual_fact(db,row,receipt,literal):
+    if not isinstance(literal,str) or not literal.strip() or len(literal)>4096 or any(ord(c)<32 and c not in "\n\r\t" for c in literal):
+        raise ValueError("Enter the exact visible text; leave an illegible region unresolved.")
+    loc={"source_file":row["source_path"],"source_type":row["file_ext"],"page_or_slide":receipt["page_no"],
+         "location_label":f"Image frame {receipt['page_no']} original pixels {receipt['bbox_px']}",
+         "snippet":literal,"raster_region_receipt":receipt}
+    value={"engineer_selected_literal":literal,"ocr_reading":" | ".join(r["text"] for r in receipt["ocr_readings"] if r["text"]),"authority":"SOURCE_REVIEW_ONLY"}
+    fid="fact_raster_visual_"+_digest([db.project_id,loc,value])
+    return Fact(fid,db.project_id,VISUAL_FACT_TYPE,"raster_visual_region",fid,
+                {"file_version_id":receipt["file_version_id"]},{"authority":"SOURCE_OBSERVATION_REVIEW_ONLY"},
+                ValueType.JSON,value,None,FactStatus.CANDIDATE,1.0,VISUAL_METHOD,
+                [FactInput(receipt["file_version_id"],loc,"deterministic")],db._ts(),db._ts())
+
+
+def save_visual_review(db,receipt,literal):
+    """Persist an explicitly transcribed original region, never the OCR guess."""
+    try:
+        vid,page,box=receipt["file_version_id"],receipt["page_no"],receipt["bbox_px"]
+    except (KeyError,TypeError):raise ValueError("Select an exact source crop first.")
+    crop,actual=get_region(db,vid,page,box,current=True)
+    crop.close()
+    if actual!=receipt:raise ValueError("Original crop or OCR receipt changed; select again.")
+    row=resolve_inspector_version(db,file_version_id=vid)
+    fact=_visual_fact(db,row,actual,literal)
+    FactRepository(db).save_facts([fact])
+    return fact.fact_id
+
+
+def review_visual_fact(db,fact,result):
+    try:
+        if fact["status"]!="CANDIDATE" or fact["method_id"]!=VISUAL_METHOD or len(result["sources"])!=1:
+            raise ValueError("Current candidate required.")
+        source=result["sources"][0];loc=source["location"];receipt=loc["raster_region_receipt"]
+        if not source["verified_archive"] or not source["is_current"]:raise ValueError("Source is not current.")
+        crop,actual=get_region(db,source["file_version_id"],source["page_no"],receipt["bbox_px"],current=True)
+        crop.close()
+        row=resolve_inspector_version(db,file_version_id=source["file_version_id"])
+        expected=_visual_fact(db,row,actual,loc["snippet"])
+        if actual!=receipt or expected.fact_id!=fact["fact_id"] or expected.value!=json.loads(fact["value_json"]) or expected.inputs[0].location!=loc:
+            raise ValueError("Saved visual transcription changed.")
+        result.update(status="REVIEW_ONLY",reason="EXACT_RASTER_VISUAL_OBSERVATION",unique_matching_hashes=1,
+                      matches=[{"relation":"SELECTED_RASTER_PIXELS","source_path":source["source_path"],
+                                "file_version_id":source["file_version_id"],"page_no":source["page_no"],
+                                "location_label":loc["location_label"],"literal":loc["snippet"]}])
+    except (ValueError,KeyError,TypeError,OSError,RuntimeError,ImportError):
+        result["reason"]="RASTER_VISUAL_SOURCE_OR_TRANSCRIPTION_CHANGED"
+    return result
+
+
 def _parse(selection):
     if not isinstance(selection,dict) or set(selection)!={"kind","file_version_id","page_no","axis","overall","segments","same_extent_confirmed"} or selection["kind"]!=KIND:
         raise ValueError("Select one exact raster dimension chain.")

@@ -439,7 +439,8 @@ _REVIEW_PAIR=re.compile(r'^\s*(?:compare|check|reconcile|review)\s+(?:the\s+)?(?
 _REVIEW_PAIR_AR=re.compile(r'^\s*(?:قارن|راجع|طابق)\s+(?:غرف|فراغات|أبواب|ابواب)\s+(?:COBie\s+)?(?:في|من)\s+"([^"\r\n]+\.xlsx)"\s+(?:مع|بـ)\s+(?:موديل\s+|نموذج\s+)?(?:IFC\s+)?"([^"\r\n]+\.ifc)"\s*[.!؟]?\s*$',re.I)
 _QUANTITY_QUESTION=re.compile(r'^\s*(?:compare|check|reconcile|review)\s+(?:the\s+)?(?:recorded|authored|saved)\s+(?:room\s+areas|space\s+areas|quantities|quantity\s+register)\s+(?:in|from)\s+"(?P<book>[^"\r\n]+\.xlsx)"\s+(?:with|against)\s+(?:the\s+)?(?:IFC\s+(?:model\s+)?)?"(?P<model>[^"\r\n]+\.ifc)"[.?!]?\s*$',re.I)
 _QUANTITY_SELECTED=re.compile(r'^\s*(?:compare|check|reconcile|review)\s+(?:the\s+)?(?:recorded|authored)\s+(?:quantities|room\s+areas|space\s+areas)\s+in\s+"(?P<book>[^"\r\n]+\.xlsx)"\s+(?:on\s+)?sheet\s+"(?P<sheet>[^"\r\n]+)"\s+using\s+IDs?\s+"(?P<id>[^"\r\n]+)"\s+and\s+values?\s+"(?P<value>[^"\r\n]+)"\s*,?\s+unit\s+(?:from|at)\s+"(?P<unitsheet>[^"\r\n]+)"\s+(?:cell\s+)?(?P<unitcell>[A-Z]{1,3}[1-9][0-9]{0,5})\s+(?:with|against)\s+(?P<class>Ifc[A-Za-z0-9]+)\s+in\s+"(?P<model>[^"\r\n]+\.ifc)"\s+(?:using|set)\s+"(?P<set>[^"\r\n]+)"\s*(?:/|quantity)\s*"(?P<qty>[^"\r\n]+)"\s*,?\s+(?:with\s+)?tolerance\s+(?P<tol>[0-9]+(?:\.[0-9]+)?)\s+SI[.?!]?\s*$',re.I)
-_CAPABILITIES=re.compile(r'^\s*(?:what\s+(?:can|could)\s+you\s+(?:check|review|do|read)(?:\s+(?:from|with|in)\s+(?:these|the|my)\s+(?:files|documents|project))?|(?:show|list)\s+(?:the\s+)?(?:available|supported)\s+(?:review\s+)?(?:tasks|capabilities|reviews)|what\s+is\s+(?:the\s+)?(?:project\s+)?scope(?:\s+of\s+work)?|(?:إيه|ايه|ما)\s+(?:اللي|الذى|الذي)\s+(?:تقدر|يمكنك)\s+(?:تراجعه|مراجعته|تعمله))(?:[.?!؟])?\s*$',re.I)
+_STRUCTURED_PAIR=re.compile(r'^\s*(?:compare|check|reconcile|review)\s+(?:the\s+)?(?:(?:records|registers|tables)\s+(?:in|from)\s+)?"(?P<left>[^"\r\n]+\.(?:csv|tsv))"\s+(?:with|against|and)\s+"(?P<right>[^"\r\n]+\.(?:csv|tsv))"(?:\s+(?:by|using(?:\s+(?:the\s+)?keys?)?)\s+(?P<keys>[^\r\n]+?))?[.?!]?\s*$',re.I)
+_CAPABILITIES=re.compile(r'^\s*(?:what\s+(?:can|could)\s+you\s+(?:check|review|do|read)(?:\s+(?:from|with|in)\s+(?:these|the|my)\s+(?:files|documents|project))?|(?:show|list)\s+(?:the\s+)?(?:available|supported)\s+(?:review\s+)?(?:tasks|capabilities|reviews|tools|workflows|skills)|what\s+is\s+(?:the\s+)?(?:project\s+)?scope(?:\s+of\s+work)?|(?:إيه|ايه|ما)\s+(?:اللي|الذى|الذي)\s+(?:تقدر|يمكنك)\s+(?:تراجعه|مراجعته|تعمله))(?:[.?!؟])?\s*$',re.I)
 
 
 def _exact_review_files(db,project,selectors):
@@ -496,26 +497,116 @@ def _quantity_options(db,query,book,model):
     r=_clarify(query,answer,answer);r["selection_options"]=options;return r
 
 
-def _review_guidance(db,project,query):
-    rows=_sources(db,project,{"ifc","xlsx","xer","mpp","xml","pdf","docx","txt","png","jpg","jpeg","tif","tiff"})
-    by={}
-    for r in rows:by.setdefault(str(r["file_ext"]).lstrip(".").casefold(),[]).append(r["name"])
-    items=[]
-    if by.get("xlsx") and by.get("ifc"):
-        items.append("Compare selected workbook room/door identities or recorded quantities against the exact IFC model (specify files; unit, scope and tolerance required for quantity comparison).")
-        if len(by["xlsx"])==len(by["ifc"])==1:
-            items.append(f'Example: Compare the COBie rooms in "{by["xlsx"][0]}" with "{by["ifc"][0]}" and show discrepancies.')
-    if any(by.get(t) for t in ("xer","mpp","xml")):items.append("Review a selected native programme's recorded activities and dependencies; no inferred critical path or float.")
-    if by.get("pdf") and by.get("xml"):items.append("Compare a selected printed programme PDF page with its native XML programme.")
-    if len(by.get("pdf",[]))+len(by.get("docx",[]))+len(by.get("txt",[]))>=2:items.append("Compare separately named prior/current native document issues; explicitly select both.")
-    if by.get("pdf") or any(by.get(t) for t in ("png","jpg","jpeg","tif","tiff")):items.append("Open a drawing in File Inspector to select written dimensions or qualified geometry.")
+def _structured_selection(db,project,query,match):
+    """Reuse U02 and verify the original headers for missing key guidance.
+    The engineer chooses identity columns; no inferred matching semantics."""
+    from src.application.services.structured_register_review import _load,_selection
+    names=(match["left"],match["right"])
+    selectors=tuple((name,name.rsplit(".",1)[1].casefold()) for name in names)
+    rows=_exact_review_files(db,project,selectors)
+    if rows[0]["file_version_id"]==rows[1]["file_version_id"]:raise ValueError("Select two distinct original registers.")
+    left,right=(_load(db,project,r["name"]) for r in rows)
+    if any(x[0]["file_version_id"]!=row["file_version_id"] for x,row in zip((left,right),rows)):
+        raise ValueError("Source changed during selection; refresh and retry.")
+    headers=(left[1],right[1])
+    if not match["keys"]:
+        answer=(f'Select exact identity columns for the two registers. "{rows[0]["name"]}" headers: '+", ".join(headers[0])
+            +f'. "{rows[1]["name"]}" headers: '+", ".join(headers[1])
+            +". Tell me which columns identify the same record; use left=right when their names differ. I will not infer the key or treat missing records as missing work.")
+        r=_clarify(query,answer,answer)
+        r["selection_options"]={"files":[{"name":r["name"],"file_version_id":r["file_version_id"],"headers":h,"header_location":"Original logical row 1"} for r,h in zip(rows,headers)],
+                                "common_headers":[h for h in headers[0] if h in headers[1]]}
+        return r
+    canonical=f'Compare records in "{rows[0]["name"]}" with "{rows[1]["name"]}" by {match["keys"].strip()}'
+    def exact(command):
+        try:
+            _,_,pairs=_selection(command)
+            return all(a in headers[0] and b in headers[1] for a,b in pairs)
+        except ValueError:return False
+    if not exact(canonical):
+        # Accept ordinary comma/and enumerations only if the resulting
+        # explicit mapping exactly matches the two original header sets.
+        natural=re.sub(r"\s*(?:,\s*)?\band\s+",", ",match["keys"].strip(),flags=re.I)
+        alternate=f'Compare records in "{rows[0]["name"]}" with "{rows[1]["name"]}" by {natural}'
+        if not exact(alternate):
+            raise ValueError("Selected key does not equal an exact original column header. Ask to compare the two registers without keys to inspect the available headers.")
+        canonical=alternate
+    return _review_mapped(query,canonical,"U02",rows)
+
+
+def _review_guidance(db,project,query,*,review_only=False,global_db=None):
+    """Discover existing task families from current indexed originals and the
+    canonical procedure catalog. Information only: discovery never binds a
+    method, decides a key, selects a quantity definition or executes anything."""
+    import json
+    from src.application.services.procedure_catalog import PROCEDURES,POLICY_TARGETS,status as procedure_status
+    from src.application.services.engineering_context import get_engineering_context,validate_current_context
+    rows=_sources(db,project,{"ifc","xlsx","xer","mpp","xml","pdf","docx","txt","csv","tsv","dxf","png","jpg","jpeg","bmp","tif","tiff","webp"})
+    by={};indexed=[]
+    for r in rows:
+        if not db.execute("SELECT 1 FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?",(project,r["source_path"],r["sha256"])).fetchone():
+            continue
+        run=db.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(r["file_version_id"],)).fetchone()
+        state=run[0] if run else "NOT_READ"
+        try:meta=json.loads(run[1] or "{}") if run else {}
+        except (ValueError,TypeError):meta={}
+        ext=str(r["file_ext"]).lstrip(".").casefold()
+        indexed.append({"name":r["name"],"version_id":r["file_version_id"],"state":state,"format":ext})
+        if state not in ("SUCCESS","PARTIAL"):continue
+        if ext=="xml" and meta.get("source_kind")!="MSPDI_SOURCE":continue
+        if ext in ("csv","tsv") and (state!="SUCCESS" or (meta.get("structured_literal_source") or {}).get("status")!="SOURCE_RECORDS_RETAINED"):continue
+        by.setdefault(ext,[]).append(r["name"])
+    ctx=get_engineering_context(db,project);context_ready=validate_current_context(ctx)
+    capabilities=[];items=[]
+    policy_holds=["Professional "+p.lower()+" source is not current" for p in POLICY_TARGETS if procedure_status(db,global_db,project,p,include_policies=False)["state"]!="BOUND_REVIEW_ONLY"]
+    def add(target,available,detail,*,source_only=False,example=None):
+        method=procedure_status(db,global_db,project,target,include_policies=False)
+        method_state="HOLD" if policy_holds else method["state"]
+        disposition=("SOURCE_SELECTION_REQUIRED" if available else "MISSING_SOURCE")
+        if available and not context_ready:disposition="CONTEXT_REQUIRED"
+        elif available and method_state!="BOUND_REVIEW_ONLY":disposition="SOURCE_REVIEW_ONLY" if source_only else "METHOD_REQUIRED"
+        elif available:disposition="SOURCE_SELECTION_REQUIRED"
+        row={"procedure":target,"title":PROCEDURES[target]["title"],"disposition":disposition,
+             "method_state":method_state,"required_inputs":PROCEDURES[target]["inputs"],"method_holds":method["holds"]+policy_holds,
+             "source_review_possible":bool(available and source_only),"detail":detail}
+        if example:row["example"]=example
+        capabilities.append(row)
+        if available:
+            items.append(f"{PROCEDURES[target]['title']}: {detail}"+(" Method selection still required for professional reliance." if method_state!="BOUND_REVIEW_ONLY" else " Selected method still requires task-specific verification."))
+            if example:items.append("Example: "+example)
+    text_sources=sum(len(by.get(x,[])) for x in ("pdf","docx","txt"))
+    registers=by.get("csv",[])+by.get("tsv",[])
+    add("U01",bool(text_sources),"Select the exact project clause and governing code/edition.",source_only=False)
+    example=f'Compare "{registers[0]}" with "{registers[1]}".' if len(registers)==2 and len(set(registers))==2 else None
+    has_revision=any(db.execute("SELECT count(*) FROM file_versions WHERE file_id=?",(r["file_id"],)).fetchone()[0]>=2 for r in rows if r["file_ext"].casefold() in (".pdf",".docx",".txt"))
+    add("U02",text_sources>=2 or has_revision or len(registers)>=2 or bool(by.get("xlsx") and by.get("ifc")),
+        "Compare explicitly selected native issues, or registers with engineer-selected identity columns (including COBie/IFC where present).",source_only=True,example=example)
+    add("U03",any(by.get(x) for x in ("pdf","dxf","ifc","txt","png","jpg","jpeg","bmp","tif","tiff","webp")),
+        "Select exact dimensions or supported geometry, units and measurement method; no inferred net quantity.")
+    add("U04",bool(by.get("xlsx") and (by.get("dxf") or by.get("ifc"))),
+        "Select issued quantity workbook and corresponding drawing/model, exact item, units and scope; no pricing or overwriting.",source_only=True)
+    programmes=sum((by.get(x,[]) for x in ("xer","mpp","xml")),[])
+    add("U05",bool(programmes),"Review recorded activities and dependencies; no inferred critical path or float.",source_only=True,
+        example=f'Check the recorded programme "{programmes[0]}" for missing dependencies.' if len(programmes)==1 else None)
+    add("U06",bool(text_sources),"Select exact work item, location, source requirement and inspection method; draft only.")
+    add("U07",bool(text_sources),"Select exact work item, location, source requirement and execution method; draft only.")
+    if len(by.get("xlsx",[]))==len(by.get("ifc",[]))==1:
+        items.append(f'Example: Compare the COBie rooms in "{by["xlsx"][0]}" with "{by["ifc"][0]}" and show discrepancies.')
+    if by.get("pdf") and by.get("xml"):
+        items.append("Compare a selected printed programme PDF page with its native XML programme.")
     items.append("Export the latest completed source-specific engineering review as local Word and Excel.")
-    answer="This project remains partly read. I cannot establish whole-project scope or completeness yet. Available bounded review options, subject to exact source verification:\n- "+"\n- ".join(items)
-    if rows:answer+="\nIndexed files: "+", ".join(r["name"] for r in rows[:12])+"."
-    return {"status":"GUIDANCE","original_query":query,"answer":answer,"basis":"PARTIAL_PROJECT_REVIEW_GUIDANCE","options":items}
+    lead=("This project remains partly read. I cannot establish whole-project scope or completeness yet." if review_only else
+          "Initial intake is accounted for; this does not establish extraction accuracy or engineering completeness.")
+    if not context_ready:lead+=" First set the project role, discipline, stage and substage."
+    answer=lead+" Available bounded review options, subject to exact current original verification:\n- "+"\n- ".join(items)
+    if indexed:answer+="\nIndexed files: "+", ".join(r["name"]+" ("+r["state"]+")" for r in indexed[:12])+"."
+    missing=[r["title"] for r in capabilities if r["disposition"]=="MISSING_SOURCE"]
+    if missing:answer+="\nAdditional source files required for: "+", ".join(missing)+"."
+    return {"status":"GUIDANCE","original_query":query,"answer":answer,"basis":"MOUNTED_PROJECT_CAPABILITY_GUIDANCE",
+            "options":items,"capabilities":capabilities,"indexed_sources":indexed[:40],"context_ready":context_ready}
 
 
-def interpret_bounded_review_request(db,project,query,*,review_only=False):
+def interpret_bounded_review_request(db,project,query,*,review_only=False,global_db=None):
     """Map only proven source-selected review intents, before whole-project
     readiness. Existing canonical routes retain every validation and hold."""
     if not isinstance(query,str) or len(query)>2000 or db is None or getattr(db,"project_id",None)!=project:return None
@@ -528,18 +619,28 @@ def interpret_bounded_review_request(db,project,query,*,review_only=False):
     from src.application.services.engineering_schedule_workflow import CURRENT_COMMAND,schedule_current_intent,schedule_revision_intent
     from src.application.services.engineering_dossier import saved_review_export_intent
     from src.application.services.requirement_limit_review import COMMAND as limit_command
+    from src.application.services.structured_register_review import intent as structured
     from src.application.services.engineering_site_draft_workflow import selected_native_site_draft_intent
-    for test,route in ((selected_native_site_draft_intent,"SITE_DRAFT"),(cobie,"BOUNDED_SOURCE_REVIEW"),(printed,"U05"),(earthwork,"U03"),(explicit_revision_pair,"U02"),(CURRENT_COMMAND.fullmatch,"U05"),(saved_review_export_intent,"REVIEW_EXPORT"),(limit_command.fullmatch,"U01")):
+    for test,route in ((selected_native_site_draft_intent,"SITE_DRAFT"),(cobie,"BOUNDED_SOURCE_REVIEW"),(printed,"U05"),(earthwork,"U03"),(explicit_revision_pair,"U02"),(structured,"U02"),(CURRENT_COMMAND.fullmatch,"U05"),(saved_review_export_intent,"REVIEW_EXPORT"),(limit_command.fullmatch,"U01")):
         if test(q):
             return _mapped(query,q,route) if q!=query else None
     # Natural filenames need not be quoted if their exact unique basename is known.
     # No path rewriting or missing-source substitution. Preserve every other word.
     plain=q
-    names=[r["name"] for r in _sources(db,project,{"xlsx","ifc"})]
+    names=[r["name"] for r in _sources(db,project,{"xlsx","ifc","csv","tsv"})]
     for name in sorted(set(names),key=len,reverse=True):
         if sum(n.casefold()==name.casefold() for n in names)!=1:continue
         pattern=r'(?<![\w./\\"-])'+re.escape(name)+r'(?![\w/\\"-]|\.[\w])'
         plain=re.sub(pattern,lambda m:'"'+m.group(0)+'"',plain,flags=re.I)
+    register=_STRUCTURED_PAIR.fullmatch(plain)
+    if register:
+        try:return _structured_selection(db,project,query,register)
+        except (ValueError,OSError,RuntimeError,KeyError) as exc:return _clarify(query,str(exc),str(exc))
+    # Do not allow a model/general retrieval to invent a register comparison
+    # when a CSV/TSV comparison request lacks exact source or key selection.
+    if re.search(r"\b(?:compare|reconcile|check|review)\b",q,re.I) and len(re.findall(r"\.(?:csv|tsv)\b",q,re.I))>=2:
+        return _clarify(query,"Select two exact current CSV/TSV filenames and the identity columns for comparison; no automatic match, approval or extra action.",
+            "حدد ملفين بالضبط وأعمدة الهوية للمقارنة؛ لن أفترض مفاتيح الربط.")
     m=_REVIEW_PAIR.fullmatch(plain);arabic=_REVIEW_PAIR_AR.fullmatch(plain)
     if m or arabic:
         name1,name2=(m["book"],m["model"]) if m else arabic.groups()
@@ -571,7 +672,7 @@ def interpret_bounded_review_request(db,project,query,*,review_only=False):
             except (ValueError,OSError) as exc:return _clarify(query,str(exc),str(exc))
         if (schedule_current_intent(q) or schedule_revision_intent(q)) and re.search(r"\b(?:approve|send|edit|delete|reschedule|forecast|critical path|delay|cost impact|do not|don.t|never)\b|اعتمد|ارسل|احذف|عدل|المسار الحرج",q,re.I):
             return _clarify(query,"I can review recorded programme evidence, not infer schedule changes, approval or external actions. Specify the exact review first.","يمكنني مراجعة بيانات البرنامج المسجلة، دون اعتماد أو تغيير أو حساب تأخير غير مثبت.")
-    if review_only and _CAPABILITIES.fullmatch(q):return _review_guidance(db,project,query)
+    if _CAPABILITIES.fullmatch(q):return _review_guidance(db,project,query,review_only=review_only,global_db=global_db)
     # Refuse ambiguous/extra requests when they ask this supported family.
     # Never strip unrecognized engineering scopes or actions to make it run.
     if review_only and re.search(r"\b(?:COBie|room areas|space areas|quantity register|recorded quantities)\b|COBie|مساحات الغرف",q,re.I) and re.search(r"\b(?:compare|review|check|reconcile)\b|قارن|راجع|طابق",q,re.I):
@@ -584,4 +685,4 @@ def bounded_review_alias_intent(query):
     """UI cancellation/progress hint only; never source readiness or permission."""
     if not isinstance(query,str):return False
     return bool(re.search(r"\b(?:compare|check|reconcile|review|inspect)\b|قارن|راجع|طابق",query,re.I) and
-                re.search(r"\b(?:COBie|room areas|space areas|recorded quantities|quantity register|programme|schedule)\b",query,re.I))
+                re.search(r"\b(?:COBie|room areas|space areas|recorded quantities|quantity register|programme|schedule)\b|\.(?:csv|tsv)\b",query,re.I))

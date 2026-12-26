@@ -89,6 +89,14 @@ def _rows(packet):
             if section=="result" and k in ("native_task_register","native_dependency_register","native_calendar_register","printed_rows","row_register","rows","statements","coverage","source_holds","view_source_notes","chain_checks","held_chains") and isinstance(val,list):
                 # Complete row-oriented CSV rather than one oversized JSON cell.
                 for i,record in enumerate(val,1):rows.append([section,f"{k}[{i}]",_literal(record)])
+            elif section=="result" and k=="calendar_date_review" and isinstance(val,dict):
+                for field,value in val.items():
+                    if field=="date_checks":
+                        for i,record in enumerate(value,1):rows.append([section,f"{k}.{field}[{i}]",_literal(record)])
+                    else:rows.append([section,f"{k}.{field}",_literal(value)])
+            elif section=="result" and k in ("held_rows","empty_rows") and isinstance(val,dict):
+                for side,records in val.items():
+                    for i,record in enumerate(records,1):rows.append([section,f"{k}.{side}[{i}]",_literal(record)])
             else:rows.append([section,k,_literal(val)])
     for section in ("revision_of","continuation_of","procedure_bindings","method_execution_basis","geometry_basis","output_classification"):
         if packet.get(section):

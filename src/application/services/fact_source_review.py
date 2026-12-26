@@ -130,6 +130,12 @@ def fact_source_review(db, fact_id):
                 return result
             seed = wanted
 
+    if fact["fact_type"]=="project.observation.native_statement":
+        from src.application.services.related_evidence_review import review_fact
+        return review_fact(db,fact,result)
+    if fact["fact_type"]=="project.observation.written_quantity_occurrence":
+        from src.application.services.source_quantity_observations import review_fact
+        return review_fact(db,fact,result)
     if fact["fact_type"]=="project.observation.ifc_workbook_quantity_reconciliation":
         from src.application.services.quantity_register_review import review_fact
         return review_fact(db,fact,result)
@@ -172,6 +178,9 @@ def fact_source_review(db, fact_id):
     if fact["fact_type"] == "project.observation.mpp_native_schedule":
         from src.application.services.mpp_programme_review import review_fact
         return review_fact(db,fact,result)
+    if fact["fact_type"] == "project.observation.raster_visual_region":
+        from src.application.services.raster_dimension_review import review_visual_fact
+        return review_visual_fact(db,fact,result)
     if fact["fact_type"] == "project.observation.raster_dimension":
         from src.application.services.raster_dimension_review import review_raster_dimension_fact
         return review_raster_dimension_fact(db,fact,result)

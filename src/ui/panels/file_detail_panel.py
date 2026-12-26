@@ -122,6 +122,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         self._sheet_navigation_busy=False
         self.visual_region_button=ctk.CTkButton(buttons,text="Read visible text",command=self._review_visual_region)
         self.raster_chain_button=ctk.CTkButton(buttons,text="Check written dimension chain",command=self._raster_chain)
+        self.raster_visual_button=ctk.CTkButton(buttons,text="Review visible text",command=self._raster_visual)
         self.original_image=ctk.CTkLabel(self.tab_original,text="")
         self.original_image.pack(fill="both",expand=True)
         self._source_version=None
@@ -242,6 +243,7 @@ class FileDetailPanel(ctk.CTkToplevel):
                 self.original_image.configure(image=self._source_image,text="")
                 self._preview_page=target
                 if not self.raster_chain_button.winfo_manager():self.raster_chain_button.pack(side="left",padx=4)
+                if not self.raster_visual_button.winfo_manager():self.raster_visual_button.pack(side="left",padx=4)
                 self.original_status.configure(text=f"Verified archived image — {filename} — Frame {target}/{total}\nOriginal source pixels; drawing scale not inferred.")
                 return
             if str(self._source_version.get("file_ext") or "").lower()!=".pdf":
@@ -274,6 +276,11 @@ class FileDetailPanel(ctk.CTkToplevel):
         except Exception as exc:
             self.original_image.configure(image=None,text="")
             self.original_status.configure(text="Original source unavailable: "+str(exc))
+
+    def _raster_visual(self):
+        from src.ui.panels.raster_dimension_panel import RasterDimensionPanel
+        try:RasterDimensionPanel(self,self.db,self._source_version,self._preview_page,self.quantity_controller,visual_text=True)
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:self.original_status.configure(text=str(exc))
 
     def _raster_chain(self):
         from src.ui.panels.raster_dimension_panel import RasterDimensionPanel

@@ -232,15 +232,24 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         evidence_excerpt="PDF: "+str(pdf.get("literal",""))+"\nCAD: "+str(cad.get("plain_text",""))+" | "+str(cad.get("identity_kind",""))+" "+str(cad.get("handle",""))
         certification_checklist="Review the original source and drawing view. No dimension, quantity or shared element is established."
         status_meta={**status_meta,"explanation":"Source note comparison only.","actions":"Inspect both sources; certification unavailable."}
-    if row.get("fact_type")=="project.observation.pdf_visual_region":
+    if row.get("fact_type") in ("project.observation.pdf_visual_region","project.observation.raster_visual_region"):
         payload=_safe_json(row.get("value_json")) or {}
-        title="Selected PDF visual observation"
+        title="Selected drawing visual observation"
         value_summary=payload.get("engineer_selected_literal","")
         meaning="Engineer-selected visible transcription; exact original pixels retained for review. Not certified text or physical size."
         review_question="Check the selected original against the transcription."
         evidence_excerpt="Selected visible text: "+str(value_summary)+"\nUnverified OCR: "+str(payload.get("ocr_reading",""))
         certification_checklist="Check the exact original source; no automatic certification or quantity."
         status_meta={**status_meta,"explanation":"Visual observation only.","actions":"Review original source; certification unavailable."}
+    if row.get("fact_type") in ("project.observation.written_quantity_occurrence","project.observation.native_statement"):
+        payload=_safe_json(row.get("value_json")) or {}
+        title="Exact source observation"
+        value_summary=payload.get("literal",payload.get("quote",""))
+        meaning="Authored source observation only; no verified engineering subject, measured quantity or governing conclusion."
+        review_question="Review the exact original source and applicable context."
+        evidence_excerpt=payload.get("context",payload.get("quote",""))
+        certification_checklist="Original source remains review-only; no automatic certification."
+        status_meta={**status_meta,"explanation":"Source observation only.","actions":"Open original; certification unavailable."}
     if row.get("fact_type")=="project.observation.drawing_schedule_reconciliation":
         payload=_safe_json(row.get("value_json")) or {}
         title="Drawing schedule and plan tag reconciliation"

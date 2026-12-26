@@ -82,7 +82,8 @@ class VisionWorkerLauncher:
         exceptions=(requests.exceptions.Timeout, requests.exceptions.ConnectionError)
     )
     def _do_check_health(self, base_url: str) -> dict:
-        r = requests.head(base_url, timeout=2)
+        from src.infra.services.local_http import local_request
+        r = local_request("HEAD",base_url,timeout=2)
         if r.status_code in (200, 400, 404):
             return {"ok": True}
         return {"ok": False, "status": r.status_code}

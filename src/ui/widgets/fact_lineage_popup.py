@@ -51,8 +51,8 @@ class FactLineagePopup(ctk.CTkToplevel):
             self._label(canvas,"Exact COBie cells and selected model space/parent identity. Different source labels are not automatically adjudicated.")
         elif fact["fact_type"]=="project.observation.printed_programme_label":
             self._label(canvas,"Exact printed row and native XML name candidates. Matching names do not establish task identity, dates or critical path.")
-        elif fact["fact_type"]=="project.observation.raster_dimension":
-            self._label(canvas,"Exact archived image region verified. Written number is an engineer-selected transcription, not certified geometry or OCR authority.")
+        elif fact["fact_type"] in ("project.observation.raster_dimension","project.observation.raster_visual_region"):
+            self._label(canvas,"Exact archived image region verified. Visible text is an engineer-selected transcription, not certified geometry or OCR authority.")
         elif fact["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior"):
             self._label(canvas,"Current proposal, instruction and drawing observations. " + ("Conflicting pay units or quantities — clarification required." if review.get("current_conflict") else "Recorded quantities agree; not contractual approval."))
         else:
@@ -64,6 +64,8 @@ class FactLineagePopup(ctk.CTkToplevel):
         for match in review["matches"]:
             relation = ("Exact wording" if match["relation"] == "EXACT_TEXT" else
                         "Possible differing value — check scope and units")
+            if match["relation"] in ("SELECTED_RASTER_PIXELS","SELECTED_PDF_PIXELS"):
+                relation="Engineer-selected original text — review only"
             if match["relation"] in ("COBIE_SPACE_ROW","IFC_SPACE_OBSERVATION"):
                 relation="COBie literal workbook fields" if match["relation"]=="COBIE_SPACE_ROW" else "Native IFC space and parent source review"
             if match["relation"] in ("PRINTED_LABEL_OBSERVATION","NATIVE_XML_NAME_CANDIDATES"):

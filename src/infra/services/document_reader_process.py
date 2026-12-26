@@ -103,6 +103,52 @@ def _load_receipt(work,req,record_spool=None):
         raise ValueError("Document reader record identity mismatch")
     if req["route"]=="image" and m["success"] and (m["metadata"].get("ocr_languages")!=req["ocr_languages"] or m["metadata"].get("page_count")!=m["record_count"]):
         raise ValueError("Image reader metadata language or frame-count receipt mismatch")
+    if req["route"]=="ppt_legacy" and m["success"]:
+        receipt=m["metadata"].get("legacy_ppt_source") or {}
+        atoms=[r["data"] for r in records if r["type"]=="native_reader_record"]
+        pages=[r["data"] for r in records if r["type"]=="pdf_page"]
+        if (receipt.get("source_sha256")!=ctx["source_sha256"] or receipt.get("atom_count")!=len(atoms)
+                or receipt.get("active_slide_count")!=len(pages) or not isinstance(receipt.get("slides"),list)
+                or len(receipt["slides"])!=len(pages)
+                or any(a["ordinal"]!=i or a["raw"].get("stream_sha256")!=receipt.get("stream_sha256") for i,a in enumerate(atoms))):
+            raise ValueError("PPT original text receipt coverage mismatch")
+        if len({a["raw"]["offset"] for a in atoms})!=len(atoms):raise ValueError("PPT duplicate physical text atom")
+        stream_bytes=receipt.get("stream_bytes")
+        current=receipt.get("current_persist_offsets")
+        if type(stream_bytes) is not int or not 0<stream_bytes<=32*1024*1024 or not isinstance(current,dict):
+            raise ValueError("PPT current persist inventory invalid")
+        persisted=set(current.values());roles={}
+        for family,role in (("slides","CURRENT_SLIDE"),("masters","CURRENT_MASTER"),("notes","CURRENT_NOTES")):
+            for j,entry in enumerate(receipt.get(family,[]),1):
+                if (not isinstance(entry,dict) or entry.get("ordinal")!=j or
+                        current.get(str(entry.get("persist_id")))!=entry.get("root_offset") or entry.get("root_offset") in roles):
+                    raise ValueError("PPT active persist reference differs")
+                roles[entry["root_offset"]]=(role,entry)
+        docroot=receipt.get("document_offset")
+        if current.get("1")!=docroot:raise ValueError("PPT current document root differs")
+        for a in atoms:
+            raw=a["raw"];root=raw.get("root_offset");off=raw["offset"];size=raw["byte_count"]
+            head=raw.get("text_header_offset");role=raw.get("role");ordinal=raw.get("slide_ordinal");pid=raw.get("persist_id")
+            if (type(root) is not int or not 0<=root<off or raw.get("payload_offset")!=off+8 or
+                type(size) is not int or not 0<=size<=stream_bytes-off-8 or
+                (head is not None and (type(head) is not int or not root<=head<off))):
+                raise ValueError("PPT text atom source range invalid")
+            if root==docroot:
+                if role=="CURRENT_DOCUMENT_SLIDE_LIST":
+                    if type(ordinal) is not int or not 1<=ordinal<=len(receipt["slides"]) or receipt["slides"][ordinal-1]["persist_id"]!=pid:
+                        raise ValueError("PPT document outline slide identity differs")
+                elif role!="CURRENT_DOCUMENT_OTHER" or ordinal is not None or pid is not None:raise ValueError("PPT document source role differs")
+            elif root in roles:
+                expected_role,entry=roles[root]
+                if role!=expected_role or pid!=entry["persist_id"] or ordinal!=(entry["ordinal"] if role=="CURRENT_SLIDE" else None):
+                    raise ValueError("PPT slide/master/notes identity differs")
+            elif role!=("OTHER_CURRENT_PERSIST" if root in persisted else "HISTORICAL_OR_UNREFERENCED") or ordinal is not None or pid is not None:
+                raise ValueError("PPT historical/current text separation differs")
+        for i,page in enumerate(pages,1):
+            selected=[a["raw"] for a in atoms if a["raw"].get("slide_ordinal")==i and a["raw"].get("literal") is not None and a["raw"].get("text_header_offset") is not None]
+            expected="\n".join(a["literal"].replace("\r","\n") for a in selected)
+            if page["page_no"]!=i or page["metadata"].get("native_slide")!=receipt["slides"][i-1] or page["metadata"].get("atom_offsets")!=[a["offset"] for a in selected] or page["text_content"]!=expected:
+                raise ValueError("PPT logical slide text differs from raw atom receipts")
     if req["route"]=="mpp_derivative" and m["success"]:
         if (m["metadata"].get("derivative_source_sha256")!=ctx["source_sha256"] or m["metadata"].get("source_kind")!="MPP_DERIVATIVE"
             or any(r["data"]["ordinal"]!=i for i,r in enumerate(records))):
@@ -346,6 +392,9 @@ def _validate_review_operation(work,req,result):
                 or not isinstance(r,list) or len(r)!=4 or any(type(x) not in (int,float) or not math.isfinite(x) for x in r)
                 or not (frame[0]<=r[0]<r[2]<=frame[2] and frame[1]<=r[1]<r[3]<=frame[3])):
                 raise ValueError("Whole-sheet OCR observation outside verified frame")
+    if op["kind"]=="pdf_reference_text":
+        if not isinstance(payload,dict) or set(payload)!={"text"} or not isinstance(payload["text"],str) or not 1<=len(payload["text"])<=150000 or not payload["text"].strip():
+            raise ValueError("Native reference page receipt invalid")
     if op["kind"]=="pdf_native_text_set":
         n=payload.get("count");pages=payload.get("pages")
         if type(n) is not int or not 1<=n<=4096 or not isinstance(pages,list) or any(not isinstance(r,dict) or set(r)!={"page_no","text"} or type(r["page_no"]) is not int or not 1<=r["page_no"]<=n or not isinstance(r["text"],str) for r in pages):

@@ -542,7 +542,18 @@ def _answer_dimensions(
     file_version_id: str,
     source_filename: str,
 ) -> Dict[str, Any]:
-    rows = fact_repo.list_cad_dimensions(project_id, file_version_id) or []
+    # Production mounted source inventories must be reverified against the
+    # exact protected archived DXF, not only the mutable database fields.
+    from pathlib import Path
+    db=fact_repo.db
+    if Path(str(getattr(db,"root_dir",""))).name==".serapeum":
+        from src.application.services.cad_dimension_review import review_dimensions
+        try:rows=review_dimensions(db,project_id,file_version_id)
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError):return _refusal_out_of_scope("dimensions","verified original dimension records; refresh the exact source")
+    else:
+        # Older isolated fixtures have no mounted archive: show legacy data
+        # only; never represent them as protected original measurements.
+        rows = fact_repo.list_cad_dimensions(project_id, file_version_id) or []
     if not rows:
         return _refusal_no_dxf("dimensions")
     body_lines = [f"Dimensions in {source_filename} ({len(rows)}):"]
@@ -556,6 +567,9 @@ def _answer_dimensions(
                           f"measurement {meas if meas is not None else 'HOLD'} ({r.get('measurement_unit') or 'unit unknown'}; {status}); "
                           f"source recorded {r.get('source_recorded_measurement')}; geometry {r.get('geometry_derived_measurement')}; "
                           f"written override {override!r}; stored display text {source_text}. Review only.")
+        check=r.get("literal_geometry_review")
+        if check:
+            body_lines.append(f"    Explicit written length {check['written_override_mm']} mm; coordinate-derived length {check['geometry_derived_mm']} mm; written minus geometry {check['written_minus_geometry_mm']} mm; {check['status']}. No rounding equivalence or governing value inferred.")
     body = "\n".join(body_lines)
     return {
         "answer": body,
@@ -581,6 +595,10 @@ def _answer_dimensions(
                             "source_recorded_measurement": r.get("source_recorded_measurement"),
                             "geometry_derived_measurement": r.get("geometry_derived_measurement"),
                             "text_override": r.get("text_override"),
+                            "definition_points":r.get("definition_points"),
+                            "insunits":r.get("insunits"),
+                            "literal_geometry_review":r.get("literal_geometry_review"),
+                            "source_sha256":r.get("source_sha256"),
                             "layer": r.get("layer", ""),
                         }
                         for r in rows

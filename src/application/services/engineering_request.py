@@ -14,12 +14,17 @@ from src.application.tools.tool_execution_audit_sink import InMemoryToolExecutio
 
 STAGES=("RECEIVED","CONTEXT_RESOLVED","METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING","CHECKED")
 TERMINAL=("PROPOSED","HOLD")
+BOUND_JOURNEYS=frozenset({"U01","U02","U03","U04","U05","U06","U07","SCOPE"})
 _CONTROL=ContextVar("engineering_request_control",default=None)
 
 class EngineeringWorkCancelled(Exception):
     def __init__(self,payload):
         super().__init__(payload["reason"])
         self.payload=payload
+
+class EngineeringWorkInvalidated(EngineeringWorkCancelled):
+    """A selected context or authority changed; saved HOLD, no result."""
+
 
 @contextmanager
 def engineering_control(cancel=None,progress=None):
@@ -45,7 +50,7 @@ class EngineeringRequest:
         self.stage="RECEIVED"
         self.terminal=False
         self.control=_CONTROL.get()
-        self.data={"contract_version":1,"journey":journey,"intent":intent,"deliverable":deliverable,
+        self.data={"contract_version":2,"journey":journey,"intent":intent,"deliverable":deliverable,
                    "context":None,"method":None,"evidence_plan":[],"attempts":[],"checks":[],
                    "transitions":[{"stage":self.stage,"at":db._ts()}],
                    "classification":"UNRESOLVED","can_govern_truth":False}
@@ -102,19 +107,53 @@ class EngineeringRequest:
                         (state,json.dumps(payload if payload is not None else self._partial(),ensure_ascii=False),self.project_id,self.run_id))
         self.db.commit()
 
+    def _invalidate(self,reason):
+        # Same mounted refusal envelope as cancellation, but an authority
+        # change is not an operator cancellation. Preserve attempted audit.
+        payload=self._partial()
+        payload.update(state="HOLD",reason=reason,result=None,engineering_context=self.data["context"],
+                       inputs=self.data["evidence_plan"],references=[],tool_results=[])
+        self._finish("HOLD",payload,classification="AUTHORITY_CHANGED",holds=[reason])
+        raise EngineeringWorkInvalidated(payload)
+
     def _check_method_snapshot(self):
-        snapshot=self.data.get("procedure_bindings")
-        if snapshot is None:return
+        if self.data["journey"] not in BOUND_JOURNEYS:return
+        from src.application.services.engineering_context import get_engineering_context,validate_current_context
         from src.application.services.procedure_catalog import review_binding_snapshot,verify_review_bindings
-        if review_binding_snapshot(self.db,self.project_id,self.data["journey"])!=snapshot:
-            raise ValueError("Review method or professional policy changed during the request; regenerate.")
+        ctx=self.data.get("context")
+        if not validate_current_context(ctx) or get_engineering_context(self.db,self.project_id)!=ctx:
+            self._invalidate("Engineering context changed during the request; regenerate under the current project context.")
+        snapshot=self.data.get("procedure_bindings")
+        if snapshot is None or review_binding_snapshot(self.db,self.project_id,self.data["journey"])!=snapshot:
+            self._invalidate("Review method or professional policy changed during the request; regenerate.")
         if self.data.get("method_authority")=="BOUND_REVIEW_ONLY":
-            verify_review_bindings(self.db,self.global_db,self.project_id,self.data["journey"],snapshot)
+            try:verify_review_bindings(self.db,self.global_db,self.project_id,self.data["journey"],snapshot)
+            except (ValueError,OSError,KeyError,TypeError) as exc:self._invalidate(str(exc))
+
+    def _verify_execution_basis(self):
+        from src.application.services.method_execution_basis import verify
+        try:verify(self.db,self.global_db,self.project_id,self.data)
+        except (ValueError,OSError,KeyError,TypeError) as exc:self._invalidate(str(exc))
 
     def advance(self,stage,**values):
         self._checkpoint()
         if self.terminal or STAGES.index(stage)!=STAGES.index(self.stage)+1:
             raise ValueError("Invalid engineering task transition")
+        if stage=="CONTEXT_RESOLVED" and self.data["journey"] in BOUND_JOURNEYS:
+            from src.application.services.engineering_context import get_engineering_context,validate_current_context
+            from src.application.services.procedure_catalog import review_binding_snapshot
+            ctx=values.get("context")
+            if not validate_current_context(ctx) or get_engineering_context(self.db,self.project_id)!=ctx:
+                self._invalidate("Engineering context is missing or changed before method selection; regenerate.")
+            # Freeze actual context and procedure/policy records BEFORE method
+            # selection, not after a source reader/model has spent time planning.
+            values["context"]=json.loads(json.dumps(ctx,ensure_ascii=False))
+            values["procedure_bindings"]=review_binding_snapshot(self.db,self.project_id,self.data["journey"])
+            from src.application.services.method_execution_basis import capture
+            selected=capture(self.db,self.global_db,self.project_id,self.data["journey"],None,None)
+            values["method_selection_authority"]={k:selected[k] for k in ("internal_template_sha256","selection_state","selected_sources")}
+        if stage in ("METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING","CHECKED"):
+            self._check_method_snapshot()
         if stage=="EVIDENCE_BOUND":
             selection=(self.data.get("task_interpretation") or {}).get("selection",{})
             selected_version=selection.get("file_version_id")
@@ -122,16 +161,18 @@ class EngineeringRequest:
             if selected_version:selected_versions.add(selected_version)
             if not selected_versions.issubset({x.get("file_version_id") for x in values.get("evidence_plan",[])}):
                 raise ValueError("Selected source revision changed during task interpretation; retry.")
-        if stage=="EVIDENCE_BOUND" and self.data.get("journey") in ("U01","U02","U03","U04","U05","U06","U07","SCOPE"):
-            from src.application.services.procedure_catalog import review_binding_snapshot
-            values["procedure_bindings"]=review_binding_snapshot(self.db,self.project_id,self.data["journey"])
+        if stage=="EVIDENCE_BOUND" and self.data["journey"] in BOUND_JOURNEYS:
             from src.application.services.method_execution_basis import capture
-            values["method_execution_basis"]=capture(self.db,self.global_db,self.project_id,self.data["journey"],self.data.get("method"),values.get("method_authority"))
-        if stage in ("EXECUTING","CHECKED"):
+            basis=capture(self.db,self.global_db,self.project_id,self.data["journey"],self.data.get("method"),values.get("method_authority"))
+            selected={k:basis[k] for k in ("internal_template_sha256","selection_state","selected_sources")}
+            if selected!=self.data.get("method_selection_authority"):
+                self._invalidate("Selected method source or professional policy changed after context selection; regenerate.")
+            if values.get("method_authority")=="BOUND_REVIEW_ONLY" and basis["selection_state"]!="EXACT_SOURCES_BOUND_REVIEW_ONLY":
+                self._invalidate("Selected method or professional policy is not currently source-bound; regenerate.")
+            # Recheck after the source reads that build the basis.
             self._check_method_snapshot()
-            if stage=="CHECKED":
-                from src.application.services.method_execution_basis import verify
-                verify(self.db,self.global_db,self.project_id,self.data)
+            values["method_execution_basis"]=basis
+        if stage=="CHECKED":self._verify_execution_basis()
         self.data.update(values)
         self.stage=stage
         self.data["transitions"].append({"stage":stage,"at":self.db._ts()})
@@ -170,6 +211,9 @@ class EngineeringRequest:
 
     def finish(self,state,payload,*,classification,holds):
         self._checkpoint()
+        if state=="PROPOSED":
+            self._check_method_snapshot()
+            self._verify_execution_basis()
         return self._finish(state,payload,classification=classification,holds=holds)
 
     def _finish(self,state,payload,*,classification,holds):

@@ -40,6 +40,10 @@ def is_engineering_chat_query(query: str) -> bool:
     from src.application.services.bid_addendum_review import addendum_intent
     from src.application.services.schedule_print_review import intent as printed_programme_intent
     from src.application.services.cobie_space_review import intent as cobie_space_intent
+    from src.application.services.related_evidence_review import intent as related_intent
+    from src.application.services.payment_basis_review import intent as payment_intent
+    from src.application.services.structured_register_review import intent as register_intent
+    if related_intent(query) or payment_intent(query) or register_intent(query):return True
     if earthwork_intent(query) or addendum_intent(query) or printed_programme_intent(query) or cobie_space_intent(query):return True
     if is_ifc_report_request(query) or potential_alias(query) or model_candidate_intent(query) or bounded_review_alias_intent(query):return True
     return any(test(query) for test in (revision_intent,requirement_intent,boq_intent,schedule_revision_intent,schedule_current_intent,calculation_intent,saved_review_export_intent,scope_report_intent,site_draft_intent))
@@ -85,13 +89,16 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         from src.application.services.schedule_print_review import intent as printed_programme_intent
         from src.application.services.cobie_space_review import intent as cobie_space_intent
         from src.application.services.engineering_document_workflow import explicit_revision_pair
-        paired_revision=drawing_inputs is None and bool(explicit_revision_pair(query))
+        from src.application.services.structured_register_review import intent as register_intent
+        paired_revision=drawing_inputs is None and bool(explicit_revision_pair(query) or register_intent(query))
         from src.application.services.requirement_limit_review import intent as limit_intent
         selected_limit=drawing_inputs is None and limit_intent(query)
         from src.application.services.drawing_view_review import KIND as VIEW_CHAIN_KIND
         from src.application.services.drawing_schedule_review import KIND as DRAWING_SCHEDULE_KIND
         selected_schedule=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==DRAWING_SCHEDULE_KIND
         selected_view_chain=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==VIEW_CHAIN_KIND
+        from src.application.services.linked_evidence_review import KIND as LINKED_KIND
+        selected_linked=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==LINKED_KIND
         from src.application.services.raster_dimension_review import KIND as RASTER_CHAIN_KIND,dimension_chain_intent
         selected_raster_chain=(drawing_inputs is None and dimension_chain_intent(query)) or (isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==RASTER_CHAIN_KIND)
         from src.application.services.engineering_site_draft_workflow import selected_native_site_draft_intent
@@ -106,7 +113,7 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             allow_partial_workbook_review=drawing_inputs is None and (earthwork_intent(query) or cobie_space_intent(query)),
             allow_partial_ifc_space_review=drawing_inputs is None and cobie_space_intent(query),
             allow_partial_bid_review=drawing_inputs is None and addendum_intent(query),
-            allow_partial_positioned_pdf_review=selected_schedule or selected_view_chain or (drawing_inputs is None and (printed_programme_intent(query) or selected_limit or selected_site)),
+            allow_partial_positioned_pdf_review=selected_linked or selected_schedule or selected_view_chain or (drawing_inputs is None and (printed_programme_intent(query) or selected_limit or selected_site)),
             allow_partial_native_revision=paired_revision,allow_partial_xer_logic=selected_xer_logic,allow_partial_raster_chain=selected_raster_chain
         )
         if reason:
@@ -119,11 +126,19 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             from src.application.services.engineering_quantity_workflow import intended_formula
             selected_vector_rectangle=(isinstance(drawing_inputs,dict) and set(drawing_inputs)=={"length","width"}
                 and intended_formula(query)=="rectangle_area" and all(isinstance(v,dict) and v.get("source_manifest_sha256") for v in drawing_inputs.values()))
-            if not ((bounded and scoped_paths) or selected_dimension or selected_view_chain or selected_schedule or selected_vector_rectangle or dimension_chain_intent(query)):
+            if not ((bounded and scoped_paths) or selected_dimension or selected_view_chain or selected_schedule or selected_linked or selected_vector_rectangle or dimension_chain_intent(query)):
                 return {"answer":"Only partially read sources are available. Open an exact source in File Inspector or request a supported source-specific review. General project answers and quantities are held until a usable source has been read.",
                         "citations":[],"support_facts":[],"mode":"refused","compliance_status":"PROJECT_REVIEW_ONLY"}
 
     if project_id and db is not None:
+        from src.application.services.linked_evidence_review import KIND as LINKED_KIND,run_review as run_linked
+        if isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==LINKED_KIND:
+            from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
+            try:
+                with engineering_control(cancel,progress):
+                    return run_linked(db,getattr(controller,"global_db",None),project_id,query,drawing_inputs)
+            except EngineeringWorkCancelled as exc:
+                return {"answer":str(exc),"citations":[],"mode":"refused","engineering_work_run":exc.payload}
         from src.application.services.drawing_schedule_review import KIND as DRAWING_SCHEDULE_KIND,run_review as run_schedule
         if isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==DRAWING_SCHEDULE_KIND:
             from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
@@ -160,6 +175,14 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
                     return run_limit(db,getattr(controller,"global_db",None),project_id,query,governing_reference=governing_reference)
             except EngineeringWorkCancelled as exc:
                 return {"answer":str(exc),"citations":[],"supporting_only":True,"mode":"refused","engineering_work_run":exc.payload}
+        from src.application.services.structured_register_review import intent as register_intent,run as run_register
+        if register_intent(query):
+            from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
+            try:
+                with engineering_control(cancel,progress):
+                    return run_register(db,getattr(controller,"global_db",None),project_id,query)
+            except EngineeringWorkCancelled as exc:
+                return {"answer":str(exc),"supporting_only":True,"mode":"refused","citations":[],"engineering_work_run":exc.payload}
         from src.application.services.engineering_document_workflow import explicit_revision_pair,run_revision_workflow
         if explicit_revision_pair(query):
             from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
@@ -327,7 +350,27 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         scope_mode=getattr(controller,"workspace_chat_mode",None)
         verified_scope=None
         if drawing_inputs is None and db is not None and project and getattr(db,"project_id",None)==project and getattr(controller,"project_root",None) and scope_mode in ("READY","UPDATING","REVIEW_ONLY"):
-            if is_scope_overview(query):
+            from src.application.services.source_quantity_observations import intent as written_intent,answer as written_answer
+            from src.application.services.related_evidence_review import intent as related_intent,answer as related_answer
+            from src.application.services.payment_basis_review import intent as payment_intent,run as payment_review
+            if payment_intent(query):
+                try:
+                    with engineering_control(cancel,progress):
+                        verified_scope=payment_review(db,getattr(controller,"global_db",None),project,query)
+                except EngineeringWorkCancelled as exc:
+                    verified_scope={"answer":str(exc),"mode":"refused","citations":[],"engineering_work_run":exc.payload}
+            elif related_intent(query):
+                try:
+                    with engineering_control(cancel,progress):
+                        verified_scope=related_answer(db,project,query,getattr(controller,"global_db",None))
+                except EngineeringWorkCancelled as exc:
+                    verified_scope={"answer":str(exc),"mode":"refused","citations":[],"engineering_work_run":exc.payload}
+                except (ValueError,OSError,TypeError,KeyError,RuntimeError):
+                    verified_scope={"answer":"Related evidence could not be verified; inspect current originals.","mode":"refused","citations":[]}
+            elif written_intent(query):
+                try:verified_scope=written_answer(db,project,query)
+                except (ValueError,OSError,TypeError,KeyError,RuntimeError):verified_scope={"answer":"Written source evidence could not be verified; inspect current originals.","mode":"refused","citations":[]}
+            elif is_scope_overview(query):
                 try:
                     verified_scope=authored_scope_answer(db,project)
                 except (ValueError,OSError):
@@ -360,7 +403,7 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         targeted_addendum=(limit_intent(query) or getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY" or
             (drawing_inputs is None and (addendum_intent(query) or dimension_chain_intent(query) or earthwork_intent(query) or printed_programme_intent(query) or cobie_space_intent(query))))
         review_only=getattr(controller,"workspace_chat_mode",None)=="REVIEW_ONLY"
-        interpretation=interpret_bounded_review_request(db,project,query,review_only=review_only) if drawing_inputs is None else None
+        interpretation=interpret_bounded_review_request(db,project,query,review_only=review_only,global_db=getattr(controller,"global_db",None)) if drawing_inputs is None else None
         if interpretation is None and drawing_inputs is None and not targeted_addendum:
             interpretation=interpret_request(db,project,query)
         if interpretation is None and drawing_inputs is None and db is not None and project and not targeted_addendum:

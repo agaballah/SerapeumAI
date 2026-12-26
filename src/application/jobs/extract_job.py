@@ -204,7 +204,12 @@ class ExtractJob(Job):
                 from src.application.jobs.manager import JobManager
                 from src.infra.services.document_reader_process import execute_reader,should_use_worker
                 mounted_worker=isinstance(context.get("manager"),JobManager)
-                if mounted_worker and legacy_ext not in LEGACY_FORMATS and should_use_worker(self.extractor_name,archived_copy):
+                if legacy_ext==".ppt":
+                    _on_stage("ISOLATED_READING","Reading original binary presentation text")
+                    from src.engine.extractors.legacy_ppt_source import extract_legacy_ppt
+                    result=(execute_reader("ppt_legacy",archived_copy,extraction_context,include_appenders=False)
+                            if mounted_worker else extract_legacy_ppt(archived_copy,extraction_context))
+                elif mounted_worker and legacy_ext not in LEGACY_FORMATS and should_use_worker(self.extractor_name,archived_copy):
                     _on_stage("ISOLATED_READING","Reading protected local source")
                     result=execute_reader(self.extractor_name,archived_copy,extraction_context,record_spool=pdf_spool if self.extractor_name in ("pdf","dgn") else None)
                 elif legacy_ext in LEGACY_FORMATS:
