@@ -88,6 +88,10 @@ class FileDetailPanel(ctk.CTkToplevel):
 
         self.txt_review = self._make_textbox(self.tab_review)
         self.txt_meta = self._make_textbox(self.tab_meta)
+        self.dwg_lookup_bar = ctk.CTkFrame(self.tab_raw)
+        self.dwg_handle_entry = ctk.CTkEntry(self.dwg_lookup_bar, placeholder_text="Original DWG hex handle")
+        self.dwg_handle_entry.pack(side="left", padx=4)
+        ctk.CTkButton(self.dwg_lookup_bar,text="Read native source object",command=self._lookup_dwg_native_source).pack(side="left",padx=4)
         self.rvt_lookup_bar = ctk.CTkFrame(self.tab_raw)
         self.rvt_element_entry = ctk.CTkEntry(self.rvt_lookup_bar, placeholder_text="Native Revit element ID")
         self.rvt_element_entry.pack(side="left", padx=4)
@@ -165,6 +169,9 @@ class FileDetailPanel(ctk.CTkToplevel):
                     self.rvt_lookup_bar.pack(fill="x", before=self.txt_raw, padx=5, pady=4)
             else:
                 self.rvt_lookup_bar.pack_forget()
+            if ext==".dwg":
+                if not self.dwg_lookup_bar.winfo_manager():self.dwg_lookup_bar.pack(fill="x",before=self.txt_raw,padx=5,pady=4)
+            else:self.dwg_lookup_bar.pack_forget()
             import json
             row=self.db.execute('SELECT diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1',(self.file_version_id,)).fetchone()
             dgn_meta=json.loads(row[0] or '{}') if row and ext=='.dgn' else None
@@ -221,6 +228,15 @@ class FileDetailPanel(ctk.CTkToplevel):
             msg = f"File Inspector failed to load details:\n{e}"
             for widget in (self.txt_review, self.txt_meta, self.txt_raw, self.txt_ai, self.txt_cad):
                 self._set_text(widget, msg)
+
+    def _lookup_dwg_native_source(self):
+        import json
+        from src.application.services.file_inspector_presentation import build_dwg_native_source_payload
+        try:
+            payload=build_dwg_native_source_payload(self.db,self.file_version_id,self.dwg_handle_entry.get().strip())
+            self._set_text(self.txt_raw,json.dumps(payload,ensure_ascii=False,indent=2))
+        except (ValueError,OSError) as exc:
+            self._set_text(self.txt_raw,"Original DWG source review HOLD: "+str(exc))
 
     def _lookup_rvt_parameters(self):
         import json

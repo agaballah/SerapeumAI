@@ -36,7 +36,7 @@ class StartupInfoEx(C.Structure):
 class ProcessInfo(C.Structure):
     _fields_=[('hProcess',W.HANDLE),('hThread',W.HANDLE),('dwProcessId',W.DWORD),('dwThreadId',W.DWORD)]
 
-def run_dwg(helper, source, output, expected_helper_sha, timeout_seconds=120):
+def run_dwg(helper, source, output, expected_helper_sha, timeout_seconds=120, *, raw=None):
     if os.name != "nt":
         raise RuntimeError("Windows reader isolation requires Windows")
     helper, source, output = map(Path, (helper, source, output))
@@ -52,7 +52,12 @@ def run_dwg(helper, source, output, expected_helper_sha, timeout_seconds=120):
     shutil.copyfile(helper, executable)
     if sha256_file(executable) != expected_helper_sha:
         raise RuntimeError("Native reader executable changed during staging")
-    _launch(root,work,runtime,executable,[str(source),str(output)],timeout_seconds,512)
+    args=[str(source),str(output)]
+    if raw is not None:
+        raw=Path(raw)
+        if raw.parent.resolve()!=work or raw.suffix.lower()!=".json" or raw.exists():raise ValueError("Invalid disposable DWG native packet output")
+        args.append(str(raw))
+    _launch(root,work,runtime,executable,args,timeout_seconds,512)
 
 
 def _safe_runtime_copy(original, runtime):

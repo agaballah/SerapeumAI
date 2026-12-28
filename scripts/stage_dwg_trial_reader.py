@@ -52,7 +52,10 @@ def stage(app, source_zip, receipt_path):
         shutil.copytree(repo/"scripts/reader_qualification/dwg_probe",root,ignore=shutil.ignore_patterns("target","Cargo.lock"))
         if PIN not in (root/"Cargo.toml").read_text():
             raise ValueError("DWG reader source pin mismatch")
-        run(["cargo","generate-lockfile"],root)
+        lock_source=repo/"benchmark/manifests/GENERAL_DWG_EV264_TEST_Cargo.lock"
+        if not lock_source.is_file() or sha(lock_source)!="daa79906baca88049e9d8ae35616b830ba8f799a48df8f3c5584944d8e63741d":
+            raise ValueError("Exact qualified DWG dependency lock unavailable")
+        shutil.copyfile(lock_source,root/"Cargo.lock")
         lock=(root/"Cargo.lock").read_text(encoding="utf-8")
         if PIN not in lock:
             raise ValueError("DWG reader resolved to another revision")
@@ -118,6 +121,8 @@ def stage(app, source_zip, receipt_path):
             raise ValueError("DWG helper binary missing")
         binary.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(exe,binary)
+        marker=binary.parent/"dwg-native-source-contract.json"
+        marker.write_text(json.dumps({"schema":1,"revision":PIN,"contract":"AC1032_CIRCLE_LWPOLYLINE_V1","helper_sha256":sha(binary)},indent=2),encoding="utf-8")
         shutil.copy2(repo/"LICENSE",root/"SERAPEUM-LICENSE")
         if (repo/"NOTICE").is_file(): shutil.copy2(repo/"NOTICE",root/"SERAPEUM-NOTICE")
         shutil.copy2(Path(__file__),root/"stage_dwg_trial_reader.py")
@@ -135,7 +140,7 @@ def stage(app, source_zip, receipt_path):
                  "source_zip":source_zip.name,"source_sha256":sha(source_zip),"source_bytes":source_zip.stat().st_size,
                  "cargo_lock_sha256":sha(root/"Cargo.lock"),"cargo":run(["cargo","--version"],root,True).strip(),
                  "rustc":run(["rustc","--version"],root,True).strip(),"packages":packages,
-                 "resolved_package_count":len(metadata["packages"]),"use":"DERIVATIVE_REVIEW_ONLY"}
+                 "resolved_package_count":len(metadata["packages"]),"use":"DERIVATIVE_REVIEW_ONLY_AND_SCOPED_ORIGINAL_NATIVE_REVIEW","native_source_contract":"AC1032_CIRCLE_LWPOLYLINE_V1"}
         receipt_path.write_text(json.dumps(receipt,indent=2),encoding="utf-8")
         shutil.copy2(receipt_path,notices/"DWG-READER-SOURCE-RECEIPT.json")
         print(json.dumps({k:v for k,v in receipt.items() if k!="packages"},indent=2))

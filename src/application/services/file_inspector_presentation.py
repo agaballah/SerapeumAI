@@ -422,6 +422,39 @@ def _build_ai_output(document: Dict[str, Any], pages: List[Dict[str, Any]]) -> s
         lines.append("No AI-generated outputs have been recorded yet.")
     return "\n".join(lines)
 
+def build_dwg_native_source_payload(db,file_version_id,native_handle):
+    """Exact original DWG object selected by original hex handle, never a derivative handle."""
+    from src.engine.extractors.dwg_native_source import parse_source_packet, REVISION, MAX_PACKET_BYTES
+    from src.infra.persistence.original_archive import resolve_archive,sha256_file
+    if not re.fullmatch(r"[0-9a-fA-F]{1,16}",str(native_handle)):raise ValueError("Enter a native DWG hexadecimal handle")
+    identity=format(int(str(native_handle),16),"X")
+    row=db.execute("SELECT fv.source_path,fv.sha256,fv.archive_relpath,fv.file_version_id,fr.project_id FROM file_versions fv JOIN file_registry fr ON fv.file_id=fr.file_id WHERE fv.file_version_id=?",(file_version_id,)).fetchone()
+    if not row or (getattr(db,"project_id",None) and row["project_id"]!=db.project_id) or os.path.splitext(row["source_path"])[1].lower()!=".dwg":raise ValueError("Original DWG source version unavailable")
+    verified_inspector_archive(db,dict(row))
+    run=db.execute("SELECT run_id,status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(file_version_id,)).fetchone()
+    if not run or run["status"] not in ("SUCCESS","PARTIAL"):raise ValueError("Native source review unavailable")
+    info=json.loads(run["diagnostics_json"] or "{}");meta=info.get("reader_diagnostics",{})
+    if info.get("reader")!="acadrust" or info.get("reader_revision")!=REVISION or info.get("original_sha256")!=row["sha256"] or meta.get("dwg_native_source_status")!="REVIEW_ONLY":raise ValueError("Original native DWG packet unavailable; derivative only or held")
+    packet_sha=meta.get("dwg_native_source_packet_sha256");rel=meta.get("dwg_native_source_packet_archive_relpath")
+    if not packet_sha or not rel:raise ValueError("Native DWG source packet identity unavailable")
+    archive=resolve_archive(db.root_dir,packet_sha,rel)
+    if not archive.is_file() or archive.is_symlink() or archive.stat().st_size>MAX_PACKET_BYTES or sha256_file(archive)!=packet_sha:raise ValueError("Native DWG source packet archive failed verification")
+    packet=parse_source_packet(archive)
+    if packet["status"]!="REVIEW_ONLY":raise ValueError("Native DWG source packet held")
+    expected=[x for x in packet["rows"] if x["handle"]==identity]
+    if len(expected)!=1:raise ValueError("Native object handle outside qualified source packet")
+    source_row=expected[0];kind="dwg_native_"+source_row["entity_kind"].lower()
+    def stored(record,kind):
+        matches=db.execute("SELECT ordinal,raw_json FROM native_reader_records WHERE file_version_id=? AND run_id=? AND native_or_derivative_id=? AND record_type=? ORDER BY ordinal LIMIT 2",(file_version_id,run["run_id"],record["handle"],kind)).fetchall()
+        if len(matches)!=1 or json.loads(matches[0]["raw_json"])!={**record,"source_sha256":row["sha256"],"packet_sha256":packet_sha,"can_govern_quantity":False}:raise ValueError("Native DWG persisted source record differs from archived packet")
+        return matches[0]["ordinal"]
+    ordinal=stored(source_row,kind);layers=[x for x in packet["layers"] if x["handle"]==source_row["layer_handle"]]
+    if len(layers)>1:raise ValueError("Ambiguous native layer reference")
+    layer=layers[0] if layers else None
+    if layer is not None:stored(layer,"dwg_native_layer")
+    return {"status":"NATIVE_DWG_OBJECT_SOURCE_REVIEW_ONLY","file_version_id":file_version_id,"source_sha256":row["sha256"],"source_path":row["source_path"],"run_id":run["run_id"],"packet_sha256":packet_sha,"record_ordinal":ordinal,"original_handle":identity,"native_object":source_row,"native_layer":layer,"quantity_authority":False,"limitations":"Original AC1032 circle/polyline and exact referenced layer only; other native objects, source field completeness and engineering quantities held."}
+
+
 def build_rvt_element_parameter_payload(db, file_version_id, element_id):
     """Retrieve exact decoded saved parameters, not inferred IFC properties.
 

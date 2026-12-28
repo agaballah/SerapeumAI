@@ -58,7 +58,7 @@ class NativeReaderExtractor(BaseExtractor):
         return "native-"+self.kind+"-review"
     @property
     def version(self):
-        return "1.2.0" if self.kind=="rvt" else "1.1.0"
+        return "1.2.0"
     @property
     def supported_extensions(self):
         return [".dwg"] if self.kind=="dwg" else [".rvt",".rfa"]
@@ -93,14 +93,19 @@ class NativeReaderExtractor(BaseExtractor):
                 shutil.copyfile(source,local_input)
                 local_input.chmod(0o444)
                 argv=[str(helper),str(local_input),str(output)]
-                if self.kind=="rvt":
+                dwg_native=False
+                if self.kind=="dwg":
+                    from src.engine.extractors.dwg_native_source import helper_capability
+                    dwg_native=helper_capability(helper,helper_digest)
+                if self.kind=="rvt" or dwg_native:
                     argv.append(str(raw))
                 try:
                     if isolated_native:
                         from src.infra.services.windows_dwg_isolation import run_dwg,run_rvt
                         try:
                             if self.kind=="dwg":
-                                run_dwg(helper,local_input,output,helper_digest,TIMEOUT_SECONDS)
+                                if dwg_native:run_dwg(helper,local_input,output,helper_digest,TIMEOUT_SECONDS,raw=raw)
+                                else:run_dwg(helper,local_input,output,helper_digest,TIMEOUT_SECONDS)
                             else:
                                 run_rvt(helper,local_input,output,raw,helper_digest,TIMEOUT_SECONDS)
                         except Exception as exc:
@@ -127,7 +132,34 @@ class NativeReaderExtractor(BaseExtractor):
                         drawing=drawing_records[0];counts=drawing.get("modelspace_entity_counts")
                         if not isinstance(counts,dict) or any(not isinstance(k,str) or type(v) is not int or v<0 for k,v in counts.items()) or sum(counts.values())!=drawing.get("modelspace_entity_count"):
                             return _hold(ext,"Derived DXF native inventory receipt mismatch")
-                        for rec in parsed.records[:MAX_RECORDS]:
+                        # Native original-object packet is separately addressed and precedes any DXF review rows.
+                        native_diagnostics={"dwg_native_source_status":"HOLD","dwg_native_source_hold":"Exact source-packet capable local helper unavailable; derivative only."}
+                        if dwg_native:
+                            try:
+                                from src.engine.extractors.dwg_native_source import parse_source_packet
+                                packet=parse_source_packet(raw)
+                                initial_packet_sha=sha256_file(raw)
+                                packet_sha,packet_rel,_,_=capture_original(str(raw),context["db_root"],expected_sha=initial_packet_sha)
+                                native_diagnostics.update({"dwg_native_source_packet_sha256":packet_sha,"dwg_native_source_packet_archive_relpath":packet_rel,"dwg_native_source_status":packet["status"]})
+                                if packet["status"]=="REVIEW_ONLY":
+                                    summary={k:v for k,v in packet.items() if k not in ("rows","layers")}
+                                    summary.update({"source_sha256":source_digest,"packet_sha256":packet_sha,"source_identity_kind":"ORIGINAL_DWG_HANDLE","can_govern_quantity":False})
+                                    native_diagnostics["dwg_native_source_summary"]=summary
+                                    candidate=[("DWG_NATIVE_SOURCE","dwg_native_source_summary",summary)]
+                                    for row in packet["rows"]:
+                                        candidate.append((row["handle"],"dwg_native_"+row["entity_kind"].lower(),{**row,"source_sha256":source_digest,"packet_sha256":packet_sha,"can_govern_quantity":False}))
+                                    for row in packet["layers"]:
+                                        candidate.append((row["handle"],"dwg_native_layer",{**row,"source_sha256":source_digest,"packet_sha256":packet_sha,"can_govern_quantity":False}))
+                                    if len(candidate)>MAX_RECORDS:
+                                        native_diagnostics["dwg_native_source_status"]="HOLD";native_diagnostics["dwg_native_source_hold"]="Original source packet exceeds persisted record budget. Exact packet retained."
+                                    else:
+                                        data.extend(candidate)
+                                        native_diagnostics["dwg_native_source_hold"]="Only explicitly qualified AC1032 circle/polyline and referenced layer fields; other object types and drawing completeness held."
+                                else:native_diagnostics["dwg_native_source_hold"]=packet["reason"]
+                            except (ValueError,TypeError,KeyError,AttributeError,OSError,UnicodeError,OverflowError,RuntimeError) as exc:
+                                native_diagnostics["dwg_native_source_hold"]="Original source packet failed validation: "+str(exc)[:160]
+                        remaining=MAX_RECORDS-len(data)
+                        for rec in parsed.records[:remaining]:
                             record=dict(rec["data"])
                             record.pop("source_file",None)
                             record.pop("file_name",None)
@@ -137,7 +169,7 @@ class NativeReaderExtractor(BaseExtractor):
                         diagnostics={"modelspace_entity_counts":counts,"units_insunits":drawing["insunits"],
                             "process_isolation":"WINDOWS_APPCONTAINER" if isolated_native else "MINIMAL_ENVIRONMENT_ONLY",
                             "derived_reader_boundary":parsed.metadata.get("document_reader_process_boundary"),"derived_records_decoded":len(parsed.records),"derived_parser_diagnostics":parsed.diagnostics[:50],
-                            "record_cap_reached":len(parsed.records)>MAX_RECORDS}
+                            "record_cap_reached":len(parsed.records)>remaining,**native_diagnostics}
                         reader="acadrust"
                         revision="efa49d8054bc5de81ad7d025b8f2bba7351def23"
                     else:
@@ -269,6 +301,8 @@ class NativeReaderExtractor(BaseExtractor):
                         "native_or_derivative_id":identity,"record_type":kind,"raw":rec,"derivative_sha256":digest}}
                         for i,(identity,kind,rec) in enumerate(data)]
                     holds=["Derived representation is review-only; not qualified for measurements, material completeness or source equivalence."]
+                    if ext==".dwg":
+                        holds.append("DWG direct native source: "+diagnostics.get("dwg_native_source_hold","explicit scope held"))
                     if ext!=".dwg":
                         holds.append("RVT scaffold geometry/material coverage is partial; compare to issued model and independent IFC.")
                         holds.append("RVT scaffold site/project coordinate frame is unverified; do not use it for cross-model placement or measurement.")
