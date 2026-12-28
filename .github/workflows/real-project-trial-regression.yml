@@ -36,7 +36,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'DWG source and notice staging failed' }
           python scripts/native_readers/prepare_fixtures.py dwg dwg-trial-fixtures
           if ($LASTEXITCODE -ne 0) { throw 'Pinned public DWG fixture preparation failed' }
-          $env:SERAPEUM_APP_ROOT=Join-Path $app '_internal'
+          $env:SERAPEUM_APP_ROOT=$app
           $env:SERAPEUM_NATIVE_KIND='dwg'
           $env:SERAPEUM_NATIVE_FIXTURES=(Resolve-Path dwg-trial-fixtures).Path
           python -m pytest -q src/tests/test_native_reader_integration.py

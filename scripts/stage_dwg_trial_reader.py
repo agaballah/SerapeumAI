@@ -44,7 +44,7 @@ def stage(app, source_zip, receipt_path):
     source_zip.parent.mkdir(parents=True, exist_ok=True)
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
     notices=app/"third_party"/"acadrust-dwg-reader"
-    binary=app/"_internal"/"native_readers"/"serapeum-dwg-probe.exe"
+    binary=app/"native_readers"/"serapeum-dwg-probe.exe"
     if notices.exists() or binary.exists() or source_zip.exists():
         raise RuntimeError("Refusing to overwrite an existing DWG staging target")
     with tempfile.TemporaryDirectory(prefix="serapeum-dwg-") as tmp:

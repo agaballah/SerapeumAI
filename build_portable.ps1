@@ -4,6 +4,9 @@ Set-StrictMode -Version Latest
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $RepoRoot
 
+# Private approved builds must use their disposable interpreter, not a
+# workstation's global Python packages. Hosted builds retain the same launcher.
+$BuildPython = if ($env:SERAPEUM_BUILD_PYTHON) { (Resolve-Path -LiteralPath $env:SERAPEUM_BUILD_PYTHON).Path } else { "py" }
 Write-Host "[SerapeumAI] Portable build starting..."
 Write-Host "[SerapeumAI] Repo root: $RepoRoot"
 
@@ -14,7 +17,7 @@ if (-not (Test-Path $SpecPath)) {
 }
 
 Write-Host "[SerapeumAI] Checking PyInstaller availability..."
-$PyInstallerCheck = py -m PyInstaller --version 2>$null
+$PyInstallerCheck = & $BuildPython -m PyInstaller --version 2>$null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[ERROR] PyInstaller is not available in the current Python environment."
     Write-Host "Install it in your build environment, then rerun this script. No dependency install is performed by this script."
@@ -32,7 +35,7 @@ $PdfBackend = if ($env:SERAPEUM_BUILD_PDF_BACKEND) { $env:SERAPEUM_BUILD_PDF_BAC
 if ($PdfBackend -notin @("pymupdf", "pdfium")) { throw "Unknown build PDF backend." }
 if ($PdfBackend -eq "pymupdf") {
     $PdfNotice = Join-Path $RepoRoot "packaging\third_party\PyMuPDF-2.3\COPYING"
-    $PdfVersion = py -c "import importlib.metadata; print(importlib.metadata.version('PyMuPDF'))"
+    $PdfVersion = & $BuildPython -c "import importlib.metadata; print(importlib.metadata.version('PyMuPDF'))"
     if ($LASTEXITCODE -ne 0 -or "$PdfVersion".Trim() -ne "2.3") {
         throw "Install the pinned PyMuPDF 2.3 build dependency before packaging."
     }
@@ -40,14 +43,14 @@ if ($PdfBackend -eq "pymupdf") {
         throw "Missing pinned upstream PyMuPDF notice."
     }
 } else {
-    $PdfVersion = py -c "import importlib.metadata; print(importlib.metadata.version('pypdfium2'))"
+    $PdfVersion = & $BuildPython -c "import importlib.metadata; print(importlib.metadata.version('pypdfium2'))"
     if ($LASTEXITCODE -ne 0 -or "$PdfVersion".Trim() -ne "5.15.2") {
         throw "Install the pinned pypdfium2 5.15.2 candidate wheel before packaging."
     }
 }
 
 Write-Host "[SerapeumAI] Running PyInstaller..."
-py -m PyInstaller --clean --noconfirm $SpecPath
+& $BuildPython -m PyInstaller --clean --noconfirm $SpecPath
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[ERROR] PyInstaller build failed."
     exit $LASTEXITCODE
@@ -60,7 +63,7 @@ if (-not (Test-Path $ExePath)) {
 }
 
 Write-Host "[SerapeumAI] Building independent IFC reader..."
-py -m scripts.build_ifc_reader
+& $BuildPython -m scripts.build_ifc_reader
 if ($LASTEXITCODE -ne 0) { throw "App-local IFC reader build failed" }
 
 $PackageRoot = Split-Path -Parent $ExePath
@@ -98,7 +101,7 @@ if ($PdfBackend -eq "pymupdf") {
 }
 # Freeze the trusted reader runtime file list before first launch. A worker
 # never copies user-created state from the installed runtime.
-py (Join-Path $RepoRoot "scripts\build_document_reader_runtime_manifest.py") $PackageRoot
+& $BuildPython (Join-Path $RepoRoot "scripts\build_document_reader_runtime_manifest.py") $PackageRoot
 if ($LASTEXITCODE -ne 0) { throw "Document reader runtime manifest generation failed." }
 Write-Host "[SerapeumAI] Portable build complete."
 Write-Host "[SerapeumAI] EXE: $ExePath"

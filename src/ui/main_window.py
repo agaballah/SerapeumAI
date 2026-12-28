@@ -1085,15 +1085,16 @@ class MainApp(ctk.CTk):
         ar = self._shell_arabic
         editor = self._intake_files_editor
         readiness = self._intake_readiness
-        labels_ar = {"queued":"في الانتظار", "extracting":"جارٍ الاستخراج", "extracted":"تم الاستخراج",
+        labels_ar = {"queued":"في الانتظار", "extracting":"جارٍ الاستخراج", "extracted":"تمت قراءة المصدر (راجع النطاق)",
                      "partial":"قراءة جزئية", "review_required":"تحتاج مراجعة", "needs_visual":"تحتاج قراءة بصرية",
                      "unsupported":"غير مدعوم", "failed":"تعذّرت القراءة",
                      "building_facts":"جارٍ بناء الحقائق", "fact_review_required":"بناء الحقائق يحتاج مراجعة"}
+        labels_en={"extracted":"Source read - verify scope","partial":"Partial - review required","review_required":"Source review required","needs_visual":"Visual review needed","unsupported":"Unsupported - original retained","failed":"Reading failed","building_facts":"Building scoped fact candidates","fact_review_required":"Fact scope held - review"}
         lines = [];rows=[]
         inventory=(self._last_intake_result or {}).get("inventory",{})
         if readiness:
             for source in readiness.sources:
-                status = labels_ar.get(source.state,source.state) if ar else source.state.replace("_", " ")
+                status = labels_ar.get(source.state,source.state) if ar else labels_en.get(source.state,source.state.replace("_", " "))
                 coverage=[]
                 if source.structure_unit=="DXF_LAYOUT_ENTITIES_VISITED":
                     coverage.append((f"عناصر الرسم المقروءة {source.structure_observed}/{source.structure_expected}" if ar
@@ -1109,7 +1110,7 @@ class MainApp(ctk.CTk):
                 if source.source_capability_status:
                     if source.source_capability_held is not None:
                         coverage.append((f"نطاقات المصدر المعلقة {source.source_capability_held}، غير المقاسة {source.source_capability_unknown}" if ar
-                                         else f"source scopes held {source.source_capability_held}, unassessed {source.source_capability_unknown}"))
+                                         else f"source scopes held {source.source_capability_held}, unassessed {source.source_capability_unknown} (not an accuracy score)"))
                     else:
                         coverage.append("Source capability receipt held")
                 if source.fact_stage_status:

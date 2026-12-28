@@ -167,7 +167,7 @@ class DashboardPage(BasePage):
                 counts = {state: sum(r.state == state for r in readiness.sources)
                           for state in ("extracted", "failed", "unsupported", "partial", "needs_visual", "review_required", "fact_review_required")}
                 held = sum(n for state,n in counts.items() if state != "extracted")
-                hint = (f"Files checked: {readiness.dispositioned}/{len(readiness.sources)}. Extracted: {counts['extracted']}. Review/failed/unsupported: {held}. Open the intake list for details.",
+                hint = (f"Files checked: {readiness.dispositioned}/{len(readiness.sources)}. Source read: {counts['extracted']}. Review/failed/unsupported: {held}. Source read does not mean complete accuracy; open the intake list for details.",
                         f"الملفات المفحوصة: {readiness.dispositioned}/{len(readiness.sources)}، قراءة: {counts['extracted']}، تحتاج مراجعة أو تعذرت: {held}.")
             from src.application.services.engineering_context import get_engineering_context,validate_current_context
             mode=(controller.project_chat_mode() if callable(getattr(controller,"project_chat_mode",None))

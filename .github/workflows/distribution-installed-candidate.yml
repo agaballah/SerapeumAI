@@ -190,6 +190,26 @@ jobs:
           Copy-Item evidence/final-candidate-source-manifest.json,evidence/final-candidate-source-receipt.json,evidence/ifc-source-parity.json,evidence/ifc-source-runtime-stage.json -Destination $sourceNotices
           Copy-Item .github/workflows/ifc-controlled-source.yml -Destination $sourceNotices
           if ((Test-Path "$app/third_party/IfcOpenShell-0.8.5") -or (Get-ChildItem "$app/native_readers/ifc/packages" -Filter 'ifcopenshell-0.8.5*')) { throw 'Incumbent IFC wheel leaked into candidate' }
+          # The same qualified app-owned native reader paths must exist in the
+          # actual application stage, not just the earlier source-only trial.
+          # Corresponding source bundles stay separate from the NSIS payload and
+          # are never included in public Actions evidence. Final owner-only
+          # delivery requires these exact companions.
+          $nativeSources=Join-Path $env:RUNNER_TEMP 'native-delivery-sources'
+          New-Item -ItemType Directory -Path $nativeSources | Out-Null
+          rustup toolchain install 1.91.1 --profile minimal
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned DWG Rust toolchain unavailable' }
+          $env:RUSTUP_TOOLCHAIN='1.91.1'
+          if ((rustc --version) -notmatch '^rustc 1\.91\.1 ') { throw 'DWG Rust toolchain differs' }
+          py -3.12 scripts/stage_dwg_trial_reader.py $app "$nativeSources/dwg-corresponding-sources.zip" evidence/native-dwg-receipt.json
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned DWG helper staging failed' }
+          py -3.12 scripts/stage_rvt_mpp_trial_readers.py "$app/native_readers" "$nativeSources/rvt-mpp-corresponding-sources.zip" evidence/native-rvt-mpp-receipt.json "$env:RUNNER_TEMP/native-delivery-stage"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned RVT/MPP helper staging failed' }
+          $nativeNotices=Join-Path $app 'third_party/native-readers'
+          New-Item -ItemType Directory -Path $nativeNotices | Out-Null
+          Copy-Item evidence/native-rvt-mpp-receipt.json "$nativeNotices/native-rvt-mpp-receipt.json"
+          py -3.12 scripts/verify_native_delivery_payload.py $app evidence/native-dwg-receipt.json evidence/native-rvt-mpp-receipt.json "$nativeSources/dwg-corresponding-sources.zip" "$nativeSources/rvt-mpp-corresponding-sources.zip" evidence/staged-native-reader-payload.json
+          if ($LASTEXITCODE -ne 0) { throw 'Native reader source/notice/runtime staging differs' }
           Compress-Archive -Path dist/SerapeumAI_Portable -DestinationPath pdfium-candidate.zip
           New-Item -ItemType Directory -Force -Path evidence | Out-Null
           py -3.12 scripts/verify_pdfium_candidate_manifest.py pdfium-candidate.zip $wheel.FullName > evidence/pdfium-manifest.json
@@ -319,6 +339,12 @@ jobs:
             $selected=Join-Path $dest "managed_runtime/$env:SERAPEUM_EXPECT_MANAGED_MODEL"
             if (!(Test-Path $selected) -or (Get-FileHash $selected -Algorithm SHA256).Hash -ne 'cd76ec205963b3b33350093e6904d9de16c4e666fd104e1f632d25c7f15f2a13') { throw 'Installed selected coordinator asset differs from expected profile' }
           }
+          # Explicitly verify final installed root lookup paths and native
+          # helper byte/source/notice inventory, in addition to whole-app parity.
+          $nativeSources=Join-Path $env:RUNNER_TEMP 'native-delivery-sources'
+          py -3.12 scripts/verify_native_delivery_payload.py $dest evidence/native-dwg-receipt.json evidence/native-rvt-mpp-receipt.json "$nativeSources/dwg-corresponding-sources.zip" "$nativeSources/rvt-mpp-corresponding-sources.zip" evidence/installed-native-reader-payload.json
+          if ($LASTEXITCODE -ne 0) { throw 'Installed native reader path or source/notice receipt differs' }
+          if ((Get-Content -Raw evidence/installed-native-reader-payload.json) -ne (Get-Content -Raw evidence/staged-native-reader-payload.json)) { throw 'Staged and installed native helper inventories differ' }
           $ocr=$installed
           Add-Type -AssemblyName System.Drawing
           $fixtures = @(

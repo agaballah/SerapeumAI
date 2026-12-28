@@ -102,7 +102,7 @@ class TestDocumentsPageStatusLabels:
         assert "native_reader_status" in src and "schedule_status" in src
         assert "Archived only - native reader hold" in src
         assert "Partial - review required" in src
-        assert "Extracted" in src
+        assert "Source read - verify scope" in src
 
     def test_sql_query_includes_file_ext(self):
         """The file list query must fetch file_ext so status can be classified."""

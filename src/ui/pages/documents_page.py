@@ -442,7 +442,7 @@ class DocumentsPage(BasePage):
                     status_text = "OCR - review required"
                     status_fg = Theme.WARNING
                 elif state == "SUCCESS":
-                    status_text = "Extracted"
+                    status_text = "Source read - verify scope"
                     status_fg = Theme.SUCCESS
                 else:
                     status_text = "Extraction pending"
