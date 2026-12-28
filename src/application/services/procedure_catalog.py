@@ -342,6 +342,8 @@ EXECUTABLE_METHODS={
         "checks":["exact source and activity identity","exact native dependency source and selected GAO checklist re-executed"],"scope":"Recorded programme logic and controls, no computed CPM"},
 }
 
+EXECUTABLE_METHODS[("U02","PARTIAL_TENDER_TABLE_RECONCILIATION_V1")]={"id":"U02_PARTIAL_TENDER_SOURCE_COMPARISON_V1","descriptor_key":"algorithm","descriptor_value":"PARTIAL_TENDER_TABLE_RECONCILIATION_V1","source_roles":["Engineer-selected complete drawing table immutable raw source review","Exact issued native proposal and selected project measurement/payment clauses"],"inputs":["All issuer item rows with current source/identity and separate literal candidate drawing rows"],"steps":["Verify exact current drawing receipt, issuer proposal and selected project measurement clauses","Enumerate all issuer rows, identical explicit item candidates only, preserve missing or duplicate identities","Compare source description/unit and subtract numeric written quantities only when same literal basis","Hold OCR, physical measurement, governing applicability and payment"],"units":"Preserve exact authored unit and candidate spelling; no inferred conversions","tools":["calculator.local"],"max_calls":64,"order":"SUBTRACT_ONLY_OPTIONAL","checks":["Exact current original source and every issuer row disposition","Deterministic same-written-unit candidate subtraction"],"scope":"Estimated source comparison only, no physical/payable quantity or approval"}
+
 def executable_method(journey,intent,descriptor,context,allowed_tools,max_calls):
     spec=EXECUTABLE_METHODS.get((journey,intent))
     if spec is None:return None
@@ -354,6 +356,7 @@ def executable_method(journey,intent,descriptor,context,allowed_tools,max_calls)
         raise ValueError("Selected implementation tool scope differs from the versioned procedure.")
     if not validate_current_context(context):raise ValueError("Current role/stage/discipline required.")
     stages={"U02_ISSUER_BOQ_REPLACEMENT_V1":LEGACY_STAGES,
+            "U02_PARTIAL_TENDER_SOURCE_COMPARISON_V1":("TENDER",),
             "U03_AVERAGE_END_AREA_V1":LEGACY_STAGES,
             "U04_PROPOSAL_PAYMENT_BASIS_V1":("TENDER","CONSTRUCTION"),
             "U04_RECORDED_ESTIMATE_V1":("TENDER","DESIGN")}.get(spec["id"],STAGES)

@@ -106,7 +106,8 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
         from src.application.services.tender_schedule_reconciliation import KIND as TENDER_KIND,BASIS as TENDER_BASIS
         from src.application.services.task_interpretation import current_interpretation
         from src.application.services.roadway_boq_review import KIND as ROADWAY_KIND,BASIS as ROADWAY_BASIS
-        selected_tender=isinstance(drawing_inputs,dict) and (drawing_inputs.get("kind"),(current_interpretation() or {}).get("basis")) in ((TENDER_KIND,TENDER_BASIS),(ROADWAY_KIND,ROADWAY_BASIS))
+        from src.application.services.partial_tender_review import KIND as PARTIAL_TENDER_KIND,BASIS as PARTIAL_TENDER_BASIS
+        selected_tender=isinstance(drawing_inputs,dict) and (drawing_inputs.get("kind"),(current_interpretation() or {}).get("basis")) in ((TENDER_KIND,TENDER_BASIS),(ROADWAY_KIND,ROADWAY_BASIS),(PARTIAL_TENDER_KIND,PARTIAL_TENDER_BASIS))
         selected_view_chain=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==VIEW_CHAIN_KIND
         from src.application.services.linked_evidence_review import KIND as LINKED_KIND
         selected_linked=isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==LINKED_KIND
@@ -148,6 +149,12 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
             from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
             try:
                 with engineering_control(cancel,progress):return run_roadway(db,getattr(controller,"global_db",None),project_id,query,drawing_inputs)
+            except EngineeringWorkCancelled as exc:return {"answer":str(exc),"mode":"refused","citations":[],"engineering_work_run":exc.payload}
+        from src.application.services.partial_tender_review import KIND as PARTIAL_TENDER_KIND,run as run_partial_tender
+        if isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==PARTIAL_TENDER_KIND:
+            from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
+            try:
+                with engineering_control(cancel,progress):return run_partial_tender(db,getattr(controller,"global_db",None),project_id,query,drawing_inputs)
             except EngineeringWorkCancelled as exc:return {"answer":str(exc),"mode":"refused","citations":[],"engineering_work_run":exc.payload}
         from src.application.services.tender_schedule_reconciliation import KIND as TENDER_KIND,run as run_tender
         if isinstance(drawing_inputs,dict) and drawing_inputs.get("kind")==TENDER_KIND:
@@ -627,6 +634,8 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
         from src.application.services.tender_schedule_reconciliation import select as select_tender
         from src.application.services.roadway_boq_review import select as select_roadway
         interpretation=select_roadway(db,project,query,getattr(getattr(controller,"orchestrator",None),"llm",None),drawing_inputs)
+        from src.application.services.partial_tender_review import select as select_partial_tender
+        if interpretation is None:interpretation=select_partial_tender(db,project,query,getattr(getattr(controller,"orchestrator",None),"llm",None),drawing_inputs)
         if interpretation is None:interpretation=select_tender(db,project,query,getattr(getattr(controller,"orchestrator",None),"llm",None),drawing_inputs)
         if interpretation is None:interpretation=select_door_workgroup_scenario(db,getattr(controller,"global_db",None),project,query,getattr(getattr(controller,"orchestrator",None),"llm",None),drawing_inputs)
         if interpretation is None:interpretation=select_drawing_scenario(db,project,query,getattr(getattr(controller,"orchestrator",None),"llm",None),drawing_inputs)

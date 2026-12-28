@@ -241,6 +241,8 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
         packet["estimate_presentation"]={"schema":"recorded-estimate-register/v1","authority":"PROVISIONAL_REVIEW_ONLY","exact_literals":"JSON dossier","editable_numeric_columns":"quantity,rate_per_unit,extension"}
     if scenario.get("basis")=="MODEL_SELECTED_APPROVED_PAYMENT_SCENARIO":
         packet["payment_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
+    if scenario.get("basis")=="MODEL_SELECTED_APPROVED_PARTIAL_TENDER_COMPARISON":
+        packet["tender_schedule_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
     if scenario.get("basis")=="MODEL_SELECTED_APPROVED_TENDER_SCHEDULE_SCENARIO":
         packet["tender_schedule_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
     if scenario.get("basis")=="MODEL_SELECTED_APPROVED_BID_CHAIN_SCENARIO":

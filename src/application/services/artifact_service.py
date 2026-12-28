@@ -261,6 +261,8 @@ class ReviewOfficeArtifacts:
                         yield cls._text(f"{key}.{k}"),cls._text("Complete authored material assignment, occurrence/type and unit records in dedicated editable Excel source registers and exact JSON dossier; no effective material or QTO inferred.")
                     elif (packet.get("result") or {}).get("comparison_scope")=="IFC_DISTRIBUTION_AUTHORED_REGISTER_V1" and k in ("row_register","source_categories"):
                         yield cls._text(f"{key}.{k}"),cls._text("Complete authored distribution occurrences and source relationships retained in dedicated Excel source registers and exact JSON dossier.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="PARTIAL_TENDER_TABLE_RECONCILIATION_V1" and k in ("rows","unbound_physical_rows","unmatched_candidate_rows","duplicate_candidate_rows","native_quote_region"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Exact row and raw source receipt retained in JSON; complete issuer and separate drawing candidate register in Excel. Review only.")
                     elif (packet.get("result") or {}).get("comparison_scope")=="NATIVE_TENDER_SCHEDULE_RECONCILIATION" and k in ("native_quote_region","rows","amendments","issuer_scope_links","issuer_date_holds","source_fact_ids"):
                         yield cls._text(f"{key}.{k}"),cls._text("Complete exact source evidence retained in JSON dossier; item and amendment registers in Excel.")
                     elif (packet.get("result") or {}).get("comparison_scope")=="SELECTED_LINKED_EVIDENCE_REVIEW_V1" and k in ("source_receipt","source_observation_receipt","native_quote","original_native_span"):
@@ -403,6 +405,25 @@ class ReviewOfficeArtifacts:
                         if i==1:c.fill=PatternFill("solid",fgColor="214761");c.font=Font(color="FFFFFF",bold=True)
                     ws.row_dimensions[i].height=32 if i==1 else 54
                 for j in range(1,len(records[0])+1):ws.column_dimensions[get_column_letter(j)].width=45 if j in (2,6,11) else 22
+                ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=records
+        if revision.get("comparison_scope")=="PARTIAL_TENDER_TABLE_RECONCILIATION_V1":
+            from openpyxl.utils import get_column_letter
+            data=[("Item","Disposition","Issuer description","Issuer quantity","Issuer unit","Drawing item candidate","Drawing specification candidate","Drawing description candidate","Drawing unit candidate","Drawing quantity candidate","Drawing as-built candidate","Same unit-only candidate delta","Issuer page / original SHA256","Drawing page / original SHA256 / raw receipt","Physical drawing row / cell crop hashes","Payable quantity")]
+            for row in revision["rows"]:
+                issuer=row["issuer"];cells=row.get("drawing_cell_roles") or {};d=row["drawing_source"];i=issuer["source"];phys=row.get("drawing") or {}
+                def literal(key):
+                    c=cells.get(key);return c["literal"] if c and c["literal"] is not None else "HOLD — NO QUALIFIED CANDIDATE"
+                data.append((row["item"],row["status"],issuer["description"],issuer["quantity_literal"],issuer["unit"],*[literal(k) for k in ("item","specification","description","unit","quantity","as_built")],row["candidate_delta_same_written_unit"] if row["candidate_delta_same_written_unit"] is not None else "HELD",Path(i["source_path"]).name+" | "+i["location"]+" | "+i["source_sha256"],Path(d["source_path"]).name+" | "+d["location"]+" | "+d["source_sha256"]+" | "+row["drawing_source_receipt_id"],str(phys.get("physical_row"))+" | "+"; ".join(f"{k}:{v.get('source_crop_sha256') or v.get('source_char_indices')}" for k,v in cells.items()),"HELD — NOT MEASURED"))
+            notes=[("Exact project source role","Source / location / hash","Exact source wording")]
+            for r in [revision["project_identity"],*revision["project_measurement_clauses"]]:notes.append((r["field"],Path(r["source_path"]).name+" | "+r["location"]+" | "+r["source_sha256"],r["quote"]))
+            for heading,records in (("Partial tender item review",data),("Project measurement basis",notes)):
+                ws=book.create_sheet(heading);records=[tuple(cls._text(x) for x in row) for row in records]
+                for i,row in enumerate(records,1):
+                    for j,value in enumerate(row,1):
+                        c=ws.cell(i,j,value);c.data_type="s";c.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:c.fill=PatternFill("solid",fgColor="214761");c.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=32 if i==1 else 70
+                for j in range(1,len(records[0])+1):ws.column_dimensions[get_column_letter(j)].width=48 if j in (2,3,8,13,14,15) else 23
                 ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=records
         if revision.get("comparison_scope")=="NATIVE_TENDER_SCHEDULE_RECONCILIATION":
             from openpyxl.utils import get_column_letter

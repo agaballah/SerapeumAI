@@ -91,6 +91,8 @@ def validate_current_work(db,global_db,project_id,query,work):
     elif journey=="U02":
         from src.application.services.tender_schedule_reconciliation import KIND as TENDER_KIND,validate_saved as validate_tender
         if envelope.get("intent")==TENDER_KIND:return validate_tender(db,project_id,work)
+        from src.application.services.partial_tender_review import KIND as PARTIAL_TENDER_KIND,validate_saved as validate_partial_tender
+        if envelope.get("intent")==PARTIAL_TENDER_KIND:return validate_partial_tender(db,project_id,work)
         from src.application.services.structured_register_review import METHOD as STRUCTURED_METHOD,validate_saved as validate_structured
         if envelope.get("intent")==STRUCTURED_METHOD:return validate_structured(db,project_id,query,work)
         if envelope.get("intent")=="LINKED_EVIDENCE_REVIEW":
@@ -262,6 +264,8 @@ def explicit_draft_approval_hold(work):
         return "Written dimension envelope is not measured net geometry or an approved quantity; approval held."
     if intent=="ROADWAY_TENDER_BOQ_STATION_RECONCILIATION_V1":
         return "Written design station quantity and issued register do not establish governing method, field measurement or payable accepted work."
+    if intent=="PARTIAL_TENDER_TABLE_RECONCILIATION_V1":
+        return "Partial source candidate comparison is not measured/payable quantity or governing contract authority; approval held."
     if intent=="NATIVE_TENDER_SCHEDULE_RECONCILIATION":
         return "Selected estimated tender items and issuer amendments do not establish actual measured quantities, governing contract or payment; approval held."
     if intent=="PDF_NATIVE_DOOR_WORKGROUP_REVIEW":
