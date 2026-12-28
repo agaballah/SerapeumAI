@@ -16,12 +16,6 @@ _STRUCTURAL_FACT_TYPES = frozenset({
     "document.page_count",
     "document.has_text",
     "document.profile",
-    "document.scope_item",
-    "document.area_approx",
-    "document.includes_component",
-    "document.design_obligation",
-    "document.vendor_basis",
-    "document.requirement",
 })
 
 
@@ -187,29 +181,9 @@ class DocumentBuilder:
             f_abstract.inputs.append(FactInput(file_version_id=snapshot_id, location={"table": "pdf_pages", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf"}))
             facts.append(f_abstract)
 
-        # OCR and mixed/blocked pages remain searchable source evidence.
-        # Do not publish numerical or obligation facts as validated from OCR.
-        def native_only(page):
-            try:
-                meta = json.loads(page.get("metadata_json") or "{}") or {}
-            except (TypeError, ValueError):
-                return False
-            return (meta.get("evidence_quality") not in ("OCR_REQUIRED", "OCR_UNVERIFIED", "NATIVE_FONT_MAPPING_UNVERIFIED")
-                    and meta.get("composition") not in ("scanned", "combined")
-                    and meta.get("method") not in ("pytesseract_ocr", "hybrid_mixed", "ocr_unavailable"))
-        native_pages = [p for p in pdf_pages if native_only(p)]
-        native_indices = {int(p["page_no"]) - 1 for p in native_pages}
-        semantic_facts = self._build_semantic_document_facts(
-            project_id=project_id,
-            snapshot_id=snapshot_id,
-            doc_id=doc_id,
-            doc=doc,
-            blocks=[b for b in blocks if b["page_index"] in native_indices],
-            pdf_pages=native_pages,
-            now=now,
-        )
-        facts.extend(semantic_facts)
-
+        # Semantic regex validation is retired; exact source statement
+        # candidates are constructed separately by the source-assertion
+        # stage using native character manifests and source disposition.
         logger.info(
             "DocumentBuilder built %s facts for doc_id=%s snapshot=%s",
             len(facts), doc_id, snapshot_id
@@ -306,133 +280,6 @@ class DocumentBuilder:
             return [dict(r) for r in rows]
         except Exception:
             return []
-
-    def _build_semantic_document_facts(
-        self,
-        project_id: str,
-        snapshot_id: str,
-        doc_id: str,
-        doc: Dict[str, Any],
-        blocks: List[Dict[str, Any]],
-        pdf_pages: List[Dict[str, Any]],
-        now: str,
-    ) -> List[Fact]:
-        """Emit compact semantic document facts from explicit extracted text only."""
-        lines = list(self._iter_semantic_lines(blocks=blocks, pdf_pages=pdf_pages))
-        if not lines:
-            return []
-
-        seen: set[Tuple[str, str]] = set()
-        facts: List[Fact] = []
-
-        def add_fact(fact_type: str, value_type: ValueType, value: Any, source_text: str, key_hint: str, page_or_slide: Optional[int] = None) -> None:
-            norm_value = json.dumps(value, sort_keys=True, ensure_ascii=False) if isinstance(value, (dict, list)) else str(value)
-            dedupe_key = (fact_type, norm_value.strip().lower())
-            if dedupe_key in seen:
-                return
-            seen.add(dedupe_key)
-
-            stable_key = hashlib.sha1(f"{snapshot_id}|{doc_id}|{fact_type}|{key_hint}|{norm_value}".encode("utf-8")).hexdigest()[:12]
-            fact = Fact(
-                fact_id=f"fact_{stable_key}",
-                project_id=project_id,
-                fact_type=fact_type,
-                subject_kind="document",
-                subject_id=doc_id,
-                as_of={"file_version_id": snapshot_id, "doc_id": doc_id},
-                value_type=value_type,
-                value=value,
-                status=FactStatus.VALIDATED,
-                confidence=0.95,
-                method_id="document_builder.semantic_extract.v2",
-                created_at=now,
-                updated_at=now,
-            )
-            loc = {"table": "pdf_pages", "doc_id": doc_id, "source_file": doc.get("file_name"), "source_type": "pdf", "snippet": source_text[:500]}
-            if page_or_slide is not None:
-                loc["page_or_slide"] = page_or_slide
-            fact.inputs.append(
-                FactInput(
-                    file_version_id=snapshot_id,
-                    location=loc,
-                )
-            )
-            facts.append(fact)
-
-        for line, page_or_slide in lines:
-            lower = line.lower()
-
-            area_match = re.search(
-                r"(?:\barea\s+is\s+|\b)(?P<num>\d+(?:\.\d+)?)\s*sq(?:uare)?\s*m(?:eters?)?(?:\s+(?:approx\.?|approximately))?",
-                lower,
-                re.I,
-            )
-            if area_match:
-                num = area_match.group("num")
-                if num:
-                    add_fact("document.area_approx", ValueType.JSON, {"area": float(num), "approx": True}, line, f"area:{num}", page_or_slide)
-
-            if " in scope" in lower or "inscope" in lower:
-                item = re.sub(r"\b(?:is|are)\s+in\s*scope\b", "", line, flags=re.I)
-                item = re.sub(r"\binscope\b", "", item, flags=re.I)
-                item = self._normalize_item(item)
-                if item:
-                    add_fact("document.scope_item", ValueType.TEXT, item, line, f"scope:{item}", page_or_slide)
-
-            includes_match = re.search(r"\b(?:scope|scopes?)\s+includes?\s+(.+)$", line, re.I)
-            if includes_match:
-                component = self._normalize_item(includes_match.group(1))
-                if component:
-                    add_fact("document.includes_component", ValueType.TEXT, component, line, f"includes:{component}", page_or_slide)
-
-            if re.search(r"\b(?:includes?\s+detailed\s+design|detailed\s+design)\b", lower, re.I):
-                add_fact("document.design_obligation", ValueType.TEXT, "detailed design required", line, "design-obligation:detailed-design", page_or_slide)
-
-            requirement_patterns = [
-                r"\bcontractor\s+shall\s+consider\b.+$",
-                r"\bshall\s+consider\b.+$",
-                r"\bshall\b\s+.+$",
-                r"\bmust\b\s+.+$",
-                r"\brequired\s+to\b\s+.+$",
-            ]
-            for pattern in requirement_patterns:
-                m = re.search(pattern, line, re.I)
-                if not m:
-                    continue
-                requirement = self._normalize_phrase(m.group(0))
-                if requirement:
-                    add_fact("document.requirement", ValueType.TEXT, requirement, line, f"req:{requirement}", page_or_slide)
-                vendor_match = re.search(r"\bas\s+per\s+(.+)$", m.group(0), re.I)
-                if vendor_match:
-                    vendor_basis = self._normalize_phrase(vendor_match.group(1))
-                    if vendor_basis:
-                        add_fact("document.vendor_basis", ValueType.TEXT, vendor_basis, line, f"vendor:{vendor_basis}", page_or_slide)
-                break
-
-        return facts
-
-    def _iter_semantic_lines(
-        self,
-        blocks: List[Dict[str, Any]],
-        pdf_pages: List[Dict[str, Any]],
-    ) -> Iterable[Tuple[str, Optional[int]]]:
-        seen: set[str] = set()
-        # Each fact is grounded directly in its version-specific PDF page.
-        # Never let a chunk's location override that page's provenance.
-        for page in pdf_pages:
-            text = (page.get("text_content") or "").strip()
-            if not text:
-                continue
-            page_or_slide = page.get("page_no")
-            for part in re.split(r"[\n\r]+|\s*•\s*|\s*\*\s*", text):
-                line = self._normalize_phrase(part)
-                if len(line) < 8:
-                    continue
-                key = line.lower()
-                if key in seen:
-                    continue
-                seen.add(key)
-                yield line, page_or_slide
 
     def _normalize_item(self, text: str) -> str:
         text = self._normalize_phrase(text)

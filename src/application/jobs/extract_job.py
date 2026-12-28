@@ -282,6 +282,14 @@ class ExtractJob(Job):
                     if legacy_ext in (".docx", ".xlsx", ".xlsm", ".pptx") and result.success:
                         from src.engine.extractors.office_chart_source import append_chart_source
                         append_chart_source(result, archived_copy, extraction_context)
+                        from src.engine.extractors.office_picture_source import append_picture_source
+                        append_picture_source(result, archived_copy, extraction_context)
+                        if legacy_ext in (".xlsx",".xlsm"):
+                            from src.engine.extractors.workbook_native_definitions import append_definitions
+                            append_definitions(result,archived_copy,extraction_context)
+                        if legacy_ext == ".pptx":
+                            from src.engine.extractors.pptx_native_source import append_pptx_source
+                            append_pptx_source(result,archived_copy,extraction_context)
                         if legacy_ext == ".docx":
                             from src.engine.extractors.word_review_source import append_word_review_source
                             append_word_review_source(result, archived_copy, extraction_context)
@@ -351,9 +359,10 @@ class ExtractJob(Job):
                             kind = "image_ocr_pending"
                         ordinal = data["page_no"] - 1
                         if self.extractor_name in ("text","csv","json","xml","yaml"):
-                            from src.application.services.literal_source_index import make_blocks,INDEX_VERSION
+                            from src.application.services.literal_source_index import make_blocks,INDEX_VERSION,TEXT_LINE_INDEX_VERSION
                             blocks.extend(make_blocks(data["text_content"],doc_id,kind,ordinal,index))
                             result.metadata["structured_index_version"]=INDEX_VERSION
+                            if self.extractor_name=="text":result.metadata["literal_line_index_version"]=TEXT_LINE_INDEX_VERSION
                             continue
                     elif record["type"] == "register_row":
                         location = f"Sheet {data['sheet_name']}, row {data['row_index']}"
@@ -380,6 +389,15 @@ class ExtractJob(Job):
                 result.metadata["partial"]=True
                 result.metadata["coverage_holds"]=list(result.metadata.get("coverage_holds",[]))+[
                     "Structural coverage incomplete"]
+            if self.extractor_name=="excel" and str(row["file_ext"]).lower() in (".xlsx",".xlsm"):
+                from src.engine.builders.register_builder import row_digest
+                # Bind the exact protected reader result, not a digest of
+                # materialized or post-processed database rows.
+                result.metadata["register_rows_sha256"]=row_digest([r["data"] for r in result.records if r["type"]=="register_row"])
+            native_mspdi=bool(self.extractor_name=="xml" and result.metadata.get("schedule_format")=="MSPDI" and result.metadata.get("source_kind")=="MSPDI_SOURCE" and result.metadata.get("schedule_status")=="REVIEW_ONLY")
+            if native_mspdi:
+                from src.engine.builders.mspdi_source_facts import reader_rows,digest
+                result.metadata["native_mspdi_records_sha256"]=digest(reader_rows(result.records))
             # 6. Success or recorded coverage hold
             end_ts = db._ts()
             db.execute(
@@ -389,32 +407,47 @@ class ExtractJob(Job):
             )
             db.commit()
             
+            # Explicit raw source coverage/repair disposition precedes any
+            # subsequent fact builder. No source interpretation or raw merge.
+            from src.application.services.source_recovery import record_intake_assessment
+            manager=context["manager"]
+            ready=getattr(manager,"is_model_ready",lambda:False)()
+            try:
+                recovery_stage=(record_intake_assessment(db,self.file_version_id,ready) if mounted_worker else {"status":"NON_MOUNTED_SOURCE_TEST","fact_stage_allowed":True})
+            except (ValueError,OSError,RuntimeError,TypeError,KeyError) as exc:
+                # Source custody is not erased if a later currentness check
+                # cannot assess it. Hold fact stage rather than declare
+                # original extraction failed or fabricate a recovery.
+                recovery_stage={"status":"SOURCE_RECOVERY_ASSESSMENT_HELD","fact_stage_allowed":False,"reason":str(exc)[:300]}
+                result.metadata["source_recovery_assessment_hold"]=recovery_stage
+                result.metadata["partial"]=True
+                db.execute("UPDATE extraction_runs SET status='PARTIAL',diagnostics_json=? WHERE run_id=?",
+                           (json.dumps(result.metadata,ensure_ascii=False,default=str),run_id));db.commit()
+
             # 7. Trigger Logic
-            # Map extractor to builder — only trusted (PRODUCTION/VERIFIED) extractors
-            # automatically trigger downstream fact builders.
-            builder_map = {
-                "p6": "schedule",
-                "ifc": "bim",
-                # DXF has raw versioned CAD evidence, not a registered fact builder.
-            }
-            if self.extractor_name in builder_map:
+            # One declared automatic source-builder contract is shared with
+            # readiness and on-reopen missing-stage handling. Native source
+            # readers, not arbitrary document schemas, define eligibility.
+            from src.application.services.project_readiness import expected_fact_builder
+            expected_builder=expected_fact_builder(row["source_path"],result.metadata)
+            if expected_builder in ("bim","schedule","register") and (mounted_worker or self.extractor_name in ("p6","ifc")) and recovery_stage["fact_stage_allowed"]:
                 from src.application.jobs.build_facts_job import BuildFactsJob
                 build_job = BuildFactsJob(
                     job_id=f"build_{uuid.uuid4().hex[:8]}",
                     project_id=self.project_id,
-                    builder_type=builder_map[self.extractor_name],
-                    snapshot_id=self.file_version_id
+                    builder_type=expected_builder,
+                    snapshot_id=self.file_version_id,source_run_id=run_id
                 )
                 context["manager"].submit(build_job)
-                logger.info(f"Triggered BuildFactsJob ({builder_map[self.extractor_name]})")
+                logger.info(f"Triggered BuildFactsJob ({expected_builder})")
 
             # The numeric assertion builder compares current native source
             # observations across independently ingested documents.
-            if self.extractor_name != "pdf" and str(row["file_ext"]).lower() in (".pdf",".docx",".txt",".md",".log") and not result.metadata.get("partial"):
+            if expected_builder=="source_assertion" and recovery_stage["fact_stage_allowed"]:
                 from src.application.jobs.build_facts_job import BuildFactsJob
                 context["manager"].submit(BuildFactsJob(
                     job_id=f"assert_{uuid.uuid4().hex[:8]}", project_id=self.project_id,
-                    builder_type="source_assertion", snapshot_id=self.file_version_id,
+                    builder_type="source_assertion", snapshot_id=self.file_version_id,source_run_id=run_id,
                     priority=EARLY_DOCUMENT_BUILD_PRIORITY,
                 ))
 
@@ -427,11 +460,14 @@ class ExtractJob(Job):
                     job_id=f"build_{uuid.uuid4().hex[:8]}",
                     project_id=self.project_id,
                     builder_type="document",
-                    snapshot_id=self.file_version_id,
+                    snapshot_id=self.file_version_id,source_run_id=run_id,
                     priority=EARLY_DOCUMENT_BUILD_PRIORITY,
                 )
-                context["manager"].submit(build_job)
-                logger.info(f"Triggered early BuildFactsJob (document) for snapshot={self.file_version_id}")
+                if recovery_stage["fact_stage_allowed"]:
+                    context["manager"].submit(build_job)
+                    logger.info(f"Triggered early BuildFactsJob (document) after source disposition for snapshot={self.file_version_id}")
+                else:
+                    logger.info("Document fact build held before approved raw source recovery.")
 
                 analysis_job = AnalyzeDocJob(
                     job_id=f"analyze_{uuid.uuid4().hex[:8]}",
@@ -453,8 +489,15 @@ class ExtractJob(Job):
                     context["manager"].submit(analysis_job)
                     logger.info(f"Triggered AnalyzeDocJob for doc_id={doc_id}")
 
+            elif recovery_stage.get("eligible_pages") and self._is_current_document(db,doc_id):
+                # Native source-only recovery: no artificial page projection,
+                # no semantic analyzer and no PDF-native fact builder.
+                from src.application.jobs.analyze_doc_job import AnalyzeDocJob
+                context["manager"].submit(AnalyzeDocJob(job_id=f"recover_{uuid.uuid4().hex[:8]}",project_id=self.project_id,
+                    doc_id=doc_id,file_version_id=self.file_version_id,source_recovery_only=True))
+
             return {"run_id": run_id, "record_count": len(result.records),
-                    "extraction_status": "PARTIAL" if result.metadata.get("partial") else "SUCCESS"}
+                    "extraction_status": "PARTIAL" if result.metadata.get("partial") else "SUCCESS", "source_recovery_stage":recovery_stage}
             
         except Exception as e:
             end_ts = db._ts()
@@ -588,6 +631,8 @@ class ExtractJob(Job):
                  raw_properties[pset_name]["native_space_evidence"] = data["NativeSpaceEvidence"]
              if "NativeDoorEvidence" in data:
                  raw_properties[pset_name]["native_door_evidence"] = data["NativeDoorEvidence"]
+             if "NativeComponentTypeEvidence" in data:
+                 raw_properties[pset_name]["native_component_type_evidence"] = data["NativeComponentTypeEvidence"]
              if "NativeGeometryEvidence" in data:
                  raw_properties[pset_name]["native_geometry_evidence"] = data["NativeGeometryEvidence"]
              db.execute(
@@ -597,7 +642,7 @@ class ExtractJob(Job):
                      vid,
                      data.get("SpatialContainerId"),
                      data.get("EntityType"),
-                     data.get("Name") or data.get("PSetName"),
+                     data.get("Name"),
                      data.get("Tag"),
                      json.dumps(raw_properties),
                  ),

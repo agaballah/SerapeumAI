@@ -9,7 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 from PIL import Image
 from src.application.services.file_inspector_presentation import resolve_inspector_version,verified_inspector_archive
-from src.application.services.raster_observation_review import _words,_observed_at
+from src.application.services.raster_observation_review import _words,_observed_at,_reviewable_image_pass
 from src.infra.persistence.original_archive import sha256_file
 from src.domain.facts.models import Fact,FactInput,FactStatus,ValueType
 from src.domain.facts.repository import FactRepository
@@ -79,8 +79,9 @@ def region_evidence(image,row,meta,page,box):
         if (cand.get("width"),cand.get("height"))!=(w,h) or cand.get("coordinate_space")!="original_image_pixels_top_left":
             raise ValueError("Supplemental OCR source coordinate mismatch.")
         if len(cand.get("passes",[]))>20:raise ValueError("OCR review pass budget.")
+        rgb_sha=hashlib.sha256(image.tobytes()).hexdigest()
         for i,p in enumerate(cand.get("passes",[])):
-            if p.get("status")=="UNVERIFIED":passes.append((f"{p.get('strategy','CANDIDATE')} {i+1}",p))
+            if _reviewable_image_pass(p,w,h,rgb_sha):passes.append((f"{p.get('strategy','CANDIDATE')} {i+1}",p))
     for name,p in passes:
         words=_observed_at(_words(p,w,h),box)
         if len(words)>50:raise ValueError("Select one written label, not a full schedule.")

@@ -243,9 +243,13 @@ def validate_saved_ifc_quantity_report(db,global_db,project_id,query,work):
     ref=_method_reference(db,global_db,project_id)
     method={"standard_id":ref["standard_id"],"path":ref["path"]}
     previous=work["reference_roles"]["governing"]
-    governing={"standard_id":previous["standard_id"],"path":previous["locator"]}
-    roles=resolve_reference_roles(db,global_db,project_id,governing_reference=governing,method_reference=method,allow_same_source=governing==method)
-    if work["references"]!=[ref] or work["reference_roles"]!=roles:
+    governing=None if previous.get("state")=="HOLD_NOT_SELECTED" else (previous.get("governing_selection") or {"standard_id":previous["standard_id"],"path":previous["locator"]})
+    roles=resolve_reference_roles(db,global_db,project_id,governing_reference=governing,method_reference=method,allow_same_source=governing is None or governing==method)
+    # Historical method-only drafts remain review-only; reverify exact method
+    # and source without promoting the previous implicit role to authority.
+    saved=work["reference_roles"]
+    if governing==method and previous==roles["method"]:saved={**saved,"governing":roles["governing"]}
+    if work["references"]!=[ref] or saved!=roles:
         raise ValueError("Adopted IFC quantity method or source changed.")
     result,inputs=_bound_report(db,project_id,m,geometry)
     if work["inputs"]!=inputs or work["result"]!=result:

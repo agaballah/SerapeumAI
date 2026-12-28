@@ -38,7 +38,8 @@ def test_native_multipoint_pole_count_and_dimension_are_bounded():
     assert _v7_source_vertices(record(11,21,b),None)["status"]=="SOURCE_V7_VERTEX_LAYOUT_HELD"
     assert _v7_source_vertices(record(12,28,b),3) is None
 
-def test_v7_inventory_upgrade_requeues_once_without_source_change(tmp_path):
+@pytest.mark.parametrize("missing_attachment_capture",[False,True])
+def test_v7_inventory_upgrade_requeues_once_without_source_change(tmp_path,missing_attachment_capture):
     import json,shutil
     from pathlib import Path
     from unittest.mock import patch
@@ -57,7 +58,10 @@ def test_v7_inventory_upgrade_requeues_once_without_source_change(tmp_path):
             wait_receipt(db,1)
             run_id,raw=db.execute("SELECT run_id,diagnostics_json FROM extraction_runs ORDER BY rowid DESC LIMIT 1").fetchone()
             v=json.loads(raw);assert v["native_inventory_version"]==3
-            v["native_inventory_version"]=2
+            if missing_attachment_capture:
+                v.pop("v7_reference_source_status_counts")
+            else:
+                v["native_inventory_version"]=2
             db.execute("UPDATE extraction_runs SET diagnostics_json=? WHERE run_id=?",(json.dumps(v),run_id));db.commit()
         finally:
             scanner.close();manager.stop();db.close_all_connections()
@@ -67,6 +71,7 @@ def test_v7_inventory_upgrade_requeues_once_without_source_change(tmp_path):
             wait_receipt(db,2)
             receipt=json.loads(db.execute("SELECT diagnostics_json FROM extraction_runs ORDER BY rowid DESC LIMIT 1").fetchone()[0])
             assert receipt["native_inventory_version"]==3
+            assert "v7_reference_source_status_counts" in receipt
             assert scanner.scan(manual=True)["queued"]==0
             assert target.read_bytes()==original.read_bytes()
         finally:

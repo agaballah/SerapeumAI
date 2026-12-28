@@ -28,7 +28,7 @@ class ExcelExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.0.1"
+        return "1.0.3"
 
     @property
     def supported_extensions(self) -> List[str]:

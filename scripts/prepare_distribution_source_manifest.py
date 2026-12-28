@@ -8,9 +8,11 @@ import shutil
 from pathlib import Path
 try:
     from .build_distribution_source_bundle import sha, build
+    from .verify_fpdf_distribution_inputs import SOURCE
     from .stage_controlled_ifc_package import verify_parity, FAMILIES, REVISION
 except ImportError:
     from build_distribution_source_bundle import sha, build
+    from verify_fpdf_distribution_inputs import SOURCE
     from stage_controlled_ifc_package import verify_parity, FAMILIES, REVISION
 
 
@@ -21,7 +23,7 @@ def prepare(base_manifest, ifc_inputs, approved_inputs, parity, build_root, cach
     proof = verify_parity(parity)
     if inputs != approved or inputs["source_revision"] != REVISION or set(inputs["archives"]) != FAMILIES:
         raise ValueError("Unapproved IFC source inputs")
-    if len(data["archives"]) != 70 or any(r["path"].startswith("ifc/") for r in data["archives"]):
+    if len(data["archives"]) != 71 or any(r["path"].startswith("ifc/") for r in data["archives"]) or [r for r in data["archives"] if r["path"] == SOURCE["path"]] != [SOURCE]:
         raise ValueError("Unexpected prior source-bundle manifest")
     for name, row in sorted(inputs["archives"].items()):
         src = build_root / row["filename"]
@@ -33,12 +35,13 @@ def prepare(base_manifest, ifc_inputs, approved_inputs, parity, build_root, cach
         shutil.copy2(src, dst)
         data["archives"].append({"path": rel, "url": row["url"], "sha256": row["sha256"], "bytes": src.stat().st_size})
     data["status"] = "INTERNAL_SOURCE_BUILT_CANDIDATE_NOT_DISTRIBUTED"
-    data["scope"] = "Exact 70 prior archives plus six pinned IFC source build inputs; internal candidate only, pending installed proof and distribution authorization."
+    data["scope"] = "Exact 71 prior archives (including fpdf2) plus six pinned IFC source build inputs; internal candidate only, pending installed proof and distribution authorization."
     data["ifc_source_revision"] = REVISION
     data["ifc_parity_sha256"] = sha(parity)
     data["ifc_reader_version"] = proof["version"]
     data["open"] = ["Final actual installed manifest and license-specific disposition",
-                    "Owner redistribution eligibility and delivery authorization"]
+                    "Owner redistribution eligibility and delivery authorization",
+                    "fpdf2 external source replacement, combined-work notice and exact corresponding source delivery"]
     index.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return build(index, cache, output, download_missing=True)
 

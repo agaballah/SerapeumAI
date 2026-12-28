@@ -1106,6 +1106,17 @@ class MainApp(ctk.CTk):
                 if source.provenance_field_fraction is not None:
                     score=source.provenance_field_fraction*100
                     coverage.append((f"حقول المصدر {score:.1f}%" if ar else f"source-field coverage {score:.1f}%"))
+                if source.source_capability_status:
+                    if source.source_capability_held is not None:
+                        coverage.append((f"نطاقات المصدر المعلقة {source.source_capability_held}، غير المقاسة {source.source_capability_unknown}" if ar
+                                         else f"source scopes held {source.source_capability_held}, unassessed {source.source_capability_unknown}"))
+                    else:
+                        coverage.append("Source capability receipt held")
+                if source.fact_stage_status:
+                    stage=source.fact_stage_status
+                    en={"NOT_APPLICABLE_SOURCE_ONLY":"literal source only; no automatic fact method","TERMINAL_NO_SCOPED_CANDIDATES":"no automatic scoped candidates","TERMINAL_SCOPED_CANDIDATES":"scoped fact stage complete; not approval","TERMINAL_SCOPED_CANDIDATES_WITH_HOLDS":"scoped fact stage complete with holds; not approval","TERMINAL_EXPLICIT_HOLD":"fact scope held; review original","MISSING_OR_STALE":"current fact stage missing or stale"}
+                    arb={"NOT_APPLICABLE_SOURCE_ONLY":"مصدر خام فقط؛ لا توجد طريقة حقائق تلقائية","TERMINAL_NO_SCOPED_CANDIDATES":"لا توجد حقائق مرشحة في النطاق","TERMINAL_SCOPED_CANDIDATES":"اكتمل نطاق الحقائق المرشحة؛ غير معتمدة","TERMINAL_SCOPED_CANDIDATES_WITH_HOLDS":"اكتمل نطاق الحقائق مع نقاط مراجعة؛ غير معتمدة","TERMINAL_EXPLICIT_HOLD":"نطاق الحقائق معلق؛ راجع المصدر","MISSING_OR_STALE":"مرحلة الحقائق الحالية غير متاحة"}
+                    coverage.append((arb if ar else en).get(stage,stage.replace("_"," ").lower()))
                 suffix=" ("+"; ".join(coverage)+")" if coverage else ""
                 lines.append(f"{status}: {os.path.relpath(source.path, self.project_root)}{suffix}")
                 rows.append((source.path,inventory.get(source.path)))

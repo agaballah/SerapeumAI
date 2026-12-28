@@ -180,7 +180,30 @@ def allowed_record(route,record,context):
     if typ=="pdf_page":return route in {"word","pptx","text","csv","json","yaml","xml"} and type(data.get("page_no")) is int and data["page_no"]>0 and isinstance(data.get("text_content"),str)
     if route=="xml" and typ=="mspdi_record":return data.get("run_id")==context["run_id"]
     if typ=="native_reader_record":
+        if route=="excel" and data.get("record_type")=="workbook_native_definition":
+            from src.engine.extractors.workbook_native_definitions import SCHEMA,FAMILIES
+            raw=data.get("raw")
+            return isinstance(raw,dict) and raw.get("schema")==SCHEMA and raw.get("kind") in FAMILIES and raw.get("source_sha256")==context["source_sha256"] and raw.get("can_govern_truth") is False and data.get("native_or_derivative_id")==raw.get("id") and data.get("run_id")==context["run_id"] and data.get("derivative_sha256")==context["source_sha256"]
+        if route=="excel" and data.get("record_type")=="excel_authored_cell_note":
+            from src.engine.extractors.excel_note_source import SCHEMA,_cell
+            raw=data.get("raw"); fields=raw.get("fields") if isinstance(raw,dict) else None
+            return (data.get("run_id")==context["run_id"] and data.get("derivative_sha256")==context["source_sha256"]
+                and type(data.get("ordinal")) is int and data["ordinal"]>=0 and isinstance(fields,dict)
+                and raw.get("schema")==SCHEMA and raw.get("source_sha256")==context["source_sha256"]
+                and raw.get("use")=="LITERAL_CLASSIC_NOTE_REVIEW_ONLY" and raw.get("can_govern_truth") is False
+                and isinstance(raw.get("id"),str) and data.get("native_or_derivative_id")=="excel-note:"+raw["id"]
+                and isinstance(fields.get("attributes"),dict) and _cell(fields["attributes"].get("ref"))
+                and isinstance(fields.get("text"),str) and isinstance(fields.get("author"),str))
         kinds={"word":{"office_chart_source","word_review_source"},"excel":{"office_chart_source"},"pptx":{"office_chart_source"}}
+        if route=="pptx" and data.get("record_type")=="pptx_native_source":
+            raw=data.get("raw")
+            return isinstance(raw,dict) and raw.get("source_sha256")==context["source_sha256"] and raw.get("schema")=="serapeum.pptx-native-source/v1" and raw.get("can_govern_truth") is False and data.get("native_or_derivative_id")==raw.get("id") and raw.get("kind") in ("RELATIONSHIPS","COMPONENT","COMPONENT_CHUNK","SLIDE_ORDER") and data.get("run_id")==context["run_id"] and data.get("derivative_sha256")==context["source_sha256"]
+        if route=="word" and data.get("record_type")=="word_numbering_source":
+            raw=data.get("raw")
+            return isinstance(raw,dict) and raw.get("source_sha256")==context["source_sha256"] and raw.get("schema")=="serapeum.word-numbering-source/v1" and raw.get("can_govern_truth") is False and data.get("native_or_derivative_id")==raw.get("id") and raw.get("kind") in ("RELATIONSHIPS","DEFINITIONS","PARAGRAPH_CONTROL") and data.get("run_id")==context["run_id"] and data.get("derivative_sha256")==context["source_sha256"]
+        if route in kinds and data.get("record_type")=="office_picture_source":
+            raw=data.get("raw")
+            return isinstance(raw,dict) and raw.get("source_sha256")==context["source_sha256"] and raw.get("schema")=="serapeum.office-picture-source/v1" and raw.get("can_govern_truth") is False and data.get("native_or_derivative_id")==raw.get("id") and raw.get("kind") in ("MEDIA","PICTURE","UNMAPPED_RELATIONSHIP") and data.get("run_id")==context["run_id"] and data.get("derivative_sha256")==context["source_sha256"]
         if route in kinds:
             return (data.get("run_id")==context["run_id"] and data.get("derivative_sha256")==context["source_sha256"]
                     and data.get("record_type") in kinds[route])
@@ -253,6 +276,16 @@ def read_source(route,path,context,include_appenders):
     if include_appenders and ext in (".docx",".xlsx",".xlsm",".pptx") and result.success:
         from src.engine.extractors.office_chart_source import append_chart_source
         append_chart_source(result,path,context)
+        from src.engine.extractors.office_picture_source import append_picture_source
+        append_picture_source(result,path,context)
+        if ext in (".xlsx",".xlsm"):
+            from src.engine.extractors.excel_note_source import append_notes
+            append_notes(result,path,context)
+            from src.engine.extractors.workbook_native_definitions import append_definitions
+            append_definitions(result,path,context)
+        if ext==".pptx":
+            from src.engine.extractors.pptx_native_source import append_pptx_source
+            append_pptx_source(result,path,context)
         if ext==".docx":
             from src.engine.extractors.word_review_source import append_word_review_source
             append_word_review_source(result,path,context)

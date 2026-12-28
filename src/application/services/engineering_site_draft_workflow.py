@@ -115,6 +115,27 @@ def _selected_pdf_source(db,project_id,item,filename,selection):
              "source_locator":locator,"source_scope":"SELECTED_PASSAGE_ONLY_RELATED_EVIDENCE_NOT_RESOLVED"}]
 
 
+def selected_site_hold_points(db,inputs):
+    """Literal complete negative/conditional source requirements only.
+
+    Split only supported full sentences and independently locate each exact
+    literal within the already selected quote; never infer approval or the
+    actual condition from the selected method.
+    """
+    from src.application.services.pdfium_raw_text_review import read_page,locate_native_quote
+    out=[]
+    for source in inputs:
+        loc=source["source_locator"];stored=read_page(db,source["file_version_id"],loc["page_no"])
+        literal=" ".join(source["quote"].split())
+        for sentence in re.split(r'(?<=[.!?])\s+(?=[A-Z])',literal):
+            m=re.fullmatch(r'((?:No\s+.+?\s+shall\s+.+?|.+?\s+shall\s+not\s+.+?))\s+until\s+(.+[.!?])',sentence,re.I)
+            if not m:continue
+            region=locate_native_quote(stored,sentence)
+            if region.get("status")!="EXACT_NATIVE_QUOTE" or not loc["char_start"]<=region["char_start"]<region["char_end_exclusive"]<=loc["char_end_exclusive"]:
+                raise ValueError("Exact selected conditional passage not uniquely source-located.")
+            out.append({"condition_id":len(out)+1,"file_version_id":source["file_version_id"],"source_sha256":source["source_sha256"],"page":loc["page_no"],"char_start":region["char_start"],"char_end_exclusive":region["char_end_exclusive"],"exact_sentence":sentence,"prohibited_work_literal":m[1],"until_condition_literal":m[2],"evidence_status":"HOLD_ACTUAL_INSPECTION_APPROVAL_NOT_VERIFIED","authority":"SOURCE_CONDITIONAL_REQUIREMENT_REVIEW_ONLY"})
+    return out
+
 def snapshot_site_draft(db,global_db,project_id,query):
     journey,item,location,filename,selection=_selection(query)
     ctx=get_engineering_context(db,project_id)
@@ -157,6 +178,15 @@ def snapshot_site_draft(db,global_db,project_id,query):
              "draft_title":title,"item":item,"location":location,"location_authority":"ENGINEER_INPUT_UNVERIFIED",
              "draft_text":"\n".join(lines)+"\n","unverified_fields":open_fields,"can_govern_truth":False}
     if selection:summary["comparison_scope"]="SELECTED_NATIVE_PDF_SITE_DRAFT"
+    from src.application.services.task_interpretation import current_interpretation
+    if selection and (current_interpretation() or {}).get("basis")=="MODEL_SELECTED_APPROVED_SITE_SCENARIO":
+        register=selected_site_hold_points(db,inputs)
+        summary["conditional_requirement_register"]=register
+        summary["conditional_register_scope"]="Explicit selected source negative/conditional sentences only; no inferred hold point or actual approval."
+        if register:
+            summary["draft_text"]+="\nSelected explicit conditional requirements — actual evidence held:\n"
+            for row in register:
+                summary["draft_text"]+=f"- {row['exact_sentence']} | Physical page {row['page']}, native chars {row['char_start']}-{row['char_end_exclusive']} | [NOT VERIFIED]\n"
     return journey,inputs,refs,summary
 
 
@@ -204,7 +234,9 @@ def validate_saved_site_draft(db,global_db,project_id,query,work):
     if not query:
         query=db.execute("SELECT query FROM engineering_work_runs WHERE run_id=? AND project_id=?",
                          (work["run_id"],project_id)).fetchone()[0]
-    journey,inputs,refs,result=snapshot_site_draft(db,global_db,project_id,query)
+    from src.application.services.task_interpretation import interpretation_context
+    with interpretation_context(work.get("request_envelope",{}).get("task_interpretation")):
+        journey,inputs,refs,result=snapshot_site_draft(db,global_db,project_id,query)
     if (journey,inputs,refs,result)!=(work["request_envelope"]["journey"],work["inputs"],work["references"],work["result"]):
         raise ValueError("Project requirement or adopted site method changed; regenerate draft.")
 

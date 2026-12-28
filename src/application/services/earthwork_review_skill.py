@@ -127,7 +127,7 @@ def run(db,global_db,project_id,query,*,governing_reference=None):
 
 def validate_saved(db,global_db,project_id,query,work):
     refs=work["reference_roles"];g=refs["governing"]
-    if select_methods(db,global_db,project_id,{"standard_id":g["standard_id"],"path":g["locator"]})!=refs:
+    if select_methods(db,global_db,project_id,(g.get("governing_selection") or {"standard_id":g["standard_id"],"path":g["locator"]}))!=refs:
         raise ValueError("Selected reference changed.")
     snap,lo,hi,notes=source_snapshot(db,project_id,query)
     if snap!=work["workbook_evidence"] or [snap["identity"]]!=work["inputs"] or evaluate(snap,lo,hi,notes)!=work["result"]:

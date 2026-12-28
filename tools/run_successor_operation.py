@@ -109,6 +109,52 @@ def score_literal_regions(anchors, words, scale_xy, *, typography_quotes=False, 
     return score
 
 
+def score_persisted_ocr_lanes(anchors, metadata, reference_dimensions, *, typography_quotes=False, complete_scope=False):
+    """Compare existing stored source-review lanes, never union or approve candidates."""
+    import math
+    ref_w,ref_h=reference_dimensions
+    if not all(isinstance(n,(int,float)) and math.isfinite(n) and n>0 for n in (ref_w,ref_h)):
+        raise ValueError("Invalid independent reference frame")
+    primary=metadata.get("ocr_regions") or {}
+    parent=metadata.get("ocr_candidates") or {}
+    lanes=[("PRIMARY",primary,{},False)]
+    for i,p in enumerate(parent.get("passes") or []):
+        name=p.get("strategy") or "WHOLE_FRAME"
+        lanes.append((f"{name}:{i}",p,parent,True))
+    result=[]
+    frames={"rendered_image_pixels_top_left","original_image_pixels_top_left","rendered_page_pixels_top_left"}
+    for name,lane,container,candidate in lanes:
+        width=lane.get("width",container.get("width"));height=lane.get("height",container.get("height"))
+        space=lane.get("coordinate_space",container.get("coordinate_space"))
+        words=lane.get("words") or []
+        status=lane.get("status")
+        entry={"lane":name,"candidate_only":candidate,"status":status,"strategy":lane.get("strategy"),
+               "angle_degrees":lane.get("angle_degrees"),"psm":lane.get("psm"),
+               "frame":[width,height],"coordinate_space":space,"word_count":len(words),
+               "score":None,"qualification_eligible":False,"reason":lane.get("reason")}
+        result.append(entry)
+        if status in {"UNAVAILABLE","ERROR","FAILED","TIMEOUT","NOT_RUN","HOLD"} or not status:
+            entry["reason"]=entry["reason"] or "NO_AVAILABLE_LANE";continue
+        if space not in frames or not all(isinstance(n,(int,float)) and math.isfinite(n) and n>0 for n in (width,height)):
+            entry["reason"]="UNKNOWN_SOURCE_FRAME";continue
+        expected_ratio=ref_w/ref_h
+        if abs(width/height/expected_ratio-1)>0.02:
+            entry["reason"]="SOURCE_FRAME_ASPECT_MISMATCH";continue
+        def valid(w):
+            b=w.get("bbox_px") or []
+            return (len(b)==4 and all(isinstance(n,(int,float)) and math.isfinite(n) for n in b)
+                    and 0<=b[0]<b[2]<=width and 0<=b[1]<b[3]<=height
+                    and isinstance(w.get("text"),str))
+        if not all(valid(w) for w in words):
+            entry["reason"]="INVALID_SOURCE_WORD_GEOMETRY";continue
+        score=score_literal_regions(anchors,words,(width/ref_w,height/ref_h),
+                    typography_quotes=typography_quotes,complete_scope=complete_scope)
+        entry["score"]=score
+        # Review lanes are supplementary evidence, not accepted production readings.
+        entry["qualification_eligible"]=bool(not candidate and score["qualification_eligible"])
+    return result
+
+
 def qualification_batch_inputs(manifest, corpus, matrix):
     """Validate sealed source+oracle receipts before mounting anything.
 

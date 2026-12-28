@@ -125,12 +125,12 @@ def _closed_enclosures(strokes,label):
             break
     return out
 
-def reconcile(db,selection):
+def reconcile(db,selection,*,_validated_frame=None):
     required={"file_version_id","page","table_body_bbox","header_bbox","view_bbox","id_column"}
     if not isinstance(selection,dict) or set(selection)!=required or type(selection["id_column"]) is not int:
         raise ValueError("Select exact schedule body, header and drawing view, with ID column.")
     vid,page=selection["file_version_id"],selection["page"]
-    row,vector,text=source_frame(db,vid,page)
+    row,vector,text=_validated_frame or source_frame(db,vid,page)
     frame=vector["page_frame"]["box"]
     # The grid implementation handles native axis-aligned tables; keep rotated/merged
     # and OCR cases out until an explicit method supports their structure.

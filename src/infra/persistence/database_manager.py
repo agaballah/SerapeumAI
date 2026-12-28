@@ -944,10 +944,10 @@ class DatabaseManager:
             sql+=" AND doc_blocks_fts MATCH ?"
             params.append(fts)
         if native_only:
-            sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv') AND er.status='SUCCESS'"
+            sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv') AND er.status='SUCCESS' AND (b.source_type<>'pdf' OR EXISTS(SELECT 1 FROM pdf_pages pp WHERE pp.file_version_id=b.file_version_id AND pp.page_no=b.page_index+1 AND json_valid(pp.metadata_json) AND json_extract(pp.metadata_json,'$.evidence_quality')='NATIVE' AND json_extract(pp.metadata_json,'$.pdfium_raw_text_manifest.render_command_spans.status')='RENDER_COMMAND_SCOPE_CAPTURED' AND COALESCE(json_extract(pp.metadata_json,'$.pdfium_raw_text_manifest.render_command_spans.counts.\"-1\"'),0)=0 AND COALESCE(json_extract(pp.metadata_json,'$.pdfium_raw_text_manifest.render_command_spans.counts.\"3\"'),0)=0 AND COALESCE(json_extract(pp.metadata_json,'$.pdfium_raw_text_manifest.render_command_spans.counts.\"7\"'),0)=0))"
         # Restrict the authority lane to known parser/OCR types.  A version
         # identifier on an AI/vision/legacy-summary block is not sufficient.
-        sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv','odt','image','image_ocr_unverified','image_ocr_pending','pdf_ocr_unverified','pdf_ocr_pending','pdf_native_mapping_unverified','legacy_office_unverified')"
+        sql+=" AND b.source_type IN ('pdf','docx','pptx','excel','text','json','xml','yaml','csv','tsv','odt','image','image_ocr_unverified','image_ocr_pending','pdf_ocr_unverified','pdf_ocr_pending','pdf_native_mapping_unverified','pdf_native_render_unverified','legacy_office_unverified')"
         sql+=(" ORDER BY b.page_index,b.block_id LIMIT ?" if scope_documents else " ORDER BY bm25(doc_blocks_fts) LIMIT ?")
         params.append(max(0,min(int(limit)*4,200)))
         try:
@@ -956,6 +956,17 @@ class DatabaseManager:
             matches=[]
             for raw in self._query(sql,tuple(params)):
                 row=dict(raw)
+                if row["source_type"]=="pdf":
+                    pm=self._query("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=? AND length(CAST(metadata_json AS BLOB))<=4194304",(row["file_version_id"],row["page_index"]+1))
+                    from src.engine.extractors.pdfium_text_evidence import mode_scope
+                    import json
+                    try:
+                        page_meta=json.loads(pm[0][0]) if len(pm)==1 else {}
+                        held=page_meta.get("evidence_quality")!="NATIVE" or mode_scope(page_meta.get("pdfium_raw_text_manifest") or {})
+                    except (ValueError,TypeError,KeyError):held=True
+                    if held:
+                        if native_only:continue
+                        row["source_type"]="pdf_native_render_unverified"
                 digest=row["sha256"]
                 if digest not in verified:
                     try:
@@ -1403,6 +1414,7 @@ class DatabaseManager:
         sql += " ORDER BY created_at DESC"
         import json
         results = []
+        component_source_cache={}
         for raw in self._query(sql, tuple(params)):
             row = dict(raw)
             try:
@@ -1414,6 +1426,9 @@ class DatabaseManager:
             elif row["fact_type"] == "project.assertion.bid_current":
                 from src.application.services.bid_fact_review import current_bid_conflict
                 row["current_evidence"] = current_bid_conflict(self,row)
+            elif row["fact_type"] == "project.observation.cobie_component_type_reference":
+                from src.application.services.cobie_component_review import current_conflict
+                row["current_evidence"]=current_conflict(self,row,component_source_cache)
             results.append(row)
         return results
 
@@ -1458,6 +1473,10 @@ class DatabaseManager:
             except (TypeError, ValueError, KeyError):
                 return False
             if accepted_fact_id not in members or len(members) < 2:
+                return False
+            if row["fact_type"] == "project.observation.cobie_component_type_reference":
+                # Review exact source disagreement; selecting one type does
+                # not establish governing source or invalidate authored data.
                 return False
             if row["fact_type"] == "project.assertion.bid_current":
                 # A choice is not a contractual clarification. Preserve both

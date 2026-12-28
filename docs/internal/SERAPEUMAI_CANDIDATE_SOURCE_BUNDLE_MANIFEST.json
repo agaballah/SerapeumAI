@@ -4,7 +4,8 @@
   "open": [
     "IFC exact compiled corresponding source / source build parity",
     "final actual native component and license-specific disposition",
-    "final release source bundle identity and delivery"
+    "final release source bundle identity and delivery",
+    "fpdf2 exact external source replacement test, combined-work notice and corresponding source delivery"
   ],
   "archives": [
     {
@@ -426,6 +427,12 @@
       "url": "https://static.crates.io/crates/web-time/web-time-1.1.0.crate",
       "sha256": "5a6580f308b1fad9207618087a65c04e7a10bc77e02c8e84e9b00dd4b12fa0bb",
       "bytes": 18026
+    },
+    {
+      "path": "python/fpdf2-2.9.0.tar.gz",
+      "url": "https://files.pythonhosted.org/packages/ec/be/440da8ede1cf7aaff73be5c5a6d0dc6f2938df6604ffbc313f9c6dc63f55/fpdf2-2.9.0.tar.gz",
+      "sha256": "af2e7e06a5a2f9e32e24b146b56f58166142dfff45f55370ab03bfac9c8e3e21",
+      "bytes": 408671
     }
   ]
 }

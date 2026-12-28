@@ -86,6 +86,9 @@ class IngestFileJob(Job):
             from src.compliance.standards_db import StandardsDatabase
             if not db:
                 raise RuntimeError("Canonical global reference DB unavailable")
+            if self.reference_meta.get("project_source_version"):
+                from src.reference_service.approved_reference_catalog import admit_project_candidate
+                return admit_project_candidate(context["db"],db,self.project_id,self.reference_meta["project_source_version"],confirmed_share=self.reference_meta.get("share_confirmed"))
             return StandardsDatabase(db_path=db.db_path).import_reference_document(self.file_path,**self.reference_meta)
 
         # Hash a stable local capture, not a mutable path. Unchanged bytes
@@ -192,10 +195,11 @@ class IngestFileJob(Job):
                 json.loads(prior[1] or "{}").get("schedule_status")=="REVIEW_ONLY" and
                 not db.execute("SELECT 1 FROM mspdi_records WHERE file_version_id=? AND record_kind='raw_xml_root' LIMIT 1",(version_id,)).fetchone())
             from importlib.util import find_spec
+            from src.document_processing.dgn_v7_reference_source import needs_reference_backfill
             retry_dgn_raw=bool(prior and prior[0] in ("SUCCESS","PARTIAL") and
                 os.path.splitext(filename)[1].lower()==".dgn" and
                 json.loads(prior[1] or "{}").get("dgn_status")=="read_only" and
-                json.loads(prior[1] or "{}").get("native_inventory_version",0)<3 and
+                (json.loads(prior[1] or "{}").get("native_inventory_version",0)<3 or needs_reference_backfill(json.loads(prior[1] or "{}"))) and
                 find_spec("ezdgn") is not None)
             # Offer a one-time source-only backfill for earlier IFC intake
             # whose authored graph was never attempted. A recorded graph HOLD
@@ -217,19 +221,32 @@ class IngestFileJob(Job):
                 and not json.loads(prior[1] or "{}").get("schedule_format")
                 and "structured_literal_source" not in json.loads(prior[1] or "{}")
                 and not db.execute("SELECT 1 FROM native_reader_records WHERE file_version_id=? AND record_type='structured_literal_source_chunk' LIMIT 1",(version_id,)).fetchone())
+            from src.engine.extractors.structured_source import needs_delimited_backfill, needs_xml_encoding_backfill,needs_location_backfill,needs_text_encoding_backfill
+            retry_delimited=bool(os.path.splitext(filename)[1].lower()==".csv" and
+                                 needs_delimited_backfill(db,version_id))
+            retry_xml_encoding=bool(os.path.splitext(filename)[1].lower()==".xml" and needs_xml_encoding_backfill(db,version_id))
+            retry_struct_location=bool(os.path.splitext(filename)[1].lower() in (".json",".yaml",".yml") and needs_location_backfill(db,version_id))
+            from src.engine.extractors.pdf_source_text_operands import needs_pdf_clip_backfill
+            from src.engine.extractors.excel_note_source import needs_backfill as needs_excel_note_backfill
+            retry_excel_notes=bool(prior and prior[0] in ("SUCCESS","PARTIAL") and os.path.splitext(filename)[1].lower() in (".xlsx",".xlsm") and needs_excel_note_backfill(json.loads(prior[1] or "{}")))
+            from src.engine.extractors.pdf_viewport_evidence import needs_viewport_backfill
+            retry_pdf_viewport=bool(os.path.splitext(filename)[1].lower()==".pdf" and needs_viewport_backfill(db,version_id))
+            retry_pdf_clip=bool(os.path.splitext(filename)[1].lower()==".pdf" and needs_pdf_clip_backfill(db,version_id))
             # Older literal indices were constructed before DB whitespace
             # normalization. Repair source locators using the exact saved
             # page, without repeating accepted extraction, on next intake.
-            from src.application.services.literal_source_index import INDEX_VERSION,LITERAL_EXTENSIONS,refresh_literal_index
+            from src.application.services.literal_source_index import INDEX_VERSION,LITERAL_EXTENSIONS,refresh_literal_index,needs_text_line_index_backfill
             extension=os.path.splitext(filename)[1].lower()
-            if prior and prior[0] in ("SUCCESS","PARTIAL") and extension in LITERAL_EXTENSIONS and not retry_literal:
+            retry_text_encoding=bool(extension in (".txt",".md",".log") and needs_text_encoding_backfill(db,version_id))
+            retry_text_index=bool(extension in (".txt",".md",".log") and needs_text_line_index_backfill(db,version_id))
+            if prior and prior[0] in ("SUCCESS","PARTIAL") and extension in LITERAL_EXTENSIONS and not retry_literal and not retry_text_encoding:
                 old_info=json.loads(prior[1] or "{}")
-                if old_info.get("structured_literal_source") and not old_info.get("schedule_format") and (needs_reindex or old_info.get("structured_index_version")!=INDEX_VERSION):
+                if old_info.get("structured_literal_source") and not old_info.get("schedule_format") and (needs_reindex or retry_text_index or old_info.get("structured_index_version")!=INDEX_VERSION):
                     if refresh_literal_index(db,doc_id,version_id,sha256,old_info,extension):
                         needs_reindex=False
                     else:
                         needs_reindex=True
-            if not retry_ocr and not retry_legacy and not retry_doc_main and not retry_ppt_raw and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not retry_ifc_space and not retry_ifc_door and not retry_literal and not needs_reindex:
+            if not retry_ocr and not retry_legacy and not retry_doc_main and not retry_ppt_raw and not retry_native and not retry_schedule and not retry_xer_raw and not retry_schedule_raw and not retry_dgn_raw and not retry_ifc_graph and not retry_ifc_space and not retry_ifc_door and not retry_literal and not retry_delimited and not retry_xml_encoding and not retry_struct_location and not retry_text_encoding and not retry_pdf_clip and not retry_pdf_viewport and not retry_excel_notes and not needs_reindex:
                 logger.info("File %s bytes unchanged; archive verified, extraction skipped.", filename)
                 if projection_changed:
                     # A previously captured revision has become current again.

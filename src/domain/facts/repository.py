@@ -24,13 +24,17 @@ class FactRepository:
             raise ValueError(f"Unsupported fact status: {new_status}")
 
         existing = self.db.execute(
-            "SELECT fact_id,project_id,fact_type,subject_id,unit FROM facts WHERE fact_id = ?",
+            "SELECT fact_id,project_id,fact_type,subject_id,unit,method_id FROM facts WHERE fact_id = ?",
             (fact_id,),
         ).fetchone()
         if not existing:
             return False
 
-        if existing["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.raster_visual_region","project.observation.mpp_native_schedule","project.observation.printed_programme_label","project.observation.cobie_space_reconciliation","project.observation.cobie_door_reconciliation","project.observation.explicit_revision_difference","project.observation.schedule_logic_screen","project.observation.written_requirement_value","project.observation.ifc_workbook_quantity_reconciliation","project.observation.written_drawing_dimension","project.observation.pdf_drawing_region","project.observation.pdf_visual_region","project.observation.drawing_note_reconciliation","project.observation.drawing_sheet_register","project.observation.drawing_view_register","project.observation.drawing_schedule_reconciliation","project.observation.written_quantity_occurrence","project.observation.native_statement") and status in ("VALIDATED","HUMAN_CERTIFIED"):
+        if existing["method_id"] in ("document_builder.semantic_extract.v2","schedule_builder.native_mspdi_source.v1") and status in ("VALIDATED","HUMAN_CERTIFIED"):
+            # Unqualified old semantic claims and native MSPDI literal source
+            # observations are not independently governing schedule/project facts.
+            return False
+        if existing["fact_type"] in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.raster_visual_region","project.observation.mpp_native_schedule","project.observation.printed_programme_label","project.observation.cobie_space_reconciliation","project.observation.cobie_door_reconciliation","project.observation.cobie_component_type_reference","project.observation.ifc_distribution_system_source","project.observation.ifc_material_assignment_source","project.observation.explicit_revision_difference","project.observation.schedule_logic_screen","project.observation.written_requirement_value","project.observation.ifc_workbook_quantity_reconciliation","project.observation.written_drawing_dimension","project.observation.pdf_drawing_region","project.observation.pdf_visual_region","project.observation.drawing_note_reconciliation","project.observation.drawing_sheet_register","project.observation.drawing_view_register","project.observation.drawing_schedule_reconciliation","project.observation.ruled_table_source","project.observation.door_workgroup","project.observation.written_quantity_occurrence","project.observation.native_statement","project.observation.authored_register_row","project.observation.register_activity_reference") and status in ("VALIDATED","HUMAN_CERTIFIED"):
             # Exact source observation is not a settled payment entitlement.
             return False
         if status == FactStatus.HUMAN_CERTIFIED.value and existing["fact_type"] == "project.assertion.numeric":

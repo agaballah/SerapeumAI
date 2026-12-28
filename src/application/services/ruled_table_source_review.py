@@ -64,7 +64,7 @@ def _state(mask, xb, y0, y1):
     return "AMBIGUOUS", ratio
 
 
-def discover_selected_grid(gray, *, scan_rules=False):
+def discover_selected_grid(gray, *, scan_rules=False, faint_scan_rgb=None):
     """Return source-space ruled bands and row-specific cell spans.
 
     Require a selected complete outer table. Full-width horizontal rules are
@@ -84,7 +84,44 @@ def discover_selected_grid(gray, *, scan_rules=False):
         raise ValueError("Unqualified dark or nonuniform table background.")
     threshold = min(170, int(background) - 55)
     mask = gray < threshold
-    if scan_rules:
+    faint_evidence = None
+    if faint_scan_rgb is not None:
+        # Optional source-only review of printed dotted/faint rules. RGB and
+        # its exact grayscale projection must correspond; chromatic marks
+        # cannot masquerade as neutral rule evidence.
+        from PIL import Image
+        rgb = faint_scan_rgb
+        if (not scan_rules or not isinstance(rgb, np.ndarray)
+                or rgb.dtype != np.uint8 or rgb.shape != (h,w,3)
+                or not np.array_equal(np.asarray(Image.fromarray(rgb).convert("L")),gray)):
+            raise ValueError("Exact corresponding RGB scan required.")
+        neutral = (rgb.max(axis=2).astype(np.int16)-rgb.min(axis=2))<=32
+        mask &= neutral
+        faint_threshold = min(235,round(background)-10)
+        faint_mask = (gray<faint_threshold)&neutral
+        support_rows=[]
+        witnesses=[]
+        # Fixed 5-pixel evidence band; every accepted band has observed
+        # source ink across the actual selection, not inferred row spacing.
+        nbins=max(8,round(w/32))
+        for y in range(2,h-2):
+            union=faint_mask[y-2:y+3].any(axis=0)
+            coverage=float(union.mean())
+            if coverage<.86:
+                continue
+            support=float(np.mean([part.mean()>=.3 for part in np.array_split(union,nbins)]))
+            if support>=.95:
+                support_rows.append(y)
+                witnesses.append({"row":y,"ink_fraction":round(coverage,6),"bin_support":round(support,6)})
+        ybands=_bands(support_rows)
+        if not 2<=len(ybands)<=MAX_BANDS or any(b-a+1>max(8,round(w*.007)) for a,b in ybands):
+            raise ValueError("Missing, excessive or ambiguous faint rule evidence.")
+        faint_evidence={"source_rgb_sha256":hashlib.sha256(rgb.tobytes()).hexdigest(),
+                        "analysis_gray_sha256":hashlib.sha256(gray.tobytes()).hexdigest(),
+                        "threshold":faint_threshold,"neutral_chroma_max":32,
+                        "chromatic_pixels_excluded_from_grid":int((~neutral).sum()),
+                        "witnesses":witnesses,"authority":"SOURCE_GEOMETRY_REVIEW_ONLY"}
+    elif scan_rules:
         # A raster rule can step between adjacent pixel rows even after
         # reversible deskew. Require evidence over the actual full width
         # of a narrow band, not one arbitrarily chosen center row.
@@ -139,6 +176,16 @@ def discover_selected_grid(gray, *, scan_rules=False):
         if bottom <= top:
             rows.append({"row": index, "status": "EMPTY_RULE_GAP", "cells": []})
             continue
+        # A colored mark crossing a faint-rule region can hide or revise a
+        # boundary or a cell value. Do not silently merge or read that row.
+        if faint_evidence is not None:
+            a=max(0,upper[0]); b=min(h,lower[1]+1)
+            chromatic=int((~neutral[a:b,xbands[0][0]:xbands[-1][1]+1]).sum())
+            if chromatic:
+                rows.append({"row":index,"status":"CHROMATIC_SOURCE_MARK_REVIEW_REQUIRED",
+                             "bbox":[xbands[0][0],a,xbands[-1][1]+1,b],
+                             "chromatic_pixels":chromatic,"cells":[]})
+                continue
         boundary = []
         for band in xbands:
             status, ratio = _state(mask, band, top, bottom)
@@ -162,10 +209,12 @@ def discover_selected_grid(gray, *, scan_rules=False):
             left = right
         rows.append({"row": index, "status": "ROW_GEOMETRY_REVIEW_ONLY",
                      "boundary": boundary, "cells": cells})
-    return {"schema": SCHEMA, "width": w, "height": h,
+    result = {"schema": SCHEMA, "width": w, "height": h,
             "source_pixels_sha256": hashlib.sha256(gray.tobytes()).hexdigest(),
             "threshold": threshold, "horizontal_bands": ybands, "vertical_bands": xbands,
             "rows": rows, "unconfirmed_projected_columns": unconfirmed, "authority": "SOURCE_GEOMETRY_REVIEW_ONLY", "can_govern_truth": False}
+    if faint_evidence is not None: result["faint_rule_evidence"]=faint_evidence
+    return result
 
 
 def review_cell_readings(gray, grid, read_image):

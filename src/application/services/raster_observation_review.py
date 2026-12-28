@@ -32,6 +32,23 @@ def _words(data, width, height):
     return out
 
 
+def _reviewable_image_pass(p,width,height,expected_rgb=None):
+    """A localized source reader is already stored but uses its own status."""
+    if p.get("status")=="UNVERIFIED":
+        return True
+    if not (p.get("status")=="OCR_CANDIDATES_UNVERIFIED" and
+            p.get("schema")=="localized-line-ocr/v1" and
+            p.get("strategy")=="SOURCE_LOCALIZED_LINES"):
+        return False
+    if (p.get("authority")!="OCR_REVIEW_ONLY" or
+        p.get("coordinate_space")!="original_image_pixels_top_left" or
+        (p.get("width"),p.get("height"))!=(width,height) or
+        not re.fullmatch(r"[0-9a-f]{64}",str(p.get("rgb_pixel_sha256"))) or
+        (expected_rgb is not None and p["rgb_pixel_sha256"]!=expected_rgb)):
+        raise ValueError("Localized OCR source coordinate identity mismatch.")
+    return True
+
+
 def _box(words):
     return [min(w["bbox_px"][0] for w in words), min(w["bbox_px"][1] for w in words),
             max(w["bbox_px"][2] for w in words), max(w["bbox_px"][3] for w in words)]
@@ -49,8 +66,16 @@ def _observed_at(words, box):
 
 def _matches(words, phrase):
     lines = defaultdict(list)
-    for w in words:
-        lines[(w.get("block"),w.get("paragraph"),w.get("line"))].append(w)
+    for index,w in enumerate(words):
+        # Localized review supplies source regions instead of Tesseract line
+        # identifiers. Never concatenate unrelated drawing labels into a phrase.
+        if w.get("region_id") is not None:
+            key=("region",w["region_id"])
+        elif w.get("line") is not None:
+            key=("line",w.get("block"),w.get("paragraph"),w["line"])
+        else:
+            key=("single",index)
+        lines[key].append(w)
     for line in lines.values():
         # Keep recognized reading order, do not concatenate different OCR lines.
         for start in range(len(line)):
@@ -96,6 +121,10 @@ def review_raster_text(db, project_id, name, phrase):
             if meta.get("source_type")!="image":continue
             width,height=meta["width"],meta["height"]
             passes=[("PRIMARY",_words(primary,width,height))]
+            source_receipt=meta.get("raster_source_receipt") or {}
+            canvas_receipt=meta.get("ocr_canvas_receipt") or {}
+            image_rgb_hash=canvas_receipt.get("rgb_pixel_sha256") or (
+                source_receipt.get("decoded_pixel_sha256") if source_receipt.get("decoded_mode")=="RGB" else None)
             coordinate="original_image_pixels_top_left"
         if candidate.get("status")=="OCR_CANDIDATES_UNVERIFIED":
             if candidate.get("coordinate_space")!=coordinate or candidate.get("width")!=width or candidate.get("height")!=height:
@@ -103,7 +132,7 @@ def review_raster_text(db, project_id, name, phrase):
             declared=candidate.get("passes",[])
             if len(declared)>20:raise ValueError("OCR pass budget exceeded.")
             for index,p in enumerate(declared):
-                if p.get("status")=="UNVERIFIED":
+                if (p.get("status")=="UNVERIFIED" if is_pdf else _reviewable_image_pass(p,width,height,image_rgb_hash)):
                     if is_pdf:
                         if p.get("strategy") not in ("PDF_VECTOR_FULL_PAGE_TESSERACT","INDEPENDENT_RAPIDOCR"):continue
                         if p.get("authority")!="OCR_REVIEW_ONLY" or p.get("width")!=width or p.get("height")!=height or p.get("rgb_pixel_sha256")!=pixel_hash:

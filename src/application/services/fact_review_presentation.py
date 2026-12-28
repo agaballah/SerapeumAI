@@ -250,6 +250,32 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         evidence_excerpt=payload.get("context",payload.get("quote",""))
         certification_checklist="Original source remains review-only; no automatic certification."
         status_meta={**status_meta,"explanation":"Source observation only.","actions":"Open original; certification unavailable."}
+    if row.get("fact_type")=="project.observation.ruled_table_source":
+        payload=_safe_json(row.get("value_json")) or {}
+        table=payload.get("table",{})
+        grid=table.get("grid") or {}
+        title=f"Selected ruled table — page {payload.get('selection',{}).get('page','?')}"
+        rows=grid.get("rows",[])
+        value_summary=f"{len(rows)} grid rows; {sum(len(r.get('cells',[])) for r in rows)} source cells"
+        meaning=value_summary+". Literal table observation only; no headers, item meaning, payment or quantity certified."
+        review_question="Compare each native reading and separate OCR candidate with the exact selected original and unresolved grid boundaries."
+        evidence_excerpt=table.get("status","Held") + "\n" + payload.get("source_native_binding","")
+        for name,lane in (("Native source",table.get("native")),("OCR candidates",table.get("ocr"))):
+            if lane is None:continue
+            evidence_excerpt+="\n"+name
+            for r in lane.get("rows",[]):
+                evidence_excerpt+="\nRow "+str(r.get("row",0)+1)+": "+(" | ".join(
+                    repr(c.get("native_literal"))+" "+str(c.get("native_reading_status")) if name=="Native source"
+                    else repr(c.get("reading_candidates"))+" "+str(c.get("reading_status"))
+                    for c in r.get("cells",[])) or str(r.get("status","Held")))
+        independent=table.get("independent_cell_review")
+        if independent:
+            evidence_excerpt+="\nIndependent OCR consultant (not verified): "+str(independent.get("status","Held"))
+            if independent.get("reason"):evidence_excerpt+="\n"+str(independent["reason"])
+            for cell in independent.get("rows",[]):
+                evidence_excerpt+=f"\nRow {cell['row']+1} C{cell['column']+1}: whole {cell['whole_cell']['literal']!r}; joined {cell['joined_literal']!r}"
+        certification_checklist="Review the original selected region; source cell observation cannot be certified as engineering truth."
+        status_meta={**status_meta,"explanation":"Source observation only.","actions":"Open exact original; certification unavailable."}
     if row.get("fact_type")=="project.observation.drawing_schedule_reconciliation":
         payload=_safe_json(row.get("value_json")) or {}
         title="Drawing schedule and plan tag reconciliation"
@@ -297,6 +323,15 @@ def build_fact_review_view(row: Dict[str, Any]) -> Dict[str, str]:
         status_meta={**status_meta,"explanation":"Written number transcribed from a selected original image crop; not a certified measurement.",
                      "actions":"Review the original crop. Physical unit and selected scope require engineer confirmation; certification held."}
         certification_checklist="Inspect the exact original pixels, confirm the written number, units and its relationship to the drawing."
+    if row.get("fact_type")=="project.observation.ifc_distribution_system_source":
+        title="Authored distribution system property source: "+str(row.get("subject_id",""))
+        review_question="Review the exact original IFC occurrence and property relationships; no formal system membership inferred."
+        status_meta={**status_meta,"explanation":"Literal source labels only, not approved network or operating topology.","actions":"Inspect original STEP evidence; certification held."}
+    if row.get("fact_type")=="project.observation.cobie_component_type_reference":
+        title="Authored component type reference: "+str(row.get("subject_id",""))
+        review_question="Verify the exact component GUID and direct type reference in the cited source; compare the other authored reference."
+        status_meta={**status_meta,"explanation":"Source-specific type relationship observation, not an approved asset fact.","actions":"Review both originals; certification and governing-source selection unavailable."}
+        certification_checklist="Same exact occurrence GUID, exact workbook Type row or native direct STEP relation. No inferred room or asset acceptance."
     if row.get("fact_type") in ("project.assertion.bid_current","project.assertion.bid_prior"):
         status_meta={**status_meta,"explanation":"Source-bound bid observation — not a governing payment entitlement.",
                      "actions":"Review the exact archived source and request issuer clarification where required. Certification is held."}

@@ -261,10 +261,9 @@ class DocumentsPage(BasePage):
                 state.configure(text="Choose a source-bound result first.")
                 return
             try:
-                from src.application.services.procedure_catalog import resolve_clause
-                resolve_clause(mounted,self.controller.global_db,project,"U03",
-                               selected["standard_id"],selected["path"])
-                manager.set_governing_reference(project,selected["standard_id"],selected["path"])
+                reason=simpledialog.askstring("Governing reference applicability","Why does this exact edition and clause govern the current project role, discipline and stage? Consultative guidance is not a governing requirement.",parent=dlg)
+                if not reason or not same_project():return
+                manager.set_governing_reference(project,selected["standard_id"],selected["path"],global_db=self.controller.global_db,reason=reason,confirmed=True)
                 picker.pack_forget()
                 state.configure(text=f"Governing clause selected: {selected['title']} | Edition {selected['edition']} | {selected['path']}")
             except (ValueError, KeyError, OSError) as exc:
@@ -451,6 +450,17 @@ class DocumentsPage(BasePage):
                 suggestion=details.get("scope_suggestion")
                 if suggestion in ("USER_PRIVATE_REUSABLE","GENERAL_REFERENCE"):
                     status_text += " | Scope review suggested"
+                from src.reference_service.approved_reference_catalog import known_name
+                if len(r)>6 and r[6] and known_name(fname) and suggestion=="GENERAL_REFERENCE":
+                    def admit(path=path,version=version_id,owner=target_db):
+                        from src.reference_service.approved_reference_catalog import PROVENANCE
+                        import uuid
+                        project=self.controller.active_project_id;manager=self.controller.job_manager
+                        if not project or not manager or self.controller.db is not owner:return
+                        if not messagebox.askyesno("Admit selected official reference",PROVENANCE["rights_scope"]+"\n\n"+PROVENANCE["applicability"]+"\nCopy exact current original privately and index only authorized physical pages 24–25?",parent=self):return
+                        if self.controller.db is not owner or self.controller.active_project_id!=project:return
+                        manager.submit(IngestFileJob(job_id=f"ingest_{uuid.uuid4().hex[:6]}",project_id=project,file_path=path,is_global=True,reference_meta={"project_source_version":version,"share_confirmed":True}))
+                    ctk.CTkButton(row,text="Admit reference",command=admit,width=110).pack(side="left",padx=8)
                 if len(r)>6 and not r[6]:
                     status_text="Historical — "+status_text
                     status_fg=Theme.WARNING

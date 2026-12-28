@@ -2,6 +2,7 @@
 """Local CPU OCR for images. Text remains unverified until reviewed."""
 import os
 import hashlib
+import time
 from PIL import Image, ImageSequence
 from src.engine.extractors import local_ocr, image_source_evidence
 from src.engine.extractors.base import BaseExtractor, ExtractionResult
@@ -37,9 +38,14 @@ class ImageExtractor(BaseExtractor):
     def extract(self,file_path,context=None):
         records, holds=[], []
         lang=local_ocr.requested_languages()
+        # The protected reader has a 180-second hard stop. Preserve decoded
+        # source and primary readings before spending remaining time on review.
+        deadline=time.monotonic()+135
+        def remaining():return max(0,deadline-time.monotonic())
         try:
             with Image.open(file_path) as image:
                 fmt=image.format
+                frame_count=max(1,int(getattr(image,"n_frames",1)))
                 container=image_source_evidence.container_metadata(file_path,fmt)
                 for n,frame in enumerate(ImageSequence.Iterator(image),1):
                     text=""
@@ -51,7 +57,12 @@ class ImageExtractor(BaseExtractor):
                         source_receipt=image_source_evidence.before_decode(frame,fmt,n,container)
                         frame=image_source_evidence.source_pixels(frame,source_receipt)
                         rgb,canvas_receipt=_ocr_canvas(frame)
-                        text,regions=local_ocr.recognize_evidence(rgb,lang)
+                        if remaining()<70:
+                            regions={"status":"REGIONS_UNAVAILABLE","reason":"SOURCE_DOCUMENT_OCR_TIME_BUDGET",
+                                     "width":rgb.width,"height":rgb.height,
+                                     "coordinate_space":"rendered_image_pixels_top_left","words":[]}
+                        else:
+                            text,regions=local_ocr.recognize_evidence(rgb,lang)
                         if regions["status"]=="REGIONS_UNAVAILABLE":
                             holds.append({"page":n,"reason":regions["reason"]})
                         if not text:
@@ -64,16 +75,28 @@ class ImageExtractor(BaseExtractor):
                             source_receipt=source_receipt or {"schema":"serapeum.raster.source/v1","frame":n,"format":fmt}
                             source_receipt.update(status="SOURCE_DECODE_HOLD",reason=str(exc)[:200])
                     candidates=None
+                    # More original frames take precedence over supplementary
+                    # review of the current frame, including multipage TIFF.
+                    def review_remaining():
+                        return max(0,remaining()-70*max(0,frame_count-n))
                     if regions is not None:
                         try:
-                            candidates=local_ocr.recognize_image_candidates(rgb,lang)
+                            budget=min(30,max(0,review_remaining()-15))
+                            if budget>=3:
+                                candidates=local_ocr.recognize_image_candidates(rgb,lang,budget)
+                            else:
+                                candidates={"status":"NOT_RUN","reason":"SOURCE_DOCUMENT_REVIEW_TIME_BUDGET","passes":[]}
                         except Exception as exc:
                             candidates={"status":"UNAVAILABLE","reason":str(exc)[:200],"passes":[]}
                     # Sparse/difficult source drawings receive a separate,
                     # language-preserving localized review lane. Preserve the
                     # primary and incumbent multi-angle candidates unchanged.
                     from src.engine.extractors.localized_ocr import needs_review,review
-                    localized = review(rgb,lang,budget_seconds=25) if rgb is not None and needs_review(rgb,regions) else None
+                    budget=min(15,max(0,review_remaining()-12))
+                    try:
+                        localized = review(rgb,lang,budget_seconds=budget) if rgb is not None and budget>=3 and needs_review(rgb,regions) else None
+                    except Exception as exc:
+                        localized={"strategy":"SOURCE_LOCALIZED_LINES","status":"UNAVAILABLE","reason":str(exc)[:180],"words":[]}
                     if localized is not None:
                         if not isinstance(candidates,dict) or candidates.get("status")!="OCR_CANDIDATES_UNVERIFIED":
                             candidates={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"original_image_pixels_top_left",
@@ -82,7 +105,13 @@ class ImageExtractor(BaseExtractor):
                     # Source-only independent OCR is a separate review pass. Never
                     # replace configured-language text, geometric source, or facts.
                     from src.engine.extractors.independent_ocr import independent_image_candidate
-                    independent = independent_image_candidate(rgb) if rgb is not None else None
+                    budget=min(20,max(0,review_remaining()-8))
+                    # Existing source-only independent review cannot consume the
+                    # entire source-reader budget. Frozen production stays off.
+                    try:
+                        independent = independent_image_candidate(rgb,timeout=budget) if rgb is not None and budget>=3 else None
+                    except Exception as exc:
+                        independent={"strategy":"INDEPENDENT_RAPIDOCR","status":"UNAVAILABLE","reason":str(exc)[:180],"words":[]}
                     if independent is not None:
                         if not isinstance(candidates, dict) or candidates.get("status") != "OCR_CANDIDATES_UNVERIFIED":
                             incumbent=candidates if isinstance(candidates,dict) else {"status":"NOT_RUN"}
@@ -91,7 +120,10 @@ class ImageExtractor(BaseExtractor):
                                         "incumbent_candidate_disposition":incumbent}
                         candidates["passes"].append(independent)
                     from src.engine.extractors.numeric_glyph_table_review import source_numeric_glyph_candidate
-                    numeric=source_numeric_glyph_candidate(rgb) if rgb is not None else None
+                    try:
+                        numeric=source_numeric_glyph_candidate(rgb) if rgb is not None and review_remaining()>=20 else None
+                    except Exception as exc:
+                        numeric={"strategy":"SOURCE_NUMERIC_GLYPH_TABLE","status":"UNAVAILABLE","reason":str(exc)[:180],"words":[]}
                     if numeric is not None:
                         if not isinstance(candidates,dict) or candidates.get("status")!="OCR_CANDIDATES_UNVERIFIED":
                             candidates={"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"original_image_pixels_top_left","baseline_unchanged":True,"width":frame.width,"height":frame.height,"passes":[]}
@@ -101,6 +133,7 @@ class ImageExtractor(BaseExtractor):
                                     "evidence_quality":quality,"ocr_languages":lang,"width":frame.width,"height":frame.height,
                                     "format":fmt,"mode":frame.mode,"ocr_regions":regions,"ocr_candidates":candidates,
                                     "raster_source_receipt":source_receipt,
+                                    "ocr_review_budget":{"scope":"BOUNDED_SUPPLEMENTAL_REVIEW","complete":False,"document_budget_seconds":135},
                                     **({"ocr_canvas_receipt":canvas_receipt} if canvas_receipt is not None else {})}},
                         "provenance":{"source":"image_extractor","page":n}})
             return ExtractionResult(records=records,metadata={"page_count":len(records),

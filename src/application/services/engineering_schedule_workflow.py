@@ -109,15 +109,23 @@ def _read(db,row,*,exact_xer_logic=False):
     project_guid=(projects[0].get("guid") or "").strip() or None
     result=(pid,a,rels,c,"XER",lag_calendar,project_guid)
     if exact_xer_logic:
-        task_lines={};relation_lines=[]
+        task_lines={};task_raw_fields={};relation_lines=[];control_calendar_lines={};control_calendar_fields={};control_relation_fields=[];control_project_line=None;control_project={};control_options_line=None;control_options={}
         for r in raw:
             if r["source_table"]=="TASK":
                 v=dict(zip(r["field_names"],r["field_values"]));key=v.get("task_id")
                 if not key or key in task_lines:raise ValueError("Ambiguous XER activity source line.")
-                task_lines[key]=r["source_line"]
-            elif r["source_table"]=="TASKPRED":relation_lines.append(r["source_line"])
+                task_lines[key]=r["source_line"];task_raw_fields[key]=v
+            elif r["source_table"]=="TASKPRED":
+                relation_lines.append(r["source_line"]);control_relation_fields.append(dict(zip(r["field_names"],r["field_values"])))
+            elif r["source_table"]=="CALENDAR":
+                v=dict(zip(r["field_names"],r["field_values"]));control_calendar_lines[v.get("clndr_id")]=r["source_line"];control_calendar_fields[v.get("clndr_id")]=v
+            elif r["source_table"]=="PROJECT":
+                control_project_line=r["source_line"];control_project=dict(zip(r["field_names"],r["field_values"]))
+            elif r["source_table"]=="SCHEDOPTIONS":
+                v=dict(zip(r["field_names"],r["field_values"]))
+                if v.get("proj_id")==pid:control_options_line=r["source_line"];control_options=v
         if task_lines.keys()!=a.keys() or len(relation_lines)!=len(rels):raise ValueError("Exact XER logic source scope mismatch.")
-        result+=({"raw_rows_verified":len(raw),"task_lines":task_lines,"relation_lines":relation_lines},)
+        result+=({"raw_rows_verified":len(raw),"task_lines":task_lines,"task_raw_fields":task_raw_fields,"relation_lines":relation_lines,"control_project":control_project,"control_project_line":control_project_line,"control_options":control_options,"control_options_line":control_options_line,"control_calendar_lines":control_calendar_lines,"control_calendar_fields":control_calendar_fields,"control_relation_fields":control_relation_fields},)
     return result
 
 def _read_project(db,row,status,ext):
@@ -150,7 +158,12 @@ def _read_project(db,row,status,ext):
     calendars={uid:v for k,uid,v in decoded if k=="calendar"}
     if not tasks or len(calendars)!=sum(k=="calendar" for k,_,_ in decoded) or "" in calendars:
         raise ValueError("Microsoft Project tasks or calendar identities incomplete.")
-    return identity,tasks,[v for k,_,v in decoded if k=="relation"],calendars,kind
+    result=(identity,tasks,[v for k,_,v in decoded if k=="relation"],calendars,kind)
+    if kind=="MSPDI_SOURCE":
+        from src.engine.builders.mspdi_source_facts import verify_current_register
+        native_facts=verify_current_register(db,row,status[1],decoded)
+        return result+({"project_fields":head,"native_mspdi_fact_register":native_facts},)
+    return result
 
 FIELDS=("task_code","task_name","wbs_id","target_start_date","target_end_date","act_start_date","act_end_date",
         "status_code","target_drtn_hr_cnt","remain_drtn_hr_cnt","total_float_hr_cnt","clndr_id")
@@ -269,6 +282,21 @@ def native_relation_presence(source):
     counts["recorded_relationships"]=dict(Counter(r["state"] for r in links))
     return {"task_count":len(tasks),"relationship_count":len(rels),"counts":counts,"task_register":rows,"link_register":links,"professional_assessment":"NOT_ESTABLISHED","can_govern_truth":False,"scope_limits":["Absence of a recorded local endpoint is not a missing-logic defect or proof of a schedule error.","Activity type, allowable exceptions, delay, dates, driving relationships, calendar and critical path not assessed.","Select the applicable professional scheduling method and review actual source context before any judgement."]}
 
+def recorded_time_register(source):
+    """Literal authored activity dates/float and calendar references, not CPM."""
+    kind=source[4];rows=[]
+    fields=("Start","Finish","ActualStart","ActualFinish","Duration","DurationFormat","CalendarUID","TotalSlack","FreeSlack","Critical") if kind=="MSPDI_SOURCE" else ("target_start_date","target_end_date","act_start_date","act_end_date","target_drtn_hr_cnt","remain_drtn_hr_cnt","clndr_id","total_float_hr_cnt","free_float_hr_cnt","driving_path_flag")
+    for uid,task in sorted(source[1].items()):
+        raw=task["raw_fields"] if kind=="MSPDI_SOURCE" else source[7]["task_raw_fields"][uid]
+        calendar=raw.get("CalendarUID" if kind=="MSPDI_SOURCE" else "clndr_id")
+        disposition=("TASK_CALENDAR_REFERENCE_NOT_RECORDED" if not calendar else "TASK_CALENDAR_REFERENCE_UNRESOLVED" if calendar not in source[3] else "RECORDED_CALENDAR_NOT_INTERPRETED")
+        location=f"MSPDI Task UID {uid}" if kind=="MSPDI_SOURCE" else f"XER TASK source line {source[7]['task_lines'][uid]}"
+        rows.append({"uid":uid,"location":location,**{f:raw.get(f) for f in fields},"calendar_disposition":disposition,"float_authority":"RECORDED_SOURCE_ONLY_NOT_COMPUTED"})
+    from collections import Counter
+    return {"source_kind":kind,"calendar_disposition_counts":dict(Counter(r["calendar_disposition"] for r in rows)),
+            "float_unit":"MSPDI tenths of a minute" if kind=="MSPDI_SOURCE" else "XER authored hours",
+            "recorded_time_rows":rows,"limits":"Blank or missing dates, calendar references or float are not inferred. Recorded critical flags are not calculated critical path. Calendar workweek, time basis and exception applicability not established."}
+
 def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
     current_only=schedule_current_intent(query)
     task=EngineeringRequest(db,project_id,query,global_db=global_db,journey="U05",intent="SCHEDULE_CURRENT_REVIEW" if current_only else "SCHEDULE_REVISION_COMPARISON",
@@ -278,7 +306,7 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
         w={"run_id":task.run_id,"project_id":project_id,"phase":(ctx or {}).get("stage"),"engineering_context":ctx,
            "formula_id":"U05 programme review","state":state,"reason":reason,"inputs":items,"references":[],"tool_results":[],
            "result":result if state=="PROPOSED" else None,"can_govern_truth":False}
-        task.finish(state,w,classification="REVIEW_ONLY" if result else "UNRESOLVED",holds=[reason] if state=="HOLD" else task.data.get("authority_holds",[]))
+        task.finish(state,w,classification="REVIEW_ONLY" if result else "UNRESOLVED",holds=[reason] if state=="HOLD" else task.data.get("authority_holds",[])+((result or {}).get("programme_controls") or {}).get("holds",[]))
         answer=reason
         if result:
             answer+="\n"+result["summary"]
@@ -307,9 +335,12 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
                     dangling=lambda k:c[k].get("DANGLING_REVIEW",0)
                     answer+=f"\nSelected GAO logic screen: {check['task_count']} tasks, {check['relationship_count']} links. {missing('predecessor')} missing predecessor, {missing('successor')} missing successor; {dangling('start_logic')} dangling start, {dangling('finish_logic')} dangling finish. {c['link_flags'].get('START_TO_FINISH_REVIEW',0)} start-to-finish and {c['link_flags'].get('LAG_REQUIRES_JUSTIFICATION',0)+c['link_flags'].get('LEAD_REQUIRES_JUSTIFICATION',0)} nonzero lag/lead links for review. Exceptions and dates are not inferred."
                 else:answer+="\nSelected method screening held: "+str(check.get("reason",screen.get("reason","source not qualified")))
+        if state=="PROPOSED" and result.get("programme_controls"):
+            ctrl=result["programme_controls"];co=ctrl["counts"]
+            answer+=f"\nProgramme source controls: {sum(co['calendar_days'].values())} authored calendar day/exception records, {co['calendar_intervals']} work intervals, {co['task_controls']} task control rows, {co['relationships']} relationship rows. Status/data date, effective calendars and applicable governing scheduling rules remain review holds. No CPM computed."
         response={"answer":answer,"mode":"answered" if state=="PROPOSED" else "refused","supporting_only":True,"engineering_work_run":w,
                 "citations":[{"source_path":x["source_path"],"file_version_id":x["file_version_id"],"location":x["location"]} for x in items]}
-        if state=="PROPOSED" and (result.get("comparison_scope") in ("CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE","CURRENT_NATIVE_RELATION_PRESENCE") or (result.get("selected_method_screening") or {}).get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1"):
+        if state=="PROPOSED" and (result.get("native_revision_source_register") is not None or result.get("comparison_scope") in ("CURRENT_MPP_NATIVE_AND_CONVERTED_SEPARATE","CURRENT_NATIVE_RELATION_PRESENCE") or (result.get("selected_method_screening") or {}).get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1"):
             from src.application.services.engineering_dossier import export_engineering_dossier
             try:response["artifact_receipt"]=export_engineering_dossier(db,global_db,project_id,task.run_id,project_output="Working")
             except (ValueError,TypeError,OSError,KeyError,ImportError) as exc:response["answer"]+="\nDraft export held: "+str(exc)
@@ -318,17 +349,20 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
     task.advance("CONTEXT_RESOLVED",context=ctx)
     from src.application.services.authoritative_schedule_skill import selected_logic_method,LOGIC_RULE
     logic_selected=current_only and selected_logic_method(db,global_db,project_id)
-    task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":LOGIC_RULE if logic_selected else "Exact native schedule issue review" if current_only else "Exact native schedule activity, relationship and calendar evidence revision comparison"})
+    from src.application.services.xer_revision_source_review import METHOD as XER_REVISION_METHOD,register as revision_register,bind_source_quality
     try:
+        pair=None if current_only else _versions(db,project_id,query)
+        exact_revision=bool(pair and all(Path(r["source_path"]).suffix.lower()==".xer" for r in pair))
+        task.advance("METHOD_SELECTED",method={"procedure":"U05","algorithm":LOGIC_RULE if logic_selected else "Exact native schedule issue review" if current_only else XER_REVISION_METHOD if exact_revision else "Exact native schedule activity, relationship and calendar evidence revision comparison"})
         if current_only:
             c=_current_schedule(db,project_id,query)
             items.append(_identity(c,"current programme"))
             items[-1]["quote"]="Exact native programme source, see issue register"
             after=_read(db,c,exact_xer_logic=logic_selected);before=None
         else:
-            p,c=_versions(db,project_id,query)
+            p,c=pair
             items.extend((_identity(p,"prior programme"),_identity(c,"current programme")))
-            before,after=_read(db,p),_read(db,c)
+            before,after=_read(db,p,exact_xer_logic=exact_revision),_read(db,c,exact_xer_logic=exact_revision)
         method=procedure_status(db,global_db,project_id,"U05") if global_db else {"state":"HOLD","holds":["No professional reference library"]}
         task.advance("EVIDENCE_BOUND",evidence_plan=items,method_authority=method["state"],authority_holds=method["holds"])
         task.advance("EXECUTING")
@@ -358,12 +392,24 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
                 obs=skill["observations"]
                 result["summary"]=logic_summary(obs,len(issues),len(after[3]))
                 result["scope_limits"]=logic_limits(after,obs)
+                from src.application.services.task_interpretation import current_interpretation
+                if (current_interpretation() or {}).get("basis")=="MODEL_SELECTED_APPROVED_PROGRAMME_SCENARIO":
+                    result["recorded_time_register"]=recorded_time_register(after)
+                    if (current_interpretation() or {}).get("scenario_id")=="PROGRAMME_CONTROLS":
+                        from src.application.services.programme_controls import controls
+                        result["programme_controls"]=controls(after)
+                        # Keep literal observations source-bound and separate from computed or inferred logic.
+                        if controls(_read(db,c,exact_xer_logic=True))!=result["programme_controls"]:raise ValueError("Programme controls source changed during review.")
                 fresh=execute_selected_skill(db,global_db,project_id,_read(db,c,exact_xer_logic=True))
                 if fresh!=skill:raise ValueError("Selected method or native dependency source changed during review.")
                 from src.application.services.authoritative_schedule_skill import logic_facts
                 from src.domain.facts.repository import FactRepository
                 FactRepository(db).save_facts(list(logic_facts(db,project_id,query,items[0],skill["observations"])))
             result["native_record_counts"]={"activities":len(after[1]),"relationships":len(after[2]),"calendars":len(after[3])}
+            if after[4]=="MSPDI_SOURCE":
+                # The exact current source candidate register becomes
+                # discoverable in the ordinary programme review; no new method.
+                result["native_mspdi_fact_register"]=after[5]["native_mspdi_fact_register"]
             if not logic_selected and skill is None and after[4]=="MSPDI_SOURCE":
                 register=native_relation_presence(after)
                 result["native_relation_presence"]=register
@@ -372,11 +418,17 @@ def run_schedule_workflow(db,global_db,project_id,query,*,revision_of=None):
                 if native_relation_presence(_read(db,c))!=register:raise ValueError("Native source relation presence changed during review.")
             if not logic_selected:result["summary"]+=f" {len(after[1])} recorded activities, {len(after[2])} relationships, {len(after[3])} calendars. No baseline variance or delay determined."
         elif after[4]=="XER":
+            if exact_revision:
+                field_register=revision_register(before,after)
+                if revision_register(_read(db,p,exact_xer_logic=True),_read(db,c,exact_xer_logic=True))!=field_register:raise ValueError("Exact native XER field/source-line evidence changed during revision review.")
+                result["native_revision_source_register"]=bind_source_quality(db,p,c,field_register)
             result["programme_identity_basis"]="MATCHING_NATIVE_GUID" if after[6] else "LOCAL_ID_AND_PATH_ONLY"
             if not after[6]:
                 result["summary"]+=" Native project GUID absent from both files; same project not independently verified."
         checks=[{"check":"exact source and activity identity","status":"PASS"},
           {"check":"calendar interpretation, float applicability and critical path","status":"NOT_COMPUTED"}]
+        if exact_revision:
+            checks.append({"check":"exact native XER prior/current field and source-line register re-executed","status":"PASS"})
         if logic_selected:
             checks.append({"check":"exact native dependency source and selected GAO checklist re-executed","status":"PASS"})
         task.advance("CHECKED",checks=checks)

@@ -145,3 +145,9 @@ def test_paired_apostrophe_dimensions_and_scale_are_distinct(tmp_path):
     assert explicit["6''"]["inch_mark_source_spelling"]=="PAIRED_ASCII_APOSTROPHES"
     assert explicit["6''"]["source_glyph_boxes"][-1]["literal"]=="'"
     assert len(d["scale_observations"])==1 and d["scale_observations"][0]["literal"]=="1'' = 50'"
+
+
+def test_hash_prefixed_source_identifiers_are_not_written_quantities():
+    from src.application.services.source_quantity_observations import tokens
+    source='Electrical load 30 A; item #30A; item # 30 A; within 30 days; #12mm; actual 12 mm'
+    assert [x['literal'] for x in tokens(source)]==['30 A','30 days','12 mm']

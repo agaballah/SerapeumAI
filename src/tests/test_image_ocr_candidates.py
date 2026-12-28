@@ -64,3 +64,14 @@ def test_malformed_ocr_tsv_is_not_silently_merged():
     tsv='level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n5\t1\t1\t1\t1\t1\t20\t20\t20\t20\t90\tbroken\textra\n'
     with pytest.raises(ValueError,match='Malformed OCR TSV row'):
         local_ocr._parse_regions(tsv,100,100)
+
+
+def test_primary_timeout_does_not_start_second_full_page_pass(monkeypatch):
+    import subprocess
+    monkeypatch.setattr(local_ocr,"require_languages",lambda *a:None)
+    def timed_out(*a,**k):raise subprocess.TimeoutExpired("tesseract",60)
+    monkeypatch.setattr(local_ocr,"_recognize_text_and_regions",timed_out)
+    def forbidden(*a,**k):raise AssertionError("Repeated full-page call after timeout")
+    monkeypatch.setattr(local_ocr,"recognize",forbidden)
+    text,region=local_ocr.recognize_evidence(Image.new("RGB",(100,100)),"eng")
+    assert not text and region["reason"]=="PRIMARY_OCR_TIME_BUDGET"

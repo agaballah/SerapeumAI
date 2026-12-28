@@ -53,10 +53,11 @@ from src.infra.persistence.database_manager import DatabaseManager
 
 
 class ReferenceManager:
-    def set_governing_reference(self, project_id, standard_id, path):
-        if not project_id or not standard_id or not str(path or '').strip():
-            raise ValueError("Explicit governing reference requires standard_id and path")
-        self.db.set_kv(f"reference:governing:{project_id}", {"standard_id": int(standard_id), "path": str(path)})
+    def set_governing_reference(self, project_id, standard_id, path, *, global_db, reason, confirmed=False):
+        from src.application.services.procedure_catalog import governing_selection
+        selection=governing_selection(self.db,global_db,project_id,standard_id,path,reason=reason,confirmed=confirmed)
+        self.db.set_kv(f"reference:governing:{project_id}",selection)
+        return selection
 
     def get_governing_reference(self, project_id):
         value=self.db.get_kv(f"reference:governing:{project_id}")
@@ -144,6 +145,10 @@ class ReferenceManager:
         if not selected or (selected.get("meta") or {}).get("project_id") not in (None,project_id):
             raise ValueError("Reference set is not owned by active project")
         selected.setdefault("meta",{})["project_id"]=project_id
+        for item in selected.get("items",[]):
+            if item.get("type")=="standard" and item.get("standard_id")==standard_id and item.get("status")=="SELECTED" and item.get("file_version_id")==meta["file_version_id"]:
+                self.set_active(project_id,set_id)
+                return item
         # Keep prior choices; only one active edition per code and region.
         for item in selected.get("items",[]):
             if item.get("type")=="standard" and item.get("code")==meta["code"] and item.get("region")==meta["region"] and item.get("status")=="SELECTED":
@@ -191,7 +196,7 @@ class ReferenceManager:
                 rows.append({**row,"edition":pinned["edition"],"source_sha256":pinned["source_sha256"],
                              "source_path":meta["source_path"],"file_version_id":meta.get("file_version_id"),"archive_path":str(source),"quality":clause.get("quality"),
                              "publisher":pinned["publisher"],"source_type":pinned["source_type"],"region":pinned["region"],
-                             "applicability":"ENGINEER_SELECTED_REVIEW_ONLY","reference_status":"PROJECT_SELECTED_REVIEW_ONLY"})
+                             "reference_provenance":meta.get("reference_provenance"),"applicability":"ENGINEER_SELECTED_REVIEW_ONLY","reference_status":"PROJECT_SELECTED_REVIEW_ONLY"})
             except (ValueError,KeyError,OSError,RuntimeError,TypeError,ImportError):
                 continue
         return rows

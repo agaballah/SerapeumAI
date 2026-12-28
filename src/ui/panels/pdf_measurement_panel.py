@@ -15,22 +15,25 @@ from src.application.services.pdf_preview_selection import PageSelection, Hold
 
 
 class PdfMeasurementPanel(ctk.CTkToplevel):
-    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None,source_region_frame=None,source_visual=False,source_view_review=False):
+    def __init__(self, owner, database, version, page_no, image, metadata, *, region_source=None,written_source=None,quantity_controller=None,source_region_frame=None,source_visual=False,source_view_review=False,source_table_review=False,source_recovery_link=None):
         native_fit=tuple(ceil(n/3) for n in image.size)
         area_controls=bool(quantity_controller and (metadata.get("native_vector_evidence",{}).get("source_manifest_sha256") or (written_source or {}).get("source_dimension_relationships",{}).get("status")=="SOURCE_RELATIONSHIPS_CAPTURED"))
-        available_height=max(160,owner.winfo_screenheight()-(325 if source_visual or source_view_review else 245 if area_controls else 205))
+        available_height=max(160,owner.winfo_screenheight()-(325 if source_visual or source_view_review or source_table_review else 245 if area_controls else 205))
         available_width=max(260,owner.winfo_screenwidth()-100)
         fit_ratio=min(1,available_width/native_fit[0],available_height/native_fit[1])
         self.fit_size=tuple(max(1,round(n*fit_ratio)) for n in native_fit)
+        self.source_recovery_link=source_recovery_link
         self.source_visual=source_visual
         self.source_view_review=source_view_review
+        self.source_table_review=source_table_review
+        self.table_controller=quantity_controller if source_table_review else None
         self.view_controller=quantity_controller if source_view_review else None
         self.source_region_frame=source_region_frame
         self.source_region_receipt=None
         self.region_source=region_source
         self.written_source=written_source
         self.quantity_controller=quantity_controller if area_controls else None
-        self.paired_quantity_controller=quantity_controller if source_region_frame and not source_visual and not source_view_review else None
+        self.paired_quantity_controller=quantity_controller if source_region_frame and not source_visual and not source_view_review and not source_table_review else None
         self.area_first=None
         self.measurement_result=None
         self.source=version
@@ -45,7 +48,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.database=database
         self.version_id=version["file_version_id"]
         self.page_no=page_no
-        self.title("Review complete drawing view" if source_view_review else "Read visible PDF text" if source_visual else "Review drawing evidence" if source_region_frame else "Read written size" if written_source else "Measure archived PDF")
+        self.title("Read selected ruled table" if source_table_review else "Review complete drawing view" if source_view_review else "Read visible PDF text" if source_visual else "Review drawing evidence" if source_region_frame else "Read written size" if written_source else "Measure archived PDF")
         self.transient(owner)
         self.resizable(False,False)
         self.bind("<Destroy>",self._shutdown_when_destroyed,add="+")
@@ -66,6 +69,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self.area_length_button.pack(side="left",padx=4)
             self.area_calculate_button=ctk.CTkButton(area_bar,text="Area using width",width=130,command=self._calculate_area,state="disabled")
             self.area_calculate_button.pack(side="left",padx=4)
+            if self.written_source:
+                self.area_scenario_button=ctk.CTkButton(area_bar,text="Ask in chat",width=115,command=lambda:self._calculate_area(scenario=True),state="disabled")
+                self.area_scenario_button.pack(side="left",padx=4)
             ctk.CTkButton(area_bar,text="Clear area",width=80,command=self._clear_area).pack(side="left",padx=4)
             self.edge_button=ctk.CTkButton(area_bar,text="Find parallel edges",width=145,command=self._find_edges,state="disabled")
             self.edge_button.pack(side="left",padx=4)
@@ -75,14 +81,26 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             if self.source_view_review:
                 self.view_check_button=ctk.CTkButton(toolbar,text="Check candidate chains",width=150,command=self._check_view_chains,state="disabled")
                 self.view_check_button.pack(side="left",padx=4)
+                self.view_scenario_button=ctk.CTkButton(toolbar,text="Ask in chat",width=115,command=lambda:self._check_view_chains(scenario=True),state="disabled")
+                self.view_scenario_button.pack(side="left",padx=4)
                 self.schedule_button=ctk.CTkButton(toolbar,text="Check schedule",width=120,command=self._start_schedule,state="disabled")
                 self.schedule_button.pack(side="left",padx=4)
-            elif not self.source_visual:
+                self.schedule_scenario_button=ctk.CTkButton(toolbar,text="Schedule in chat",width=130,command=lambda:self._start_schedule(scenario=True),state="disabled")
+                self.schedule_scenario_button.pack(side="left",padx=4)
+            elif not self.source_visual and not self.source_table_review:
                 self.source_note_pair=ctk.CTkButton(toolbar,text="Compare CAD note",width=126,command=self._compare_cad_note,state="disabled")
                 self.source_note_pair.pack(side="left",padx=4)
                 if self.paired_quantity_controller:
                     self.paired_area_button=ctk.CTkButton(toolbar,text="Area from written sizes",width=142,command=self._calculate_paired_area,state="disabled")
                     self.paired_area_button.pack(side="left",padx=4)
+        if self.source_table_review:
+            from src.engine.extractors.local_ocr import requested_languages
+            table_bar=ctk.CTkFrame(self);table_bar.pack(padx=10,pady=(0,4),fill="x")
+            ctk.CTkLabel(table_bar,text="OCR language if needed:").pack(side="left",padx=4)
+            self.table_language=ctk.CTkEntry(table_bar,width=100)
+            self.table_language.insert(0,requested_languages());self.table_language.pack(side="left",padx=4)
+            self.table_register_text=ctk.CTkTextbox(self,height=140,wrap="word",state="disabled")
+            self.table_register_text.pack(padx=10,pady=(0,4),fill="x")
         if self.source_view_review:
             self.view_register_text=ctk.CTkTextbox(self,height=90,wrap="word")
             self.view_register_text.pack(padx=10,pady=(0,4),fill="x")
@@ -167,13 +185,18 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self.source_region_save.configure(state="disabled")
             if self.source_view_review:
                 self.view_check_button.configure(state="disabled")
+                if getattr(self,"view_scenario_button",None):self.view_scenario_button.configure(state="disabled")
                 self.schedule_button.configure(state="disabled")
+                if getattr(self,"schedule_scenario_button",None):self.schedule_scenario_button.configure(state="disabled")
                 self.schedule_selection=None
                 self.view_register_text.delete("1.0","end")
-            elif not self.source_visual:
+            elif not self.source_visual and not getattr(self,"source_table_review",False):
                 self.source_note_pair.configure(state="disabled")
                 if getattr(self,"paired_area_button",None):self.paired_area_button.configure(state="disabled")
-            if self.source_visual:
+            if getattr(self,"source_table_review",False):
+                self._table_display("")
+                self._prompt("Select two corners around the complete ruled table, including outer rules and a small margin. No quantities or headers inferred.")
+            elif self.source_visual:
                 self.visual_literal.delete("1.0","end")
                 self._prompt("Mark two corners around a visible text region. Choose reading rotation and language; verify OCR or enter visible text.")
             elif self.source_view_review:self._prompt("Select two corners encompassing the complete drawing view and its written dimensions. No scale used.")
@@ -193,6 +216,7 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             ready=self.measurement_result is not None
             self.area_length_button.configure(state="normal" if ready else "disabled")
             self.area_calculate_button.configure(state="normal" if ready and self.area_first else "disabled")
+            if getattr(self,"area_scenario_button",None):self.area_scenario_button.configure(state="normal" if ready and self.area_first else "disabled")
             if hasattr(self,"edge_button"):
                 self.edge_button.configure(state="normal" if ready and not getattr(self,"written_source",None) else "disabled")
 
@@ -227,7 +251,21 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.area_first=None
         self.reset()
 
-    def _calculate_area(self):
+    def _handoff_to_chat(self,controller,inputs,suggested_request):
+        if getattr(controller,"db",None) is not self.database or getattr(controller,"active_project_id",None)!=self.source["registry_project_id"]:
+            self._prompt("Active project changed. Reopen the drawing.");return False
+        chat=getattr(controller,"pages",{}).get("chat")
+        if not chat or not hasattr(chat,"offer_inspector_selection"):
+            self._prompt("Project chat is unavailable. Keep the selection and retry.");return False
+        try:
+            chat.offer_inspector_selection(self.database,inputs,suggested_request)
+            controller.show_page("chat")
+            self.destroy()
+            return True
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+            self._prompt("Selection held: "+str(exc));return False
+
+    def _calculate_area(self,scenario=False):
         if not self.area_first or not self.measurement_result:
             return
         controller=self.quantity_controller
@@ -235,10 +273,13 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
                 getattr(controller,"active_project_id",None)!=self.source["registry_project_id"]):
             self._prompt("Active project changed. Reopen the current drawing.")
             return
+        if scenario:
+            self._handoff_to_chat(controller,{"length":self.area_first,"width":self.measurement_result},"Calculate the gross rectangle area from the selected written dimensions.")
+            return
         from src.ui.pages.chat_page import capture_governing_reference
         from src.application.services.mounted_chat_runtime import run_mounted_chat_query
         try:
-            response=run_mounted_chat_query(controller,"Calculate rectangle area from the selected drawing sides.",
+            response=run_mounted_chat_query(controller,"Prepare a gross rectangle takeoff from the selected written drawing dimensions." if scenario else "Calculate rectangle area from the selected drawing sides.",
                 drawing_inputs={"length":self.area_first,"width":self.measurement_result},
                 governing_reference=capture_governing_reference(controller,self.source["registry_project_id"],True))
             work=response.get("engineering_work_run") or {}
@@ -393,14 +434,20 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             return
         def native(p):return (p[0]+crop[0],crop[3]-p[1])
         a,b=native(bounds[:2]),native(bounds[2:])
+        if getattr(self,"source_table_review",False):
+            self._start_table_review(bounds,[a[0],b[1],b[0],a[1]])
+            return
         if self.source_visual:
             from src.application.tools.drawing_inspection_tool import inspect_selected_visual_region
             image,packet=inspect_selected_visual_region(self.database,{"file_version_id":self.version_id,"page":self.page_no,"region_user_points":[a[0],b[1],b[0],a[1]],"language":self.visual_language.get().strip(),"rotation":int(self.visual_rotation.get()),"psm":7 if self.visual_layout.get()=="Line" else 6})
             result=packet["findings"][0];self.source_region_receipt=result
             image.close();self._rectangle(bounds,"#1182b5");self.done=True
             self.visual_literal.delete("1.0","end")
-            self.visual_literal.insert("1.0",result.get("text",""))
+            if self.source_recovery_link is None:self.visual_literal.insert("1.0",result.get("text",""))
             self.source_region_save.configure(state="normal")
+            if self.source_recovery_link is not None:
+                self._prompt("Recovered candidate: "+self.source_recovery_link["raw_candidate"][:100]+" | Inspect the original crop; type the exact visible text yourself. Leave blank and close if uncertain. Save observation does not certify a project fact.")
+                return
             self._prompt("Review the selected original. Correct the suggested reading or enter the visible text; then Save observation. OCR is not certified." if result["ocr_status"]=="UNVERIFIED" else "OCR unavailable. Enter only the visible source text if readable. No measurement.")
             return
         from src.application.tools.drawing_inspection_tool import inspect_selected_native_region
@@ -419,6 +466,90 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             self.source_note_pair.configure(state="normal")
             if getattr(self,"paired_area_button",None):self.paired_area_button.configure(state="normal")
         self._prompt(f"{len(result['labels'])} native text region(s), {len(result['parallel_stroke_candidates'])} geometric pairs (first 10 highlighted). No wall identity or physical measurement. Text: "+"; ".join(x["literal"] for x in result["labels"])[:250])
+
+    def _table_project_current(self):
+        controller=getattr(self,"table_controller",None)
+        return (self.database.project_id==self.source["registry_project_id"] and
+                (controller is None or (getattr(controller,"db",None) is self.database and
+                 getattr(controller,"active_project_id",None)==self.database.project_id)))
+
+    def _table_display(self,text):
+        self.table_register_text.configure(state="normal")
+        self.table_register_text.delete("1.0","end")
+        self.table_register_text.insert("1.0",text)
+        self.table_register_text.configure(state="disabled")
+
+    def _start_table_review(self,bounds,region):
+        if not self._table_project_current():
+            raise ValueError("Active project changed. Reopen the table.")
+        if self._region_thread is not None and self._region_thread.is_alive():
+            raise ValueError("Previous table review is finishing. Try again shortly.")
+        from src.application.tools.drawing_inspection_tool import inspect_selected_ruled_table
+        selection={"file_version_id":self.version_id,"page":self.page_no,
+                   "region_user_points":region,"language":self.table_language.get().strip()}
+        queue=SimpleQueue()
+        def run():
+            try:queue.put((inspect_selected_ruled_table(self.database,selection)["findings"][0],None))
+            except (ValueError,OSError,RuntimeError,KeyError,TypeError,ImportError) as exc:queue.put((None,str(exc)))
+        self._rectangle(bounds,"#1182b5")
+        self._prompt("Reading selected original table in the protected reader...")
+        self._region_thread=Thread(target=run,daemon=True)
+        self.region_job=(queue,monotonic()+70)
+        self._region_thread.start()
+        self.after(75,self._poll_table_review)
+
+    def _poll_table_review(self):
+        if not self.region_job:return
+        queue,deadline=self.region_job
+        try:receipt,error=queue.get_nowait()
+        except Empty:
+            if monotonic()>deadline or not self._region_thread.is_alive():
+                receipt,error=None,"Protected table review stopped."
+            else:
+                self.after(75,self._poll_table_review)
+                return
+        self._close_worker()
+        self.done=True
+        if not receipt or not self._table_project_current():
+            self._prompt("Table held: "+(error or "Active project changed.")+" Start over to retry.")
+            return
+        self.source_region_receipt=receipt
+        t=receipt["table"]
+        # The UI presents independent source lanes, not a chosen/corrected value.
+        # Exact source cells and coordinate spans remain in the persisted receipt.
+        lines=[f"{t['status']} | Page {self.page_no} | {receipt['source_native_binding']}",
+               "Source only. Blank, held, and uncertain cells remain distinct. No item or quantity meaning inferred."]
+        for label,lane in (("Grid geometry",t.get("grid")),("Native source",t.get("native")),("OCR candidates (not verified)",t.get("ocr"))):
+            if lane is None:continue
+            lines.append(label)
+            if lane.get("unconfirmed_projected_columns"):
+                lines.append("Unconfirmed projected columns: "+str(lane["unconfirmed_projected_columns"]))
+            for r in lane["rows"]:
+                if not r["cells"]:
+                    lines.append(f"Row {r['row']+1}: {r['status']} (held/no cells)")
+                else:
+                    values=[]
+                    for c in r["cells"]:
+                        span=f"C{c['column']+1} span {c['column_span']}"
+                        if label=="Native source":
+                            item=repr(c["native_literal"])+" | "+c["native_reading_status"]
+                            if c.get("native_holds"):item+=" | "+str(c["native_holds"])
+                        elif label.startswith("OCR"):
+                            item=repr(c["reading_candidates"])+" | "+c["reading_status"]
+                        else:item=str(c["bbox"])
+                        values.append(span+": "+item)
+                    lines.append(f"Row {r['row']+1}: "+" ; ".join(values))
+        independent=t.get("independent_cell_review")
+        if independent is not None:
+            lines.append("Independent OCR consultant (not verified): "+independent["status"])
+            if independent["status"]=="UNAVAILABLE":
+                lines.append(independent["reason"])
+            else:
+                for cell in independent["rows"]:
+                    lines.append(f"Row {cell['row']+1} C{cell['column']+1}: whole {cell['whole_cell']['literal']!r}; joined {cell['joined_literal']!r}")
+        self._table_display("\n".join(lines))
+        self.source_region_save.configure(state="normal")
+        self._prompt("Review original and independent cell readings above. Save observation to Project Facts; this is not verified engineering truth.")
 
     def _review_complete_view(self,bounds):
         from src.application.tools.drawing_inspection_tool import inspect_selected_view
@@ -439,15 +570,20 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         self.view_register_text.insert("1.0","\n".join(lines))
         self.source_region_save.configure(state="normal")
         self.view_check_button.configure(state="normal" if possible and self.view_controller else "disabled")
+        if getattr(self,"view_scenario_button",None):self.view_scenario_button.configure(state="normal" if self.view_controller else "disabled")
         self.schedule_button.configure(state="normal" if self.view_controller else "disabled")
+        if getattr(self,"schedule_scenario_button",None):self.schedule_scenario_button.configure(state="normal" if self.view_controller else "disabled")
         self._prompt("Selected view ready. Check candidate chains for written arithmetic, or save the review. No scope or physical quantity approved.")
 
-    def _start_schedule(self):
+    def _start_schedule(self,scenario=False):
         if not self.source_region_receipt:return
         self.schedule_selection={**self.source_region_receipt["selection"]}
+        self.schedule_via_scenario=scenario
         self.source_region_save.configure(state="disabled")
         self.view_check_button.configure(state="disabled")
+        if getattr(self,"view_scenario_button",None):self.view_scenario_button.configure(state="disabled")
         self.schedule_button.configure(state="disabled")
+        if getattr(self,"schedule_scenario_button",None):self.schedule_scenario_button.configure(state="disabled")
         self.corner=None;self.done=False
         self._prompt("Select two corners of the schedule header, excluding body rows.")
 
@@ -475,14 +611,18 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
             from src.engine.extractors.pdfium_vector_evidence import canonical
             import hashlib
             receipt=inspect_selected_schedule(self.database,selection)["findings"][0]
-            response=run_mounted_chat_query(controller,"Reconcile the selected drawing schedule and plan tags.",drawing_inputs={"kind":KIND,"selection":selection,"displayed_register_sha256":hashlib.sha256(canonical(receipt).encode()).hexdigest()})
+            inputs={"kind":KIND,"selection":selection,"displayed_register_sha256":hashlib.sha256(canonical(receipt).encode()).hexdigest()}
+            if getattr(self,"schedule_via_scenario",False):
+                self._handoff_to_chat(controller,inputs,"Compare the selected drawing schedule against the plan tags and prepare a report.")
+                return
+            response=run_mounted_chat_query(controller,"Reconcile the selected drawing schedule and plan tags.",drawing_inputs=inputs)
             self.view_register_text.delete("1.0","end")
             self.view_register_text.insert("1.0","\n".join(q["id"]+" | "+q["status"]+" | "+" | ".join(c["literal"] for c in q["cells"]) for q in receipt["rows"]))
             self._prompt(response.get("answer","Schedule review held.")+(" Draft saved in Working." if response.get("artifact_receipt") else ""))
         except (ValueError,RuntimeError,OSError,KeyError,TypeError) as exc:
             self._prompt("Schedule review held: "+str(exc)+" Start over to retry.")
 
-    def _check_view_chains(self):
+    def _check_view_chains(self,scenario=False):
         controller=self.view_controller
         if not controller or controller.active_project_id!=self.source["registry_project_id"] or getattr(controller,"db",None) is not self.database:
             self._prompt("Active project changed. Reopen the drawing.");return
@@ -493,6 +633,9 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
         receipt=self.source_region_receipt
         try:
             selection={"kind":KIND,"view":receipt["selection"],"displayed_register_sha256":hashlib.sha256(canonical(receipt).encode()).hexdigest()}
+            if scenario:
+                self._handoff_to_chat(controller,selection,"Check the selected written dimension chains for inconsistencies and prepare a report.")
+                return
             response=run_mounted_chat_query(controller,"Check the selected drawing view written dimension chains.",drawing_inputs=selection)
             self._prompt(response.get("answer","View chain review held.")+(" Draft saved in Working." if response.get("artifact_receipt") else ""))
         except (ValueError,RuntimeError,OSError,KeyError,TypeError) as exc:self._prompt("View chain check held: "+str(exc))
@@ -538,12 +681,20 @@ class PdfMeasurementPanel(ctk.CTkToplevel):
 
     def _save_source_region(self):
         try:
+            if getattr(self,"source_table_review",False):
+                if not self._table_project_current() or not self.source_region_receipt:
+                    raise ValueError("Active project or selected table changed.")
+                from src.application.services.ruled_table_source_review import save_table_review
+                fid=save_table_review(self.database,self.source_region_receipt)
+                self.source_region_save.configure(state="disabled")
+                self._prompt("Table source observation saved in Project Facts: "+fid+". No engineering certification.")
+                return
             if getattr(self,"source_view_review",False):
                 from src.application.services.drawing_view_review import save_review
                 fid=save_review(self.database,self.source_region_receipt)
             elif self.source_visual:
                 from src.application.services.pdf_visual_region_review import save_review
-                fid=save_review(self.database,self.source_region_receipt,self.visual_literal.get("1.0","end").strip())
+                fid=save_review(self.database,self.source_region_receipt,self.visual_literal.get("1.0","end").strip(),recovery_link=self.source_recovery_link)
             else:
                 from src.application.services.pdf_drawing_source_review import save_review
                 fid=save_review(self.database,self.source_region_receipt)

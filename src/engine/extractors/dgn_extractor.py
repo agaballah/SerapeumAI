@@ -30,7 +30,7 @@ class DGNExtractor(BaseExtractor):
 
     @property
     def version(self) -> str:
-        return "1.3.2"
+        return "1.3.3"
 
     @property
     def supported_extensions(self) -> List[str]:
@@ -77,8 +77,10 @@ class DGNExtractor(BaseExtractor):
                 parts.append(f"XREF links ({len(xrefs)}):")
                 for xref in xrefs[:50]:
                     parts.append(f"  - {xref}")
+            elif native_meta.get("v7_reference_source_count"):
+                parts.append(f"Native V7 source reference attachments ({native_meta['v7_reference_source_count']}): exact authored paths and transforms are review-only; external dependencies are not resolved or opened.")
             elif native_meta.get("raw_reference_attachment_record_count"):
-                parts.append("Native reference attachment records exist; external paths are not decoded.")
+                parts.append("Native V8 reference attachment records exist; external paths are not decoded.")
             else:
                 parts.append("No decoded XREF paths; reference coverage is review-only.")
 
@@ -112,10 +114,13 @@ class DGNExtractor(BaseExtractor):
                     "page_count": 1,
                     "char_count": len(summary_text),
                     "dgn_status": status,
-                    "xref_count": len(xrefs),
+                    "xref_count": native_meta.get("v7_reference_source_status_counts",{}).get("SOURCE_V7_REFERENCE_REVIEW_ONLY",len(xrefs)),
+                    "v7_reference_source_count":native_meta.get("v7_reference_source_count",0),
+                    "v7_reference_source_status_counts":native_meta.get("v7_reference_source_status_counts",{}),
+
                     "raw_reference_attachment_record_count":native_meta.get("raw_reference_attachment_record_count"),
                     "raw_reference_override_record_count":native_meta.get("raw_reference_override_record_count"),
-                    "xref_decode_status":"RAW_ATTACHMENTS_PRESENT_UNRESOLVED" if native_meta.get("raw_reference_attachment_record_count") else "REFERENCE_PATHS_NOT_QUALIFIED",
+                    "xref_decode_status":"V7_AUTHORED_SOURCE_REFERENCES_UNRESOLVED" if native_meta.get("v7_reference_source_count") else "RAW_ATTACHMENTS_PRESENT_UNRESOLVED" if native_meta.get("raw_reference_attachment_record_count") else "REFERENCE_PATHS_NOT_QUALIFIED",
                     "doc_id": doc_id,
                     "source_path": source_path,
                     "file_name": file_name,
@@ -143,7 +148,9 @@ class DGNExtractor(BaseExtractor):
                         if native_meta.get("source_spline_scalar_record_counts") else [])+
                        ([f"{native_meta['dimension_source_count']} type-33 dimension records retained; displayed dimension values not decoded."]
                         if native_meta.get("dimension_source_count") else [])+
-                       (["Native attachment/override records retained; external reference paths and transforms not qualified."]
+                       ([f"{native_meta['v7_reference_source_count']} V7 source attachment records retained; original named external dependencies and raw transform/clip fields review-only, actual referenced geometry not loaded or certified."]
+                        if native_meta.get("v7_reference_source_count") else [])+
+                       (["Native V8 attachment/override records retained; external reference paths and transforms not qualified."]
                         if native_meta.get("raw_reference_attachment_record_count") else [])+
                        ([f"{native_meta['dimension_linear_candidate_count']} linear source geometry candidates retained; scaling/axis observed, displayed text and overrides remain unqualified."] if native_meta.get("dimension_linear_candidate_count") else [])+
                        ([f"{native_meta['dimension_linear_3d_raw_frame_count']} bounded 3D linear dimension raw frames retained; point roles, rotation, displayed value and overrides remain unqualified."] if native_meta.get("dimension_linear_3d_raw_frame_count") else [])+

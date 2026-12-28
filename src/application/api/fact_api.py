@@ -130,9 +130,9 @@ class FactQueryAPI:
         """Get a single certified fact bundle by type and subject."""
         rows = self._query_certified_raw(
             f"SELECT * FROM facts WHERE fact_type=? AND subject_id=? "
-            f"AND status IN ({TRUSTED_FACT_STATUSES_SQL}) "
+            f"AND status IN ({TRUSTED_FACT_STATUSES_SQL}) AND NOT (status='VALIDATED' AND COALESCE(method_id,'')='document_builder.semantic_extract.v2') "
             + (self._current_document_fact_clause() if fact_type.startswith("document.") else self._current_source_fact_clause() if fact_type.startswith(("bim.","schedule.","project.assertion.")) else "")
-            + " ORDER BY created_at DESC LIMIT 1",
+            + self._qualified_text_source_clause() + " ORDER BY created_at DESC LIMIT 1",
             (fact_type, subject_id),
         )
         enriched = [self._enrich_with_lineage(r) for r in rows]
@@ -169,7 +169,7 @@ class FactQueryAPI:
             for req_type in requirements:
                 sql = (
                     f"SELECT 1 FROM facts WHERE fact_type=? AND subject_id=? "
-                    f"AND status IN ({TRUSTED_FACT_STATUSES_SQL})"
+                    f"AND status IN ({TRUSTED_FACT_STATUSES_SQL}) AND NOT (status='VALIDATED' AND COALESCE(method_id,'')='document_builder.semantic_extract.v2')"
                 )
                 params: tuple = (req_type, subj)
                 if project_id:
@@ -179,7 +179,7 @@ class FactQueryAPI:
                     sql += self._current_document_fact_clause()
                 elif req_type.startswith(("bim.","schedule.","project.assertion.")):
                     sql += self._current_source_fact_clause()
-                sql += " LIMIT 1"
+                sql += self._qualified_text_source_clause()+" LIMIT 1"
 
                 exists = self.db.execute(sql, params).fetchone()
                 if not exists:
@@ -204,13 +204,14 @@ class FactQueryAPI:
             sql = (
                 "SELECT fact_id, value_json, method_id, status, created_at "
                 "FROM facts WHERE fact_type=? AND subject_id=? "
-                f"AND status IN ({TRUSTED_FACT_STATUSES_SQL})"
+                f"AND status IN ({TRUSTED_FACT_STATUSES_SQL}) AND NOT (status='VALIDATED' AND COALESCE(method_id,'')='document_builder.semantic_extract.v2')"
             )
             params: tuple = (fact_type, subj)
             if project_id:
                 sql += " AND project_id=?"
                 params += (project_id,)
 
+            sql += self._qualified_text_source_clause()
             rows = self.db.execute(sql, params).fetchall()
             if len(rows) > 1:
                 values = [r[1] for r in rows]
@@ -474,7 +475,7 @@ class FactQueryAPI:
     ) -> List[Dict[str, Any]]:
         """Retrieve trusted facts without silently widening an explicit snapshot."""
         params: List[Any] = [fact_type]
-        sql = f"SELECT * FROM facts WHERE fact_type=? AND status IN ({TRUSTED_FACT_STATUSES_SQL})"
+        sql = f"SELECT * FROM facts WHERE fact_type=? AND status IN ({TRUSTED_FACT_STATUSES_SQL}) AND NOT (status='VALIDATED' AND COALESCE(method_id,'')='document_builder.semantic_extract.v2')"
         if project_id:
             sql += " AND project_id=?"
             params.append(project_id)
@@ -496,7 +497,7 @@ class FactQueryAPI:
                     logger.exception("Could not resolve document file-version scope")
                     return []
                 if versions:
-                    sql = f"SELECT * FROM facts WHERE fact_type=? AND status IN ({TRUSTED_FACT_STATUSES_SQL})"
+                    sql = f"SELECT * FROM facts WHERE fact_type=? AND status IN ({TRUSTED_FACT_STATUSES_SQL}) AND NOT (status='VALIDATED' AND COALESCE(method_id,'')='document_builder.semantic_extract.v2')"
                     params = [fact_type]
                     if project_id:
                         sql += " AND project_id=?"
@@ -514,8 +515,21 @@ class FactQueryAPI:
             sql += self._current_source_fact_clause()
         if str(fact_type).startswith("document."):
             sql += " AND method_id NOT IN ('document_builder_v1','document_builder.semantic_extract.v1')"
-        sql += f" ORDER BY created_at DESC LIMIT {limit}"
+        sql += self._qualified_text_source_clause()+f" ORDER BY created_at DESC LIMIT {limit}"
         return self._query_certified_raw(sql, tuple(params))
+
+    @staticmethod
+    def _qualified_text_source_clause() -> str:
+        # A prior human/independent decision remains recorded, but a current
+        # unqualified decoded text source cannot support trusted retrieval.
+        # Exact literal review remains a separate source-gated path.
+        return """ AND NOT EXISTS (
+          SELECT 1 FROM fact_inputs fi JOIN file_versions fv ON fv.file_version_id=fi.file_version_id
+          JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
+          WHERE fi.fact_id=facts.fact_id AND lower(fv.file_ext) IN ('.txt','.md','.log')
+          AND (er.status<>'SUCCESS' OR CASE WHEN json_valid(er.diagnostics_json) THEN json_extract(er.diagnostics_json,'$.structured_literal_source.encoding')='latin-1' ELSE 1 END
+            OR EXISTS(SELECT 1 FROM pdf_pages pg WHERE pg.file_version_id=fv.file_version_id AND instr(pg.text_content,char(0))>0))
+        )"""
 
     @staticmethod
     def _current_source_fact_clause() -> str:

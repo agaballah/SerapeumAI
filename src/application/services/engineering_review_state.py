@@ -26,6 +26,21 @@ def validate_current_work(db,global_db,project_id,query,work):
     inputs=work["inputs"]
     from src.application.services.method_execution_basis import verify as verify_method_execution
     verify_method_execution(db,global_db,project_id,envelope)
+    from src.application.services.procedure_catalog import verify_executable_method
+    verify_executable_method(envelope,terminal=work["state"]=="PROPOSED")
+    from src.application.services.task_interpretation import validate_drawing_scenario_receipt,validate_payment_scenario_receipt,validate_bid_chain_scenario_receipt,validate_programme_scenario_receipt,validate_site_scenario_receipt,validate_door_workgroup_scenario_receipt
+    from src.application.services.task_interpretation import validate_estimate_scenario_receipt
+    validate_estimate_scenario_receipt(envelope.get("task_interpretation"),work)
+    validate_drawing_scenario_receipt(db,envelope.get("task_interpretation"))
+    validate_payment_scenario_receipt(envelope.get("task_interpretation"))
+    validate_bid_chain_scenario_receipt(envelope.get("task_interpretation"),work)
+    validate_programme_scenario_receipt(envelope.get("task_interpretation"),work)
+    validate_site_scenario_receipt(envelope.get("task_interpretation"),work)
+    validate_door_workgroup_scenario_receipt(envelope.get("task_interpretation"),work)
+    from src.application.services.selected_source_workflow import validate_saved_selection
+    validate_saved_selection(db,project_id,envelope.get("task_interpretation"),work)
+    from src.application.services.inspector_selection_handoff import validate_saved as validate_inspector
+    validate_inspector(db,project_id,envelope.get("task_interpretation"),work)
     snapshot=(work.get("request_envelope") or {}).get("procedure_bindings")
     from src.application.services.procedure_catalog import review_binding_snapshot,verify_review_bindings
     if snapshot is not None:
@@ -33,6 +48,11 @@ def validate_current_work(db,global_db,project_id,query,work):
     elif any(review_binding_snapshot(db,project_id,journey).values()) or (work.get("request_envelope") or {}).get("method_authority")=="BOUND_REVIEW_ONLY":
         raise ValueError("Historical work did not record the full method/policy binding. Regenerate under current references.")
     if journey=="U03":
+        if envelope.get("intent")=="IFC_COMPLETE_SPACE_PROFILE_TAKEOFF_V1":
+            from src.application.services.ifc_space_takeoff_review import validate_saved
+            return validate_saved(db,project_id,work)
+        from src.application.services.door_workgroup_review import KIND as DOOR_KIND,validate_saved as validate_door
+        if envelope.get("intent")==DOOR_KIND:return validate_door(db,global_db,project_id,work)
         from src.application.services.earthwork_review_skill import RULE,validate_saved
         if envelope.get("intent")==RULE:return validate_saved(db,global_db,project_id,query,work)
         if envelope.get("intent")=="PDF_NATIVE_VIEW_DIMENSION_CHAIN":
@@ -63,7 +83,14 @@ def validate_current_work(db,global_db,project_id,query,work):
             raise ValueError("No current complete requirement comparison to export.")
         if work.get("reference_roles") and _review_method_role(procedure_status(db,global_db,project_id,"U01"))!=work["reference_roles"]["method"]:
             raise ValueError("Review method changed; run the review again before export.")
+        governing=(work.get("reference_roles") or {}).get("governing",{}).get("source",{})
+        if governing.get("governing_selection"):
+            from src.application.services.procedure_catalog import resolve_governing_clause
+            current=resolve_governing_clause(db,global_db,project_id,"U01",governing["governing_selection"])
+            if any(governing.get(k)!=v for k,v in current.items()):raise ValueError("Governing source selection changed; run the review again before export.")
     elif journey=="U02":
+        from src.application.services.tender_schedule_reconciliation import KIND as TENDER_KIND,validate_saved as validate_tender
+        if envelope.get("intent")==TENDER_KIND:return validate_tender(db,project_id,work)
         from src.application.services.structured_register_review import METHOD as STRUCTURED_METHOD,validate_saved as validate_structured
         if envelope.get("intent")==STRUCTURED_METHOD:return validate_structured(db,project_id,query,work)
         if envelope.get("intent")=="LINKED_EVIDENCE_REVIEW":
@@ -99,6 +126,10 @@ def validate_current_work(db,global_db,project_id,query,work):
                 raise ValueError("Saved explicit revision review scope or summary changed.")
             verify_revision_facts(db,project_id,query,result,inputs)
     elif journey=="U04":
+        from src.application.services.estimate_basis_review import METHOD as ESTIMATE_METHOD,validate_saved as validate_estimate
+        if envelope.get("intent")==ESTIMATE_METHOD:return validate_estimate(db,global_db,project_id,query,work)
+        from src.application.services.roadway_boq_review import KIND as ROADWAY_KIND,validate_saved as validate_roadway
+        if envelope.get("intent")==ROADWAY_KIND:return validate_roadway(db,project_id,work)
         from src.application.services.payment_basis_review import RULE as PAYMENT_RULE,validate_saved as validate_payment
         if envelope.get("intent")==PAYMENT_RULE:return validate_payment(db,global_db,project_id,query,work)
         from src.application.services.quantity_register_review import METHOD as REGISTER_METHOD,validate_saved as validate_register
@@ -116,12 +147,24 @@ def validate_current_work(db,global_db,project_id,query,work):
         from src.application.services.engineering_site_draft_workflow import validate_saved_site_draft
         validate_saved_site_draft(db,global_db,project_id,query,work)
     elif journey=="SCOPE":
+        if envelope.get("intent")=="IFC_MATERIAL_ASSIGNMENT_SOURCE_REGISTER_V1":
+            from src.application.services.ifc_material_review import validate_saved
+            return validate_saved(db,project_id,query,work)
+        if envelope.get("intent")=="IFC_DISTRIBUTION_AUTHORED_REGISTER_V1":
+            from src.application.services.ifc_distribution_review import validate_saved
+            return validate_saved(db,project_id,query,work)
+        if envelope.get("intent")=="COBIE_COMPONENT_DIRECT_TYPE_REVIEW_V1":
+            from src.application.services.cobie_component_review import validate_saved
+            return validate_saved(db,project_id,query,work)
         if envelope.get("intent") in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1"):
             from src.application.services.cobie_space_review import validate_saved
             return validate_saved(db,project_id,query,work)
         from src.application.services.engineering_scope_workflow import validate_saved_scope
         validate_saved_scope(db,project_id,work)
     elif journey=="U05":
+        if envelope.get("intent")=="XER_AUTHORED_SOURCE_INVENTORY_V1":
+            from src.application.services.xer_source_inventory import validate_saved
+            return validate_saved(db,project_id,query,work)
         if envelope.get("intent")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":
             from src.application.services.schedule_print_review import validate_saved
             return validate_saved(db,project_id,query,work)
@@ -149,6 +192,9 @@ def validate_current_work(db,global_db,project_id,query,work):
             screening=execute_selected_skill(db,global_db,project_id,source)
             if screening!=work["result"].get("selected_method_screening"):
                 raise ValueError("Selected schedule method screening changed.")
+            if work["result"].get("native_mspdi_fact_register") is not None:
+                if source[4]!="MSPDI_SOURCE" or source[5].get("native_mspdi_fact_register")!=work["result"]["native_mspdi_fact_register"]:
+                    raise ValueError("Native MSPDI source candidate register changed.")
             if work["result"].get("comparison_scope")=="CURRENT_NATIVE_RELATION_PRESENCE":
                 from src.application.services.engineering_schedule_workflow import native_relation_presence
                 if screening is not None or native_relation_presence(source)!=work["result"].get("native_relation_presence"):
@@ -161,9 +207,22 @@ def validate_current_work(db,global_db,project_id,query,work):
                     or work["result"].get("scope_limits")!=logic_limits(source,screening["observations"])):
                     raise ValueError("Saved logic review scope or summary changed.")
                 verify_logic_facts(db,project_id,query,inputs[0],screening["observations"])
+                if (envelope.get("task_interpretation") or {}).get("basis")=="MODEL_SELECTED_APPROVED_PROGRAMME_SCENARIO":
+                    from src.application.services.engineering_schedule_workflow import recorded_time_register
+                    if work["result"].get("recorded_time_register")!=recorded_time_register(source):
+                        raise ValueError("Recorded programme date/float/calendar register changed.")
+                    if (envelope.get("task_interpretation") or {}).get("scenario_id")=="PROGRAMME_CONTROLS":
+                        from src.application.services.programme_controls import controls
+                        if work["result"].get("programme_controls")!=controls(source):raise ValueError("Programme controls or calendar source changed.")
         else:
             prior,current=_versions(db,project_id,query)
-            issues=_compare(_read(db,prior),_read(db,current))
+            exact=(envelope.get("executable_procedure") or {}).get("id")=="U05_XER_REVISION_SOURCE_FIELDS_V1"
+            if exact:
+                from src.application.services.xer_revision_source_review import register,bind_source_quality
+                before,after=_read(db,prior,exact_xer_logic=True),_read(db,current,exact_xer_logic=True)
+                if bind_source_quality(db,prior,current,register(before,after))!=work["result"].get("native_revision_source_register"):raise ValueError("Current exact native revision fields or source line evidence changed.")
+                issues=_compare(before,after)
+            else:issues=_compare(_read(db,prior),_read(db,current))
         if issues!=work["result"]["issues"]:
             raise ValueError("Programme review evidence changed.")
     else:raise ValueError("This saved route is not qualified for dossier export.")
@@ -201,6 +260,12 @@ def explicit_draft_approval_hold(work):
     from src.application.services.drawing_quantity_inputs import WRITTEN_STATUSES
     if any((i.get("receipt") or {}).get("status") in WRITTEN_STATUSES for i in work.get("inputs",[])):
         return "Written dimension envelope is not measured net geometry or an approved quantity; approval held."
+    if intent=="ROADWAY_TENDER_BOQ_STATION_RECONCILIATION_V1":
+        return "Written design station quantity and issued register do not establish governing method, field measurement or payable accepted work."
+    if intent=="NATIVE_TENDER_SCHEDULE_RECONCILIATION":
+        return "Selected estimated tender items and issuer amendments do not establish actual measured quantities, governing contract or payment; approval held."
+    if intent=="PDF_NATIVE_DOOR_WORKGROUP_REVIEW":
+        return "Selected physical exterior door review and written nominal face area do not establish rough openings, net deductions or approved pay quantity."
     if intent=="AVERAGE_END_AREA_US_CY_REVIEW_V1":
         return "Unadjusted worksheet review does not establish final surveyed or payment quantities; approval held."
     if result.get("comparison_scope")=="CURRENT_NATIVE_RELATION_PRESENCE":
@@ -213,8 +278,16 @@ def explicit_draft_approval_hold(work):
         return "Candidate written dimension arithmetic is not an approved engineering determination or physical quantity."
     if intent=="RASTER_DIMENSION_CHAIN":
         return "Raster dimension chain draft has no certified physical unit or quantity; approval held."
-    if intent in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1"):
+    if intent in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1","COBIE_COMPONENT_DIRECT_TYPE_REVIEW_V1"):
         return "Source agreement does not establish as-built asset identity or operating acceptance; approval held."
+    if intent=="IFC_COMPLETE_SPACE_PROFILE_TAKEOFF_V1":
+        return "Measured model profile areas are geometric draft only; GSA/COBie equivalence, actual finish or payable quantity and engineer approval held."
+    if intent=="XER_AUTHORED_SOURCE_INVENTORY_V1":
+        return "Authored schedule source inventory is not a calculated programme, adopted cost or engineering approval; approval held."
+    if intent=="IFC_MATERIAL_ASSIGNMENT_SOURCE_REGISTER_V1":
+        return "Authored material assignment source review is not effective material, measured quantity or engineering approval; approval held."
+    if intent=="IFC_DISTRIBUTION_AUTHORED_REGISTER_V1":
+        return "Authored distribution register is not verified installed topology, design performance or compliance; approval held."
     if intent=="NATIVE_PROPOSAL_MEASUREMENT_PAYMENT_REVIEW_V1":
         return "Issued tender quantities and selected payment basis do not establish actual accepted work or payable quantity; approval held."
     if intent=="IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1":

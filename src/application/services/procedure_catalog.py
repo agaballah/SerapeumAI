@@ -87,7 +87,10 @@ def _contract(target,context=None):
 
 
 def allowed_types(target):
-    if target in POLICY_TARGETS: return {target}
+    if target == "ETHICS": return {"ETHICS"}
+    # Explicit reviewer selection of an exact procedural clause, not automatic
+    # governing adoption. resolve_clause/adopt still bind source and context.
+    if target == "PRACTICE": return {"PRACTICE","MANUAL","TECHNIQUE","STANDARD"}
     _contract(target)
     return {"PRACTICE","TECHNIQUE","MANUAL","STANDARD","CODE"}
 
@@ -132,17 +135,67 @@ def resolve_clause(db,global_db,project_id,target,standard_id,locator):
             "excerpt":text,"quality":clause.get("quality"),"authority":"ENGINEER_SELECTED_SOURCE_REVIEW_ONLY"}
 
 
+GOVERNING_NOT_SELECTED={"state":"HOLD_NOT_SELECTED","authority":"NO_GOVERNING_REFERENCE","holds":["No explicit applicable governing reference selected; method-only provisional review."]}
+
+
+def resolve_governing_clause(db,global_db,project_id,target,choice):
+    """The governing role is never implied by method choice or a model proposal.
+
+    The stored UI selection binds the engineer's exact context and reason to
+    the source identity. Direct explicit review inputs remain source review
+    only, not statutory or contractual adoption. Historical bare UI choices
+    are marked invalid on capture and must be selected again.
+    """
+    if not isinstance(choice,dict) or choice.get("_invalid") or not choice.get("standard_id") or not choice.get("path"):
+        raise ValueError("Missing explicit governing reference or stale selection")
+    context=get_engineering_context(db,project_id)
+    if not validate_current_context(context): raise ValueError("Current engineering context required for governing selection")
+    source=resolve_clause(db,global_db,project_id,target,choice["standard_id"],choice["path"])
+    meta=json.loads(global_db.get_standard(source["standard_id"])["meta"])
+    from src.reference_service.approved_reference_catalog import SHA as NIST_SHA
+    provenance=meta.get("reference_provenance") or {}
+    if source["source_sha256"]==NIST_SHA or "consultative" in str(provenance.get("applicability","")).casefold():
+        raise ValueError("Consultative reference only; not an applicable governing requirement")
+    if source["source_sha256"]=="b368087be2bf5628edcb0926110fa59ac1fec1b96be0574b5ceeb822d0413fc7":
+        raise ValueError("INDOT technique selected for consultation only; no governing applicability established")
+    if choice.get("binding_version") is not None:
+        if (choice.get("binding_version")!=1 or choice.get("project_id")!=project_id or choice.get("context")!=context
+                or choice.get("source")!=source or not str(choice.get("reason","")).strip()):
+            raise ValueError("Governing selection context, source edition/locator or explicit reason changed; select again")
+        if ReferenceManager(db).get_governing_reference(project_id)!=choice:
+            raise ValueError("Governing selection superseded or cleared; select again")
+        return {**source,"governing_selection":choice}
+    return source
+
+
+def revalidate_governing_source(db,global_db,project_id,target,source):
+    if source.get("state")=="HOLD_NOT_SELECTED":return source
+    choice=source.get("governing_selection") or {"standard_id":source["standard_id"],"path":source["locator"]}
+    return resolve_governing_clause(db,global_db,project_id,target,choice)
+
+
+def governing_selection(db,global_db,project_id,standard_id,path,*,reason,confirmed=False):
+    if confirmed is not True or not str(reason or "").strip() or len(str(reason))>1000:
+        raise ValueError("Explicit engineer confirmation and governing applicability reason required")
+    context=get_engineering_context(db,project_id)
+    selection={"standard_id":int(standard_id),"path":str(path)}
+    source=resolve_governing_clause(db,global_db,project_id,"U03",selection)
+    return {**selection,"binding_version":1,"project_id":project_id,"context":context,"source":source,"reason":str(reason).strip()}
+
+
 def resolve_reference_roles(db, global_db, project_id, *, governing_reference, method_reference,
                             target="U03", allow_same_source=False):
-    """Resolve explicit governing and method roles independently."""
-    resolved={}
-    for role, ref in (("governing", governing_reference), ("method", method_reference)):
-        if not isinstance(ref, dict) or not ref.get("standard_id") or not ref.get("path"):
-            raise ValueError(f"Missing explicit {role} reference role")
-        resolved[role]=resolve_clause(db,global_db,project_id,target,ref["standard_id"],ref["path"])
-    if not allow_same_source and (resolved["governing"]["standard_id"],resolved["governing"]["locator"]) == (resolved["method"]["standard_id"],resolved["method"]["locator"]):
+    """Resolve distinct method and governing roles. Legacy implicit-same calls
+    indicate method-only review and never manufacture governing authority."""
+    if not isinstance(method_reference,dict) or not method_reference.get("standard_id") or not method_reference.get("path"):
+        raise ValueError("Missing explicit method reference role")
+    method=resolve_clause(db,global_db,project_id,target,method_reference["standard_id"],method_reference["path"])
+    if allow_same_source and (governing_reference is None or governing_reference==method_reference):
+        return {"governing":dict(GOVERNING_NOT_SELECTED),"method":method}
+    governing=resolve_governing_clause(db,global_db,project_id,target,governing_reference)
+    if (governing["standard_id"],governing["locator"])==(method["standard_id"],method["locator"]) and not governing_reference.get("binding_version"):
         raise ValueError("Governing and method roles require separate explicit establishment")
-    return resolved
+    return {"governing":governing,"method":method}
 
 
 def _decode(row):
@@ -218,3 +271,134 @@ def status(db,global_db,project_id,target,*,include_policies=True):
                 holds.append("Professional "+policy.lower()+" source is not current")
     return {"target":target,"contract":spec,"binding":record,"state":"HOLD" if holds else "BOUND_REVIEW_ONLY",
             "holds":holds,"can_certify":False}
+
+
+# The minimum qualified implementations are specific deterministic workflows,
+# not arbitrary method strings or authority granted by a model.
+EXECUTABLE_METHODS={
+    ("U01","EXPLICIT_WRITTEN_LIMIT_REVIEW_V1"): {
+        "id":"U01_WRITTEN_LIMIT_V1","descriptor_key":"algorithm","descriptor_value":"EXPLICIT_WRITTEN_LIMIT_REVIEW_V1",
+        "source_roles":["Exact current project written criterion","Explicit selected governing bound, separate selected technique; professional adoption not inferred"],
+        "inputs":["Same expressly confirmed criterion/basis","Unique original excerpt, units and direction"],
+        "steps":["Verify original excerpts and selected method/revision","Normalize both dimensional values","Subtract independently","Hold physical applicability/compliance"],
+        "units":"Exact selected unit and common dimensional base; rounded alternate unit held",
+        "tools":["unit_conversion.local","calculator.local"],"max_calls":3,"order":"TWO_CONVERSIONS_SUBTRACT",
+        "checks":["exact source and reference original excerpts","independent conversion and arithmetic"],"scope":"Written numerical comparison, not physical compliance"},
+    ("U02","BID_ADDENDUM_IMPACT"): {
+        "id":"U02_ISSUER_BOQ_REPLACEMENT_V1","descriptor_key":"algorithm","descriptor_value":"Exact current native bid row and explicit issuer replacement review",
+        "source_roles":["Exact current issuer addendum and identified prior source, explicit replacement wording","Project issue rule only; no inferred general contract hierarchy"],
+        "inputs":["Exact named items, prior/current documents and explicit issuer instructions","Current source quantities and units"],
+        "steps":["Check each issuer and original issue identity","Keep original and replacement rows separately","Compare compatible units only","Independently calculate same-unit difference","Expose contradictions and holds"],
+        "units":"Exact source units only; incomparable units held",
+        "tools":["calculator.local"],"max_calls":25,"order":"SUBTRACT_ONLY_OPTIONAL",
+        "checks":["native bid row/current version and issuer relationship","same-unit arithmetic"],"scope":"Observed issue-chain review, not contract/payment adoption"},
+    ("U03","AVERAGE_END_AREA_US_CY_REVIEW_V1"): {
+        "id":"U03_AVERAGE_END_AREA_V1","descriptor_key":"skill_id","descriptor_value":"AVERAGE_END_AREA_US_CY_REVIEW_V1",
+        "source_roles":["Selected INDOT earthwork technique exact PDF p44","Separate selected WisDOT worksheet convention exact PDF p20; no statutory authority"],
+        "inputs":["Explicit source workbook station rows, positive intervals and authored cut/fill area cells","Exact rounded formula and saved value"],
+        "steps":["Verify workbook cells, headers and selected controlling convention","Check station differences","Apply average end area to ft² and ft /27","Compare per-increment rounding to saved values","Hold adjusted and payable quantities"],
+        "units":"ft², ft, yd³; nearest whole yd³ per increment",
+        "tools":["calculator.local"],"max_calls":140,"order":"AEA_CALCULATOR",
+        "checks":["original_and_project_register_cells","independent_recalculation_vs_saved_values"],"scope":"Unadjusted selected average-end-area quantities"},
+    ("U04","NATIVE_PROPOSAL_MEASUREMENT_PAYMENT_REVIEW_V1"): {
+        "id":"U04_PROPOSAL_PAYMENT_BASIS_V1","descriptor_key":"skill_id","descriptor_value":"NATIVE_PROPOSAL_MEASUREMENT_PAYMENT_REVIEW_V1",
+        "source_roles":["Exact issued project proposal and project payment clause","Selected NCDOT 2012 exact supported measurement/payment article; project applicability separately held"],
+        "inputs":["Unique proposal item/code/source cells","Matching unit and exact project/specification clause"],
+        "steps":["Bind exact original proposal and project clause","Select exact published article","Check stated payment unit","Normalize LF to m only where applicable","Hold actual payable quantity"],
+        "units":"Original LF/EA; exact LF→m when selected",
+        "tools":["unit_conversion.local"],"max_calls":1,"order":"CONVERSION_ONLY_OPTIONAL",
+        "checks":["Positioned original cells, exact project clause, selected published article and unit"],"scope":"Recorded tender quantity/payment basis review, not payment"},
+    ("U03","IFC_COMPLETE_SPACE_PROFILE_TAKEOFF_V1"): {
+        "id":"U03_IFC_SPACE_PROFILE_AREA_V1","descriptor_key":"skill_id","descriptor_value":"IFC_COMPLETE_SPACE_PROFILE_TAKEOFF_V1",
+        "source_roles":["Exact current authored IFC2X3 swept space profiles and separate recorded COBie areas","No governing measurement or payment authority inferred"],
+        "inputs":["Complete current IFC space population; valid authored vertical closed swept profiles and SI units","Exact COBie Space row inventory and unique GUID joins"],
+        "steps":["Verify exact original source and immutable raw receipts","Compute straight polygon and circular analytic area with explicit inner voids","Independently check validity and compare profile arithmetic","Retain separate literal GSA and COBie observations and unresolved authority"],
+        "units":"m² source projected profile geometry; no workbook unit or net/gross equivalence inferred",
+        "tools":[],"max_calls":0,"order":"NO_CALCULATOR",
+        "checks":["whole current native profile and worksheet source receipts","closed profile analytic arithmetic and independent polygon check with explicit holds"],"scope":"Complete selected model draft geometric space profiles, not payable quantity"},
+    ("U04","TXDOT_RECORDED_ENGINEER_ESTIMATE_V1"): {
+        "id":"U04_RECORDED_ESTIMATE_V1","descriptor_key":"skill_id","descriptor_value":"TXDOT_RECORDED_ENGINEER_ESTIMATE_V1",
+        "source_roles":["Exact published EE CSV same project/item/quantity/unit/rate and sealed estimate","Selected TxDOT October 2024 PS&E §§5.1/5.4 physical pp69,80,82; no transfer to another project"],
+        "inputs":["Complete single current source project register, exact matching unit-rate field, explicitly confirmed currency","No alternate/A+B/force account; exact published totals"],
+        "steps":["Verify whole CSV and selected source method","Check unique complete item sequence, source and unit/rate identity","Multiply each quantity by unit rate; round nearest cent","Sum line extensions and compare published total","Hold allowances/rate adoption/authority"],
+        "units":"Exact source unit and supplied USD confirmation, nearest cent HALF_UP, no FX",
+        "tools":["calculator.local"],"max_calls":201,"order":"MULTIPLY_ROWS_THEN_SUM",
+        "checks":["exact original quantity/identity/unit and same item rate","independent line extensions and recorded sealed total"],"scope":"Recorded source-backed estimate check only, not new rate or commercial approval"},
+    ("U05","SCHEDULE_REVISION_COMPARISON"): {
+        "id":"U05_XER_REVISION_SOURCE_FIELDS_V1","descriptor_key":"algorithm","descriptor_value":"EXACT_XER_REVISION_SOURCE_FIELDS_V1",
+        "source_roles":["Exact prior/current versioned native XER originals of same logical source","Distinct recorded project identity and lag-calendar option; project authority not inferred"],
+        "inputs":["Identified prior/current archived original hashes and native project/activity/relationship/calendar/source rows","Exact native raw field-presence and source line evidence"],
+        "steps":["Verify current and archived exact versions and native identity","Reconcile independently retained native raw rows with original","Compare source fields using authored identity, preserve blank vs absent","Record source differences and explicitly held relation identity or schedule interpretation","Re-execute same exact source register before review draft"],
+        "units":"Authored native dates, hours, lag/calendar basis and literal fields only; no recalculated scheduling",
+        "tools":[],"max_calls":0,"order":"NO_CALCULATOR",
+        "checks":["exact source and activity identity","exact native XER prior/current field and source-line register re-executed"],"scope":"Bounded source revision register; not CPM, progress or contractual authority"},
+    ("U05","SCHEDULE_CURRENT_REVIEW"): {
+        "id":"U05_GAO_NATIVE_LOGIC_V1","descriptor_key":"algorithm","descriptor_value":"GAO_16_89G_BP2_LOGIC_REVIEW_V1",
+        "source_roles":["Exact native MSPDI or XER project/task/edge/calendar source","Selected GAO-16-89G December 2015 BP2 exact PDF physical page61 consultation checklist"],
+        "inputs":["Current native project identity and selected exact GAO method; authored status/calendar/constraint records"],
+        "steps":["Verify native original and each activity/relationship ID","Apply exact recorded logic presence screen","Separate authored calendars/status/constraints and held scope","No calculated float, critical path, delay or approval"],
+        "units":"Authored date/duration/lag formats retained; no new time arithmetic",
+        "tools":[],"max_calls":0,"order":"NO_CALCULATOR",
+        "checks":["exact source and activity identity","exact native dependency source and selected GAO checklist re-executed"],"scope":"Recorded programme logic and controls, no computed CPM"},
+}
+
+def executable_method(journey,intent,descriptor,context,allowed_tools,max_calls):
+    spec=EXECUTABLE_METHODS.get((journey,intent))
+    if spec is None:return None
+    if not isinstance(descriptor,dict) or descriptor.get(spec["descriptor_key"])!=spec["descriptor_value"]:
+        # Native schedule generic current review is permissible but explicitly
+        # not the GAO-method-qualified procedure.
+        if journey=="U05":return None
+        raise ValueError("Selected bounded implementation does not match the versioned procedure.")
+    if sorted(allowed_tools)!=sorted(spec["tools"]) or max_calls!=spec["max_calls"]:
+        raise ValueError("Selected implementation tool scope differs from the versioned procedure.")
+    if not validate_current_context(context):raise ValueError("Current role/stage/discipline required.")
+    stages={"U02_ISSUER_BOQ_REPLACEMENT_V1":LEGACY_STAGES,
+            "U03_AVERAGE_END_AREA_V1":LEGACY_STAGES,
+            "U04_PROPOSAL_PAYMENT_BASIS_V1":("TENDER","CONSTRUCTION"),
+            "U04_RECORDED_ESTIMATE_V1":("TENDER","DESIGN")}.get(spec["id"],STAGES)
+    roles=LEGACY_ROLES if "OPERATIONS_MAINTENANCE" not in stages else ROLES
+    if context["stage"] not in stages or context["role"] not in roles:
+        raise ValueError("Selected bounded procedure is outside this role/stage scope; no method authority assumed.")
+    value={"schema":"bounded-executable-procedure/v1","journey":journey,"intent":intent,"version":"1.0","descriptor":descriptor,
+           "context":context,"applicable_stages":list(stages),"eligible_roles":list(roles),**spec,"authority":"BOUNDED_EXECUTABLE_METHOD_REVIEW_ONLY","can_govern_truth":False}
+    return {**value,"contract_sha256":_sha(value)}
+
+def verify_executable_method(envelope,*,terminal=False):
+    recorded=envelope.get("executable_procedure")
+    if recorded is None:
+        if envelope.get("contract_version")==3 and envelope.get("method") is not None:
+            spec=EXECUTABLE_METHODS.get((envelope.get("journey"),envelope.get("intent")))
+            if spec and (envelope["journey"]!="U05" or envelope["method"].get(spec["descriptor_key"])==spec["descriptor_value"]):
+                raise ValueError("Required executable procedure identity is missing.")
+            if envelope.get("method_qualification")!="OTHER_SOURCE_REVIEW_NO_MINIMUM_METHOD_CLAIM":
+                raise ValueError("Method qualification disposition missing.")
+        return
+    if envelope.get("contract_version")==3 and envelope.get("method_qualification")!="BOUNDED_EXECUTABLE_METHOD_REVIEW_ONLY":
+        raise ValueError("Executable method qualification disposition changed.")
+    current=executable_method(envelope["journey"],envelope["intent"],envelope["method"],envelope["context"],recorded["tools"],recorded["max_calls"])
+    if recorded!=current:raise ValueError("Versioned executable procedure changed; regenerate.")
+    inputs=envelope.get("evidence_plan",[])
+    if any(t["stage"]=="EVIDENCE_BOUND" for t in envelope["transitions"]) and not inputs:
+        raise ValueError("Exact current source evidence required by the executable procedure.")
+    attempts=envelope.get("attempts",[])
+    if len(attempts)>recorded["max_calls"] or any(a["tool_id"] not in recorded["tools"] for a in attempts):
+        raise ValueError("Tool attempts outside executable method scope.")
+    tools=[a["tool_id"] for a in attempts];ops=[a.get("arguments",{}).get("operation") for a in attempts]
+    order=recorded["order"]
+    if order=="TWO_CONVERSIONS_SUBTRACT" and (tools!=["unit_conversion.local","unit_conversion.local","calculator.local"][:len(tools)] or (len(tools)==3 and ops[2]!="subtract")):
+        raise ValueError("Wrong ordered written-limit tool sequence.")
+    if order=="SUBTRACT_ONLY_OPTIONAL" and any(x!="subtract" for x in ops):raise ValueError("Issuer comparison only allows same-unit subtraction.")
+    if order=="AEA_CALCULATOR":
+        pattern=("subtract","average","multiply","divide","average","multiply","divide")
+        if any(op!=pattern[i%len(pattern)] for i,op in enumerate(ops)):
+            raise ValueError("Average-end-area must use ordered station difference and cut/fill average, product, conversion.")
+    if order=="MULTIPLY_ROWS_THEN_SUM" and (any(op!="multiply" for op in ops[:-1]) or (ops and ops[-1] not in ("multiply","sum"))):
+        raise ValueError("Estimate procedure requires item extensions then subtotal.")
+    if terminal:
+        if order=="TWO_CONVERSIONS_SUBTRACT" and len(tools)!=3:raise ValueError("Incomplete written-limit tool sequence.")
+        if order=="AEA_CALCULATOR" and (not ops or len(ops)%7):raise ValueError("Incomplete average-end-area interval sequence.")
+        if order=="MULTIPLY_ROWS_THEN_SUM" and (len(tools)<2 or ops[-1]!="sum"):raise ValueError("Incomplete estimate extension and subtotal sequence.")
+        if any(a["status"]!="SUCCEEDED" for a in attempts):raise ValueError("Executable procedure has unsuccessful tool attempts.")
+        passed={x.get("check") for x in envelope.get("checks",[]) if x.get("status")=="PASS"}
+        if not set(recorded["checks"])<=passed:raise ValueError("Required independent executable-procedure checks are incomplete.")

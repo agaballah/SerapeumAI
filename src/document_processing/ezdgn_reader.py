@@ -892,12 +892,24 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                 if settings is not None and getattr(settings,"dimension",None)!=v7_dim:
                     v7_dim=None
                 vertex_counts=Counter()
+                reference_counts=Counter()
+                reference_preview=[]
+                from src.document_processing.dgn_v7_reference_source import observe_record
                 def enriched(value,record):
                     data=_json_native(value)
                     observation=_v7_source_vertices(record,v7_dim)
                     if observation is not None:
                         data["v7_source_vertex_observation"]=observation
                         vertex_counts[observation["status"]]+=1
+                    reference=observe_record(record)
+                    if reference is not None:
+                        data["v7_reference_attachment_observation"]=reference
+                        reference_counts[reference["status"]]+=1
+                        if len(reference_preview)<25:
+                            reference_preview.append({"record_index":record.index,"record_offset":record.offset,
+                                                      "status":reference["status"],"file":reference.get("fields",{}).get("file"),
+                                                      "file_number":reference.get("fields",{}).get("file_number"),
+                                                      "dependency_status":reference["dependency_status"]})
                     return data
                 for i,entity in enumerate(all_known):
                     add("dgn_native_entity",getattr(entity,"index",i),enriched(entity,entity.record))
@@ -910,6 +922,10 @@ def read_dgn(path: str, *, max_file_size: int = 256 * 1024 * 1024, include_recor
                               v7_unprojected_raw_record_count=len(omitted),
                               v7_unprojected_raw_type_counts=dict(Counter(str(r.element_type) for r in omitted)),
                               v7_source_vertex_status_counts=dict(vertex_counts),
+                              v7_reference_source_status_counts=dict(reference_counts),
+                              v7_reference_source_count=sum(reference_counts.values()),
+                              v7_reference_source_preview=reference_preview,
+
                               v7_declared_framing_hold_count=sum((r.words_to_follow+2)*2!=len(r.raw_view) for r in drawing.raw_scan.records))
                 if settings is not None:
                     add("dgn_native_design_settings",0,settings)

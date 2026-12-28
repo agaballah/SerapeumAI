@@ -344,17 +344,12 @@ def run_quantity_workflow(db,global_db,llm,project_id,query,*,governing_referenc
                     method_reference={"standard_id":bound["standard_id"],"path":bound["locator"]},
                     allow_same_source=not explicit_governing)
             except ValueError as exc:
-                try:
-                    governing_resolved=resolve_clause(db,global_db,project_id,"U03",gov_ref["standard_id"],gov_ref["path"])
-                    governing_status={"state":"BOUND_REVIEW_ONLY","source":governing_resolved}
-                    reference_roles={"governing":governing_status,
-                                     "method":{"state":"HOLD","holds":[str(exc)],"source":bound}}
-                except (ValueError,KeyError):
-                    governing_status={"state":"HOLD","holds":[str(exc)]}
-                    reference_roles={"governing":{"state":"HOLD","holds":[str(exc)]},
-                                     "method":{"state":method_status.get("state"),"source":bound}}
+                governing_status={"state":"HOLD","holds":[str(exc)]}
+                reference_roles={"governing":governing_status,
+                                 "method":{"state":method_status.get("state"),"source":bound}}
         else:
-            reference_roles={"governing":{"state":"SELECTED","source":selected_ref},"method":{"state":"MISSING"}}
+            from src.application.services.procedure_catalog import GOVERNING_NOT_SELECTED
+            reference_roles={"governing":dict(GOVERNING_NOT_SELECTED),"method":{"state":"MISSING"}}
             if explicit_governing:
                 governing_status={"state":"HOLD","holds":["Explicit governing reference requires a saved method binding."]}
                 reference_roles["governing"]={"state":"HOLD","holds":governing_status["holds"]}
@@ -472,8 +467,10 @@ def validate_saved_quantity(db,global_db,project_id,work,query):
         roles=work["reference_roles"]
         for role in ("governing","method"):
             saved=roles[role]
-            if resolve_clause(db,global_db,project_id,"U03",saved["standard_id"],saved["locator"])!=saved:
-                raise ValueError("Drawing reference role changed.")
+            if role=="governing" and saved.get("state")=="HOLD_NOT_SELECTED":continue
+            from src.application.services.procedure_catalog import revalidate_governing_source
+            actual=revalidate_governing_source(db,global_db,project_id,"U03",saved) if role=="governing" else resolve_clause(db,global_db,project_id,"U03",saved["standard_id"],saved["locator"])
+            if actual!=saved:raise ValueError("Drawing reference role changed.")
         product=Decimal("1")
         for item in work["inputs"]:
             value,unit=revalidate_input(db,project_id,item)
@@ -535,8 +532,9 @@ def validate_saved_quantity(db,global_db,project_id,work,query):
     # exact selected clause, even when not reproduced in the primary reference.
     for role,value in (work.get("reference_roles") or {}).items():
         if isinstance(value,dict) and value.get("standard_id") and value.get("locator"):
-            if resolve_clause(db,global_db,project_id,"U03",value["standard_id"],value["locator"])!=value:
-                raise ValueError("Selected "+role+" reference changed.")
+            from src.application.services.procedure_catalog import revalidate_governing_source
+            actual=revalidate_governing_source(db,global_db,project_id,"U03",value) if role=="governing" else resolve_clause(db,global_db,project_id,"U03",value["standard_id"],value["locator"])
+            if actual!=value:raise ValueError("Selected "+role+" reference changed.")
     return True
 
 

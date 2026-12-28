@@ -35,6 +35,16 @@ def read_page(db,vid,page):
             if size>MAX_PAGE_BYTES or len(items)>MAX_PAGE_ROWS:return hold("OPERAND_STORAGE_BUDGET")
         if len(items)!=m["records"] or sum(v.get("kind")=="text_show" for v in items)!=m["text_show_operations"] or size!=m["encoded_bytes"] or digest(hashes)!=m["chunk_set_sha256"]:
             return hold("OPERAND_MANIFEST_INTEGRITY_FAILED")
+        if "authored_clip_status" in m:
+            if (sum(v.get("kind")=="authored_clip" for v in items)!=m.get("authored_clip_count") or
+                sum(v.get("kind")=="authored_form_bbox" for v in items)!=m.get("authored_form_bbox_count")):
+                return hold("AUTHORED_CLIP_MANIFEST_INTEGRITY_FAILED")
+        if "authored_table_mark_status" in m:
+            marks=[v for v in items if v.get("kind")=="authored_table_mark"]
+            text_ids={(tuple(v["scope"]),v["operation_index"],v["operator"]) for v in items if v.get("kind")=="text_show"}
+            if (len(marks)!=m.get("authored_table_mark_count") or
+                any((tuple(loc["scope"]),loc["operation_index"],loc["operator"]) not in text_ids for mark in marks for loc in mark["text_show_locations"])):
+                return hold("AUTHORED_TABLE_MARK_MANIFEST_INTEGRITY_FAILED")
         return {"status":m["status"],"use":"SOURCE_REVIEW_ONLY","manifest":m,"records":items}
     except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError,sqlite3.Error):
         return hold("OPERAND_SOURCE_UNAVAILABLE")

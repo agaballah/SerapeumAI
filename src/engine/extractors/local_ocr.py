@@ -153,6 +153,11 @@ def recognize_evidence(image, lang):
         # One hidden OCR invocation for text and regions. Avoid the unhidden
         # get_tesseract_version probe inside image_to_data and a second full OCR.
         text, tsv = _recognize_text_and_regions(image, lang, timeout=60)
+    except subprocess.TimeoutExpired as exc:
+        # A second full-page attempt after a timeout can discard the entire
+        # reader result. Return the explicit source-region hold instead.
+        coverage.update({"status":"REGIONS_UNAVAILABLE","reason":"PRIMARY_OCR_TIME_BUDGET"})
+        return "",coverage
     except Exception as exc:
         text=recognize(image,lang)
         coverage.update({"status":"REGIONS_UNAVAILABLE","reason":str(exc)[:200]})

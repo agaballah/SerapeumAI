@@ -214,7 +214,7 @@ class UniversalPdfExtractor(BaseExtractor):
         
     @property
     def version(self) -> str:
-        return "1.1.0"
+        return "1.1.5"
         
     @property
     def supported_extensions(self) -> List[str]:
@@ -268,6 +268,8 @@ class UniversalPdfExtractor(BaseExtractor):
             native_text_holds=[]
             authored_text_count=0
             authored_text_holds=[]
+            authored_clip_holds=[]
+            viewport_source_holds=[]
             from src.engine.extractors.pdf_source_text_operands import MAX_DOCUMENT_BYTES as AUTHORED_TEXT_BUDGET
             authored_text_budget=AUTHORED_TEXT_BUDGET
             raw_vector_budget = 0
@@ -292,6 +294,23 @@ class UniversalPdfExtractor(BaseExtractor):
                 "combined": 0,
             }
             pdf_document_metadata = self._extract_document_metadata(reader, doc)
+            ocg_source=None;ocg_groups=None;ocg_holds=[]
+            table_source=None
+            table_marks={}
+            table_holds=[]
+            if self._page_backend=="pdfium":
+                from src.engine.extractors.pdf_tagged_table_source import capture_document,requested_marks
+                table_source=capture_document(reader,source_sha,(context or {}).get("run_id"))
+                table_marks=requested_marks(table_source)
+                from src.engine.extractors.pdf_optional_content_source import capture_document as capture_layers,group_refs
+                ocg_source=capture_layers(reader,source_sha,(context or {}).get("run_id"))
+                ocg_groups=group_refs(ocg_source)
+                if ocg_source["status"] in ("HOLD","PARTIAL_SOURCE_HOLD"):
+                    ocg_holds.append({"page":1,"reason":ocg_source.get("reason") or "; ".join(ocg_source.get("holds",[]))})
+
+                if table_source["status"] in ("HOLD","PARTIAL_SOURCE_HOLD"):
+                    table_holds.append({"page":1,"reason":table_source.get("reason") or "; ".join(table_source.get("holds",[]))})
+
             
             # Phase 1.1 Structural PDF Metadata Router
             update_stage("ROUTING_EXTRACTION", f"Processing {len(reader.pages)} pages dynamically")
@@ -417,8 +436,9 @@ class UniversalPdfExtractor(BaseExtractor):
                         numeric = ocr_regions.pop("_numeric_glyph_candidate", None)
                         localized = ocr_regions.pop("_localized_scan_candidate", None)
                         render = ocr_regions.pop("_independent_render", None)
-                        if candidate is not None and render is not None:
+                        if render is not None:
                             independent_render = {**render,"source_sha256":source_sha,"physical_page_no":i+1,"pdf_page_backend":self._page_backend}
+                        if candidate is not None and render is not None:
                             independent_page = {"status":"OCR_CANDIDATES_UNVERIFIED","coordinate_space":"rendered_page_pixels_top_left",
                                                 "width":render["width"],"height":render["height"],"baseline_unchanged":True,"passes":[candidate]}
                         if sparse is not None:
@@ -525,16 +545,28 @@ class UniversalPdfExtractor(BaseExtractor):
                         native_text_holds.append({"page":i+1,"reason":raw_text_manifest["reason"]})
                     elif raw_text_manifest.get("unresolved_native_characters"):
                         native_text_holds.append({"page":i+1,"reason":"Native Unicode/position mapping incomplete; exact observations retained for source review"})
+                    from src.engine.extractors.pdfium_text_evidence import mode_scope
+                    if raw_text_manifest.get("status")=="NATIVE_TEXT_CAPTURED" and mode_scope(raw_text_manifest):
+                        native_text_holds.append({"page":i+1,"reason":"Native text includes non-painted or unresolved render commands; exact source layer retained for review."})
+                        if page_quality[i]=="NATIVE":page_quality[i]="NATIVE_RENDER_MODE_UNVERIFIED"
                     # Preserve authored encoded operands independently of the
                     # PDFium glyph projection (including repeated paints/RTL
                     # forms); no automatic semantic or visual normalization.
                     from src.engine.extractors.pdf_source_text_operands import capture_page_operands
                     authored_text_manifest,authored_records,authored_bytes=capture_page_operands(
-                        p_pypdf,source_sha,i+1,(context or {}).get("run_id"),raw_vector_ordinal,authored_text_budget)
+                        p_pypdf,source_sha,i+1,(context or {}).get("run_id"),raw_vector_ordinal,authored_text_budget,table_marks.get(i+1),ocg_groups)
                     raw_vector_ordinal+=len(authored_records)
                     authored_text_count+=len(authored_records)
                     authored_text_budget-=authored_bytes
                     records.extend(authored_records)
+                    if i+1 in table_marks and authored_text_manifest.get("authored_table_mark_status")!="CAPTURED":
+                        table_holds.append({"page":i+1,"reason":"; ".join(authored_text_manifest.get("authored_table_mark_holds",[])) or authored_text_manifest.get("reason") or "Authored table mark source unavailable"})
+                    if ocg_source is not None and ocg_source["status"]!="NOT_DECLARED" and authored_text_manifest.get("authored_ocg_status")!="CAPTURED":
+                        ocg_holds.append({"page":i+1,"reason":"; ".join(authored_text_manifest.get("authored_ocg_holds",[])) or authored_text_manifest.get("reason") or "Authored layer membership unavailable"})
+                    elif authored_text_manifest.get("authored_ocg_status")=="PARTIAL_SOURCE_HOLD":
+                        ocg_holds.append({"page":i+1,"reason":"; ".join(authored_text_manifest.get("authored_ocg_holds",[]))})
+                    if authored_text_manifest.get("authored_clip_status")!="CAPTURED":
+                        authored_clip_holds.append({"page":i+1,"reason":"; ".join(authored_text_manifest.get("authored_clip_holds",[])) or authored_text_manifest.get("reason") or "Authored clip source unavailable"})
                     if (raw_text_manifest.get("unresolved_native_characters") and
                             "MISSING_TOUNICODE_REVIEW_REQUIRED" in authored_text_manifest.get("holds",[])):
                         # Do not index corrupt native Unicode as trustworthy
@@ -545,7 +577,12 @@ class UniversalPdfExtractor(BaseExtractor):
                     if authored_text_manifest["status"]!="AUTHORED_TEXT_SOURCE_CAPTURED":
                         authored_text_holds.append({"page":i+1,"reason":authored_text_manifest.get("reason") or
                             "; ".join(authored_text_manifest.get("holds",[])) or "Source operand scope incomplete"})
-                viewports = read_viewport_declarations(p_pypdf)
+                if self._page_backend!="pdfium" and native:
+                    native_text_holds.append({"page":i+1,"reason":"Legacy backend has no qualified native rendering-command receipt; original retained."})
+                    if page_quality[i]=="NATIVE":page_quality[i]="NATIVE_RENDER_MODE_UNVERIFIED"
+                viewports = read_viewport_declarations(p_pypdf,source_sha or (context or {}).get("source_sha256"))
+                if viewports is not None and viewports.get("authored_viewport_source",{}).get("status")!="CAPTURED":
+                    viewport_source_holds.append({"page":i+1,"reason":"Authored viewport source unavailable or partial; original retained"})
                 written_anchors = (capture_written_anchors(p_fitz, p_pypdf)
                                    if vector and vector.get('status') == 'CAPTURED' else None)
 
@@ -580,6 +617,10 @@ class UniversalPdfExtractor(BaseExtractor):
                             **({"pdfium_raw_vector_manifest": raw_vector_manifest} if raw_vector_manifest is not None else {}),
                             **({"pdfium_raw_text_manifest":raw_text_manifest} if raw_text_manifest is not None else {}),
                             **({"pdf_authored_text_operand_manifest":authored_text_manifest} if authored_text_manifest is not None else {}),
+                            **({"pdf_authored_table_source":table_source} if i==0 and table_source is not None else {}),
+                            **({"pdf_authored_optional_content":ocg_source} if i==0 and ocg_source is not None else {}),
+
+
                             **({"pdf_outlined_dimension_review": outlined_review} if outlined_review is not None else {}),
                             **({"pdf_drawing_markers": drawing_markers} if drawing_markers is not None else {}),
                             **({"pdf_viewport_evidence": viewports} if viewports is not None else {}),
@@ -621,6 +662,8 @@ class UniversalPdfExtractor(BaseExtractor):
                     block["source_type"] = "pdf_ocr_pending" if quality == "OCR_REQUIRED" else "pdf_ocr_unverified"
                 elif quality == "NATIVE_FONT_MAPPING_UNVERIFIED":
                     block["source_type"] = "pdf_native_mapping_unverified"
+                elif quality == "NATIVE_RENDER_MODE_UNVERIFIED":
+                    block["source_type"] = "pdf_native_render_unverified"
             records.append({
                 "type": "doc_blocks",
                 "data": {"doc_id": doc_id, "blocks": blocks},
@@ -636,9 +679,10 @@ class UniversalPdfExtractor(BaseExtractor):
                 "block_count": len(blocks),
                 "image_count": image_count,
                 "page_composition_counts": page_composition_counts,
-                "partial": bool(ocr_holds or vector_holds or annotation_holds or font_mapping_holds or outlined_dimension_holds or vector_text_holds or native_text_holds or authored_text_holds),
+                "partial": bool(ocr_holds or vector_holds or annotation_holds or font_mapping_holds or outlined_dimension_holds or vector_text_holds or native_text_holds or authored_text_holds or authored_clip_holds or table_holds or ocg_holds or viewport_source_holds),
                 "coverage_holds": [f"PDF page {h['page']}: unsupported native annotation content ({', '.join(h['types'])})"
-                                   for h in annotation_holds]+[f"PDF page {h['page']}: native font mapping conflict; verify visible source before use" for h in font_mapping_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in outlined_dimension_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in vector_text_holds]+[f"PDF page {h['page']}: native text evidence HOLD ({h['reason']})" for h in native_text_holds]+[f"PDF page {h['page']}: authored text operand evidence HOLD ({h['reason']})" for h in authored_text_holds],
+                                   for h in annotation_holds]+[f"PDF page {h['page']}: native font mapping conflict; verify visible source before use" for h in font_mapping_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in outlined_dimension_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in vector_text_holds]+[f"PDF page {h['page']}: native text evidence HOLD ({h['reason']})" for h in native_text_holds]+[f"PDF page {h['page']}: authored text operand evidence HOLD ({h['reason']})" for h in authored_text_holds]+[f"PDF page {h['page']}: authored clip source HOLD ({h['reason']})" for h in authored_clip_holds]+[f"PDF page {h['page']}: authored table source HOLD ({h['reason']})" for h in table_holds]+[f"PDF page {h['page']}: authored optional content HOLD ({h['reason']})" for h in ocg_holds]+[f"PDF page {h['page']}: {h['reason']}" for h in viewport_source_holds],
+                "pdf_authored_viewport_holds":viewport_source_holds,
                 "pdf_outlined_dimension_holds":outlined_dimension_holds,
                 "pdf_vector_text_review_holds":vector_text_holds,
                 "pdf_native_font_mapping_holds":font_mapping_holds,
@@ -658,7 +702,13 @@ class UniversalPdfExtractor(BaseExtractor):
             if self._page_backend == "pdfium":
                 metadata.update({"pdfium_raw_vector_chunks": raw_vector_count,
                                  "pdfium_raw_text_chunks":raw_text_count,"pdfium_native_text_holds":native_text_holds,
-                                 "pdf_authored_text_operand_chunks":authored_text_count,"pdf_authored_text_operand_holds":authored_text_holds,
+                                 "pdf_authored_text_operand_chunks":authored_text_count,"pdf_authored_text_operand_holds":authored_text_holds,"pdf_authored_clip_holds":authored_clip_holds,
+                                 "pdf_authored_table_source_status":table_source["status"],
+                                 "pdf_authored_table_source_rows":len(table_source.get("records",[])),
+                                 "pdf_authored_table_holds":table_holds,
+                                 "pdf_authored_optional_content_status":ocg_source["status"],
+                                 "pdf_authored_optional_content_holds":ocg_holds,
+
                                  "pdfium_raw_vector_holds": vector_holds,
                                  "pdfium_raw_vector_use": "SOURCE_REVIEW_ONLY",
                                  "pdfium_raw_vector_storage_mode":"BOUNDED_DISK_STAGING" if spool is not None else "BOUNDED_MEMORY"})
@@ -803,9 +853,15 @@ class UniversalPdfExtractor(BaseExtractor):
                 if numeric is not None:
                     coverage["_numeric_glyph_candidate"]=numeric
                     coverage.setdefault("width",img.width);coverage.setdefault("height",img.height)
+            rgb=img.convert("RGB")
+            pixel_hash=hashlib.sha256(rgb.tobytes()).hexdigest()
+            coverage.setdefault("width",rgb.width);coverage.setdefault("height",rgb.height)
+            coverage["_independent_render"]={"schema":"pdf-visual-render/v1","render_dpi":150,
+                    "page_rect_points":list(fitz_page.rect),"page_rotation_degrees":fitz_page.rotation,
+                    "coordinate_space":"rendered_page_pixels_top_left","width":rgb.width,"height":rgb.height,
+                    "rgb_pixel_sha256":pixel_hash,"render_device_origin_px":[int(getattr(pix,"x",0)),int(getattr(pix,"y",0))],
+                    "presentation_points_per_pixel":72/150,"mapping_limit":"Presentation canvas only; raster edges rounded by renderer. Not unrotated PDF user points or measured design units."}
             if enabled:
-                rgb=img.convert("RGB")
-                pixel_hash=hashlib.sha256(rgb.tobytes()).hexdigest()
                 try:
                     candidate=independent_ocr.independent_image_candidate(rgb)
                     if candidate is not None and candidate.get("status") in ("UNVERIFIED","NO_WORDS"):
@@ -815,11 +871,6 @@ class UniversalPdfExtractor(BaseExtractor):
                     candidate={"strategy":"INDEPENDENT_RAPIDOCR","status":"UNAVAILABLE","authority":"OCR_REVIEW_ONLY","reason":str(exc)[:180],"words":[],"lines":[]}
                 if candidate is not None:
                     coverage["_independent_candidate"]=candidate
-                    coverage["_independent_render"]={"schema":"pdf-visual-render/v1","render_dpi":150,
-                        "page_rect_points":list(fitz_page.rect),"page_rotation_degrees":fitz_page.rotation,
-                        "coordinate_space":"rendered_page_pixels_top_left","width":rgb.width,"height":rgb.height,
-                        "rgb_pixel_sha256":pixel_hash,"render_device_origin_px":[int(getattr(pix,"x",0)),int(getattr(pix,"y",0))],
-                        "presentation_points_per_pixel":72/150,"mapping_limit":"Presentation canvas only; raster edges rounded by renderer. Not unrotated PDF user points or measured design units."}
             return text,coverage
         return local_ocr.recognize(img,lang)
 

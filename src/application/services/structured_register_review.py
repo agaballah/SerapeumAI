@@ -10,15 +10,16 @@ from src.application.services.file_inspector_presentation import verified_inspec
 from src.application.services.engineering_context import get_engineering_context,validate_current_context
 from src.application.services.engineering_request import EngineeringRequest
 from src.application.services.engineering_boq_workflow import _identity
-from src.engine.extractors.structured_source import validate_chunks,RECORD_TYPE,MAX_BYTES
+from src.engine.extractors.structured_source import validate_chunks,RECORD_TYPE,MAX_BYTES,select_delimited_source
 
 METHOD="EXPLICIT_STRUCTURED_KEY_REVIEW_V1"
 COMMAND=re.compile(r'^\s*(?:please\s+)?compare (?:the )?records in "([^"\r\n]+\.(?:csv|tsv))" with "([^"\r\n]+\.(?:csv|tsv))" by ([^\r\n]+?)\s*\.?\s*$',re.I)
 LIMIT="Exact engineer-selected source keys and literal fields only. Missing rows are not proof of omissions in work; source status labels are not independent performance assessments."
 MAX_ROWS=10000
 
+AUTHORED_COMMAND=re.compile(r'^\s*(?:please\s+)?(?:review|show|list) (?:the )?(?:(risk|RFI|submittal|authored) )?register (?:in|from) "([^"\r\n]+\.(?:xlsx|xlsm))"\.?(?:\s*)$',re.I)
 def intent(query):
-    return bool(COMMAND.fullmatch(query))
+    return bool(COMMAND.fullmatch(query) or AUTHORED_COMMAND.fullmatch(query))
 
 DATE_SUFFIX=re.compile(r";\s*compare date fields (.+?) as (DMY|MDY|YMD)\s*\.?$",re.I)
 DATE_LIMIT="Selected written calendar-date differences only (right minus left, calendar days). A blank or invalid date remains held. No approved baseline, actual progress, working-day delay, critical path or entitlement is inferred."
@@ -73,11 +74,20 @@ def _load(db,project,selector):
     # cells and physical line references; no inferred schema or guessed fields.
     encoding=manifest["encoding"];bom=manifest["bom_bytes"]
     raw=archive.read_bytes();source=raw[bom:].decode(encoding)
-    reader=csv.reader(io.StringIO(source,newline=""),delimiter="\t" if ext==".tsv" else ",",strict=True)
-    original=[];prev=0
+    body,delimiter,disposition,holds=select_delimited_source(source,ext)
+    if holds or delimiter is None:raise ValueError("Delimited source separator is held; exact source review required.")
+    # Validate the recorded decision, then independently reconstruct exact
+    # row locations. Older comma/TSV receipts may replay only if unchanged.
+    if meta.get("delimiter", "\t" if ext==".tsv" else ",")!=delimiter:
+        raise ValueError("Stored delimiter differs from current source evidence; complete intake first.")
+    if "delimiter_policy_version" in meta and any(meta.get(k)!=disposition.get(k) for k in
+            ("delimiter_policy_version","delimiter_disposition","source_data_start_line","separator_directive")):
+        raise ValueError("Stored delimiter decision differs from current source evidence.")
+    reader=csv.reader(io.StringIO(body,newline=""),delimiter=delimiter,strict=True)
+    original=[];prev=0;offset=disposition["source_data_start_line"]-1
     for n,values in enumerate(reader,1):
         if n>MAX_ROWS+1:raise ValueError("Register exceeds bounded comparison: select a smaller source scope.")
-        original.append({"row":n,"line_start":prev+1,"line_end":reader.line_num,"cells":values});prev=reader.line_num
+        original.append({"row":n,"line_start":prev+1+offset,"line_end":reader.line_num+offset,"cells":values});prev=reader.line_num
     if original!=items or not items:raise ValueError("Persisted literal rows do not match exact original.")
     headers=items[0]["cells"]
     if not headers or len(set(headers))!=len(headers) or not all(headers) or len(headers)>80:
@@ -179,7 +189,60 @@ def validate_saved(db,project,query,work):
     inputs,result=_compute(db,project,query)
     if inputs!=work["inputs"] or result!=work["result"]:raise ValueError("Keyed register evidence or source revisions changed; run comparison again.")
 
+def review_authored_register(db,project,query,*,selected_version=None):
+    """Existing source review route; read confirmed stage-2 register candidates, not raw guesses."""
+    from src.engine.builders.register_builder import RegisterBuilder,FACT_TYPE,LINK_TYPE,canonical,VERSION
+    match=AUTHORED_COMMAND.fullmatch(query);kind,selector=match.groups()
+    try:
+        groups={}
+        for r in db.execute("""SELECT fv.* FROM file_versions fv JOIN file_registry fr ON fr.file_id=fv.file_id
+          WHERE fr.project_id=? ORDER BY fv.imported_at DESC,fv.rowid DESC""",(project,)):
+            row=dict(r);groups.setdefault(row["file_id"],[]).append(row)
+        row=_explicit_current_version(db,groups,selector);_current_version_check(db,project,row);vid=row["file_version_id"]
+        if selected_version is not None and vid!=selected_version:raise ValueError("Selected register source changed.")
+        job=db.execute("""SELECT result_json FROM job_queue WHERE project_id=? AND type_name='BUILD_FACTS'
+             AND status='COMPLETED' AND json_extract(payload_json,'$.builder_type')='register'
+             AND json_extract(payload_json,'$.snapshot_id')=? AND length(CAST(result_json AS BLOB))<=8388608
+             ORDER BY rowid DESC LIMIT 1""",(project,vid)).fetchone()
+        if not job:raise ValueError("Current completed register candidate build is unavailable.")
+        saved=json.loads(job[0]);report=saved.get("register_source_review")
+        if not saved.get("register_builder_v2") or not isinstance(report,dict):raise ValueError("Current register source receipt unavailable.")
+        builder=RegisterBuilder(db);current=builder.inspect(project,vid)
+        # Legacy readback was performed once when the exact job receipt was
+        # created; current raw source/cell hashes must remain unchanged.
+        if current["source_binding"]=="LEGACY_RECEIPT_RECHECK_REQUIRED" and report.get("source_binding")=="EXACT_PROTECTED_LEGACY_READBACK":
+            current["source_binding"]="EXACT_PROTECTED_LEGACY_READBACK"
+        if canonical(current)!=canonical(report):raise ValueError("Register source revision, row or disposition changed; rebuild required.")
+        expected=builder.facts_from_report(project,current);expected_by_id={f.fact_id:f for f in expected}
+        facts={};by_row={f.inputs[0].location["row_id"]:f for f in expected if f.fact_type==FACT_TYPE}
+        for fact in db.execute("""SELECT DISTINCT f.* FROM facts f JOIN fact_inputs i ON i.fact_id=f.fact_id
+             WHERE f.project_id=? AND i.file_version_id=? AND f.method_id=? AND f.fact_type IN (?,?)""",(project,vid,VERSION,FACT_TYPE,LINK_TYPE)):
+            if fact["fact_id"] not in expected_by_id:raise ValueError("Unexpected register candidate identity.")
+            f=expected_by_id[fact["fact_id"]];expected_value=canonical(f.value) if isinstance(f.value,(dict,list)) else str(f.value)
+            saved_value=canonical(json.loads(fact["value_json"])) if isinstance(f.value,(dict,list)) else fact["value_json"]
+            anchors=[(i[0],canonical(json.loads(i[1]))) for i in db.execute("SELECT file_version_id,location_json FROM fact_inputs WHERE fact_id=?",(f.fact_id,))]
+            if saved_value!=expected_value or anchors!=[(i.file_version_id,canonical(i.location)) for i in f.inputs] or fact["subject_id"]!=f.subject_id:
+                raise ValueError("Register candidate source lineage differs.")
+            facts[f.fact_id]=fact["status"]
+        if set(facts)!=set(expected_by_id):raise ValueError("Register candidate denominator changed.")
+        chosen=[s for s in current["sheets"] if not kind or kind.casefold()=="authored" or s["profile"]==kind.upper()+"_REGISTER"]
+        if not chosen:raise ValueError("No explicitly qualified register profile in the selected workbook; no register meaning inferred.")
+        lines=[];citations=[]
+        for s in chosen:
+            lines.append(f'{s["sheet"]}: {s["counts"].get("AUTHORED_ROW_CANDIDATE",0)} authored candidates, {s["counts"].get("TEMPLATE_SLOT_NO_FACT",0)} template slots, {sum(v for k,v in s["counts"].items() if k not in ("AUTHORED_ROW_CANDIDATE","TEMPLATE_SLOT_NO_FACT"))} held rows.')
+            for r in s["dispositions"]:
+                if r["state"]!="AUTHORED_ROW_CANDIDATE":continue
+                f=by_row[r["row_id"]]
+                if facts[f.fact_id]!="CANDIDATE":continue
+                fields=r["fields"];lines.append(f'{r["source_id"]}: {fields["TITLE"]["raw_cell"]} ({s["sheet"]}!{fields["ID"]["cell"]}, {fields["TITLE"]["cell"]})')
+                citations.append({"source_path":row["source_path"],"file_version_id":vid,"location":f'{s["sheet"]}, row {r["row"]}, cells {fields["ID"]["cell"]}, {fields["TITLE"]["cell"]}',"authority":"support_only","fact_id":f.fact_id})
+        return {"answer":"Authored register candidates only; no risk rating, status approval or engineering judgment inferred.\n"+"\n".join(lines),
+                "mode":"answered","supporting_only":True,"can_govern_truth":False,"citations":citations,"register_review":current,"candidate_fact_statuses":facts}
+    except (ValueError,OSError,RuntimeError,TypeError,KeyError,AttributeError) as exc:
+        return {"answer":"Register source review held: "+str(exc)[:300],"mode":"refused","supporting_only":True,"can_govern_truth":False,"citations":[]}
+
 def run(db,global_db,project,query):
+    if AUTHORED_COMMAND.fullmatch(query):return review_authored_register(db,project,query)
     task=EngineeringRequest(db,project,query,global_db=global_db,journey="U02",intent=METHOD,deliverable="Exact-key source register comparison",allowed_tools=(),max_calls=0)
     ctx=get_engineering_context(db,project);inputs=[];result=None
     def finish(state,reason):

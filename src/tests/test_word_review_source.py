@@ -34,6 +34,8 @@ def test_word_review_native_spans_in_project(tmp_path):
         # Combined chart + Word review ordinals must not collide.
         stub=ExtractionResult(records=[{"type":"native_reader_record","data":{"ordinal":4}}],metadata={})
         append_word_review_source(stub,p,{"source_sha256":digest,"run_id":"test"})
-        assert [r["data"]["ordinal"] for r in stub.records]==[4,5,6]
+        assert [r["data"]["ordinal"] for r in stub.records[:3]]==[4,5,6]
+        assert [r["data"]["ordinal"] for r in stub.records]==list(range(4,4+len(stub.records)))
+        assert all(x["data"]["record_type"]=="word_numbering_source" for x in stub.records[3:])
     finally:
         db.close_all_connections()

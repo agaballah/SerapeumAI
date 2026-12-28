@@ -40,7 +40,7 @@ def test_independent_ocr_cannot_replace_primary_or_auto_promote(tmp_path,monkeyp
     monkeypatch.setattr(local_ocr,'recognize_evidence',lambda *a:('850',primary))
     monkeypatch.setattr(local_ocr,'recognize_image_candidates',lambda *a:{'status':'OCR_CANDIDATES_UNVERIFIED','width':50,'height':40,'passes':[]})
     candidate={'status':'UNVERIFIED','strategy':'INDEPENDENT_RAPIDOCR','authority':'OCR_REVIEW_ONLY','words':[{'text':'875'}]}
-    monkeypatch.setattr(independent_ocr,'independent_image_candidate',lambda *a:candidate)
+    monkeypatch.setattr(independent_ocr,'independent_image_candidate',lambda *a,**k:candidate)
     r=ImageExtractor().extract(str(path));row=r.records[0]['data'];meta=row['metadata']
     assert row['text_content']=='850' and meta['ocr_regions']==primary and meta['evidence_quality']=='OCR_UNVERIFIED'
     assert meta['ocr_candidates']['passes']==[candidate]
@@ -51,8 +51,8 @@ def test_incumbent_unavailable_disposition_preserved(tmp_path,monkeypatch):
     path=tmp_path/'source.png';Image.new('RGB',(50,40),'white').save(path)
     monkeypatch.setattr(local_ocr,'requested_languages',lambda:'eng+ara')
     monkeypatch.setattr(local_ocr,'recognize_evidence',lambda *a:('850',{'status':'OCR_UNVERIFIED','words':[]}))
-    monkeypatch.setattr(local_ocr,'recognize_image_candidates',lambda *a:{'status':'UNAVAILABLE','reason':'incumbent timeout','passes':[]})
-    monkeypatch.setattr(independent_ocr,'independent_image_candidate',lambda *a:{'status':'UNAVAILABLE','strategy':'INDEPENDENT_RAPIDOCR','reason':'asset missing','words':[]})
+    monkeypatch.setattr(local_ocr,'recognize_image_candidates',lambda *a,**k:{'status':'UNAVAILABLE','reason':'incumbent timeout','passes':[]})
+    monkeypatch.setattr(independent_ocr,'independent_image_candidate',lambda *a,**k:{'status':'UNAVAILABLE','strategy':'INDEPENDENT_RAPIDOCR','reason':'asset missing','words':[]})
     row=ImageExtractor().extract(str(path)).records[0]['data'];candidate=row['metadata']['ocr_candidates']
     assert candidate['incumbent_candidate_disposition']['reason']=='incumbent timeout'
     assert candidate['passes'][0]['reason']=='asset missing' and row['text_content']=='850'

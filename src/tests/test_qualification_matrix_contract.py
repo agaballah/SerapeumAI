@@ -21,7 +21,8 @@ def test_all_existing_routes_and_source_evidence_classes_preserved():
     assert set(registry)-{r["extension"] for r in raw["extensions"]}=={".rfa"}
     suites={s["id"]:s for s in m["source_suites"]};assert len(suites)==16
     for r in m["routes"]:
-        assert r["source_suites"] and r["final_qualification"]=="OPEN"
+        assert r["source_suites"]
+        assert r["final_qualification"]==("OPEN_A16_SCHEDULE_SUBTYPE" if r["extension"]==".xml" else "OPEN")
         assert all(r["extension"] in suites[s]["routes"] for s in r["source_suites"])
         assert r["distinct_restored_suffix_sha_receipts"]>0
         for f in r["latest_scoped_evidence"]["receipts"]:assert (SCORE.parent/f).is_file()
@@ -86,3 +87,24 @@ def test_no_text_region_false_positive_is_not_positive_recall():
     assert not r["passed"]
     r=score_literal_regions([oracle[1]],[],(1,1),complete_scope=True,negative_control=True)
     assert r["negative_regions"]==1 and r["expected"]==0 and r["passed"]
+
+
+def test_persisted_ocr_lanes_remain_independent_and_candidate_only():
+    from tools.run_successor_operation import score_persisted_ocr_lanes
+    a=[{"id":"a","literal":"A","bbox_px":[0,0,10,10]},
+       {"id":"b","literal":"B","bbox_px":[20,0,30,10]}]
+    w1={"text":"A","bbox_px":[1,1,5,5]}
+    w2={"text":"B","bbox_px":[21,1,25,5]}
+    frame={"width":40,"height":20,"coordinate_space":"original_image_pixels_top_left"}
+    p=dict(frame,status="OCR_UNVERIFIED",words=[w1])
+    m={"ocr_regions":p,"ocr_candidates":dict(frame,passes=[
+        {"status":"UNVERIFIED","words":[w2]},
+        {"status":"UNVERIFIED","words":[w1,w2]},
+        {"status":"UNVERIFIED","words":[{"text":"B","bbox_px":[30,1,45,5]}]},
+        {"status":"UNAVAILABLE","reason":"MODEL_NOT_AVAILABLE","words":[]}])}
+    r=score_persisted_ocr_lanes(a,m,(40,20),complete_scope=True)
+    assert [x["score"]["correct"] if x["score"] else None for x in r]==[1,1,2,None,None]
+    assert r[2]["score"]["passed"] and not r[2]["qualification_eligible"]
+    assert r[3]["reason"]=="INVALID_SOURCE_WORD_GEOMETRY"
+    assert r[4]["reason"]=="MODEL_NOT_AVAILABLE"
+    assert not score_persisted_ocr_lanes(a,m,(40,20))[0]["qualification_eligible"]

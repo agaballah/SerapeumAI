@@ -86,9 +86,31 @@ def _rows(packet):
     for section in ("context","method","result","review"):
         v=packet[section]
         for k,val in (v.items() if isinstance(v,dict) else [("value",v)]):
-            if section=="result" and k in ("native_task_register","native_dependency_register","native_calendar_register","printed_rows","row_register","rows","statements","coverage","source_holds","view_source_notes","chain_checks","held_chains") and isinstance(val,list):
+            if section=="result" and k=="source_tables" and packet["result"].get("comparison_scope")=="XER_AUTHORED_SOURCE_INVENTORY_V1":
+                for table,records in val.items():
+                    rows.append([section,table+".fields",_literal(records["fields"])])
+                    for record in records["rows"]:
+                        label=f"{table} line {record['line']}";data=_literal(record)
+                        if len(data)<=12000:rows.append([section,label,data])
+                        else:
+                            parts=[data[i:i+12000] for i in range(0,len(data),12000)]
+                            for i,part in enumerate(parts):rows.append([section,label+f" chunk {i}",_literal({"part":i,"total":len(parts),"json_fragment":part})])
+            elif section=="result" and k=="source_categories" and packet["result"].get("comparison_scope") in ("IFC_DISTRIBUTION_AUTHORED_REGISTER_V1","IFC_MATERIAL_ASSIGNMENT_SOURCE_REGISTER_V1"):
+                for category,records in val.items():
+                    for i,record in enumerate(records,1):rows.append([section,f"{category}[{i}]",_literal(record)])
+            elif section=="result" and k in ("native_task_register","native_dependency_register","native_calendar_register","printed_rows","row_register","material_definitions","rows","statements","coverage","source_holds","view_source_notes","chain_checks","held_chains") and isinstance(val,list):
                 # Complete row-oriented CSV rather than one oversized JSON cell.
                 for i,record in enumerate(val,1):rows.append([section,f"{k}[{i}]",_literal(record)])
+            elif section=="result" and k=="native_revision_source_register":
+                for field,value in val.items():
+                    if isinstance(value,list):
+                        for i,record in enumerate(value,1):rows.append([section,f"{k}.{field}[{i}]",_literal(record)])
+                    else:rows.append([section,f"{k}.{field}",_literal(value)])
+            elif section=="result" and k=="programme_controls" and isinstance(val,dict):
+                for field,value in val.items():
+                    if isinstance(value,list):
+                        for i,record in enumerate(value,1):rows.append([section,f"{k}.{field}[{i}]",_literal(record)])
+                    else:rows.append([section,f"{k}.{field}",_literal(value)])
             elif section=="result" and k=="calendar_date_review" and isinstance(val,dict):
                 for field,value in val.items():
                     if field=="date_checks":
@@ -101,6 +123,29 @@ def _rows(packet):
     for section in ("revision_of","continuation_of","procedure_bindings","method_execution_basis","geometry_basis","output_classification"):
         if packet.get(section):
             for k,val in packet[section].items():rows.append([section,k,_literal(val)])
+    if packet.get("door_workgroup_scenario"):
+        for k,v in packet["door_workgroup_scenario"].items():rows.append(["door_workgroup_scenario",k,_literal(v)])
+    if packet.get("site_scenario"):
+        for k,v in packet["site_scenario"].items():rows.append(["site_scenario",k,_literal(v)])
+    if packet.get("programme_scenario"):
+        for k,v in packet["programme_scenario"].items():rows.append(["programme_scenario",k,_literal(v)])
+    if packet.get("inspector_selection"):
+        for k,v in packet["inspector_selection"].items():rows.append(["inspector_selection",k,_literal(v)])
+    if packet.get("engineer_selected_sources"):
+        for k,v in packet["engineer_selected_sources"].items():rows.append(["engineer_selected_sources",k,_literal(v)])
+    if packet.get("tender_schedule_scenario"):
+        for k,v in packet["tender_schedule_scenario"].items():rows.append(["tender_schedule_scenario",k,_literal(v)])
+    if packet.get("bid_chain_scenario"):
+        for k,v in packet["bid_chain_scenario"].items():rows.append(["bid_chain_scenario",k,_literal(v)])
+    if packet.get("payment_scenario"):
+        for k,v in packet["payment_scenario"].items():rows.append(["payment_scenario",k,_literal(v)])
+    if packet.get("drawing_scenario"):
+        sc=packet["drawing_scenario"]
+        rows.append(["drawing_scenario","Approved procedure",_literal(sc["approved_scenario"])])
+        for k,v in sc["sheet_register"].items():
+            if k=="candidate_labels":
+                for i,c in enumerate(v,1):rows.append(["drawing_sheet",f"candidate {i}",_literal(c)])
+            else:rows.append(["drawing_sheet",k,_literal(v)])
     for section in ("sources","references","checks","holds"):
         for idx,value in enumerate(packet[section],1):rows.append([section,str(idx),_literal(value)])
     if packet.get("workbook_evidence"):
@@ -120,7 +165,46 @@ def _rows(packet):
         rows.append(["site_draft","draft",_literal(packet["site_draft"])])
     return rows
 
-def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=None,clarification=False,email_draft=False):
+def render_saved_pdf_review(packet):
+    """Existing report generator, qualified roadway draft format only."""
+    from src.application.services.artifact_service import ArtifactService
+    r=packet["result"]
+    if packet["status"]!="PROPOSED_REVIEW_ONLY" or not r or r.get("comparison_scope")!="ROADWAY_TENDER_BOQ_STATION_RECONCILIATION_V1" or r.get("approval_allowed") is not False:
+        raise ValueError("This PDF output currently supports the complete source-linked roadway BOQ draft only.")
+    sources={}
+    def cite(v):
+        key=(Path(v["source_path"].replace("\\","/")).name,v["source_sha256"])
+        if key not in sources:sources[key]="S"+str(len(sources)+1)
+        return f'{sources[key]} / {v["location"]}'
+    data=[]
+    for x in r["row_register"]:
+        c=x["column_comparison"];d=x["design_takeoff"]
+        source=cite(x["issuer_source"])+"; "+cite(x["revised_drawing_source"])
+        if c:
+            t=r["source_tables"][c["lane"]]
+            source+="; "+cite({"source_path":t["source"]["source_path"],"source_sha256":t["source"]["source_sha256"],"location":"PDF page "+str(t["selection"]["page"])+", C.02 "+t["heading"]+" column "+str(c["column"]+1)})
+        data.append(f'ITEM {x["item"]} | {x["description"]} | ISSUED {x["issuer_quantity"]} {x["issuer_unit"]} | REVISED DRAWING {x["revised_drawing_quantity"]} {x["revised_drawing_unit"]}\n'
+                    f'Disposition: {x["status"]}. Written source sum: {c["explicit_cell_sum"] if c else "HELD"}. Written design area SY: {d["display_area_sy"] if d else "HELD"}. Actual payable quantity: HELD.\nSource: {source}')
+    seg=[]
+    l=r["source_tables"]["resurfacing"]
+    loc={"source_path":l["source"]["source_path"],"source_sha256":l["source"]["source_sha256"],"location":"PDF page "+str(l["selection"]["page"])+", C.02 resurfacing"}
+    for x in r["segments"]:
+        seg.append(f'STATION {x["station"]} | length {x["length_ft"]} ft | width {x["width_ft"]} ft | written plan area {x["display_area_sy"]} SY | {cite(loc)} row {x["row"]}')
+    clauses=[f'{cite(x)}\n{x["quote"]}' for x in r["project_clause_receipts"]+r["project_edition_receipts"]]
+    # Register every original, even if no direct current quantity row.
+    for x in packet["sources"]:cite(x)
+    sections=[{"heading":"Current issued BOQ - all item dispositions","rows":data},
+              {"heading":"Written station plan-area takeoff (not installed quantities)","rows":seg},
+              {"heading":"Project measurement clauses and declared edition","rows":clauses},
+              {"heading":"Unresolved authority and scope holds","rows":[*r["holds"],"Ungraded C.02 binder totals remain separate: "+", ".join(x["printed_ungrouped_grade_total"]+" TON" for x in r["ungraded_binder_totals"].values())]},
+              {"heading":"Original source and revision register","rows":[f'{ident} | {name} | SHA256 {sha}' for (name,sha),ident in sources.items()]}]
+    summary=r["summary"]+"\nSaved run: "+packet["run_id"]+" | Project context revision: "+str(packet["context"]["revision"])+"\nComplete exact native evidence and calculations in accompanying JSON; not a certified or payable quantity."
+    with tempfile.TemporaryDirectory(prefix="serapeum-pdf-") as tmp:
+        target=ArtifactService(tmp).generate_pdf_report("review.pdf","Roadway tender BOQ review",{"review_only":True,"recorded_at":packet["context"]["created_at"],"summary":summary,"sections":sections})
+        if not target or not Path(target).is_file():raise ValueError("Qualified local PDF runtime unavailable.")
+        return Path(target).read_bytes()
+
+def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=None,clarification=False,email_draft=False,pdf_report=False):
     if not isinstance(run_id,str) or not re.fullmatch(r"[a-f0-9]{32}",run_id) or db.project_id!=project_id:
         raise ValueError("Exact mounted project and saved run required.")
     row=db.execute("SELECT state,query,payload_json FROM engineering_work_runs WHERE project_id=? AND run_id=?",(project_id,run_id)).fetchone()
@@ -141,6 +225,34 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
         "sources":work["inputs"],"references":work["references"],"checks":envelope.get("checks",[]),
         "holds":envelope.get("holds",[]),"result":work["result"],
         "review":dict(zip(("decision","reason","timestamp"),review)) if review else None}
+    if envelope.get("executable_procedure") is not None:packet["executable_procedure"]=envelope["executable_procedure"]
+    roles=work.get("reference_roles") or {};governing=roles.get("governing") or {}
+    if governing.get("state")=="HOLD_NOT_SELECTED" or governing.get("governing_selection") or (governing.get("source") or {}).get("governing_selection"):
+        packet["reference_roles"]=roles
+    scenario=envelope.get("task_interpretation") or {}
+    if scenario.get("inspector_selection"):
+        packet["inspector_selection"]=scenario["inspector_selection"]
+    if scenario.get("engineer_selected_sources"):
+        packet["engineer_selected_sources"]=scenario["engineer_selected_sources"]
+    if scenario.get("basis")=="MODEL_SELECTED_APPROVED_DRAWING_SCENARIO":
+        packet["drawing_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","sheet_register","model_selection")}
+    if scenario.get("basis")=="MODEL_SELECTED_APPROVED_ESTIMATE_SCENARIO":
+        packet["estimate_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
+        packet["estimate_presentation"]={"schema":"recorded-estimate-register/v1","authority":"PROVISIONAL_REVIEW_ONLY","exact_literals":"JSON dossier","editable_numeric_columns":"quantity,rate_per_unit,extension"}
+    if scenario.get("basis")=="MODEL_SELECTED_APPROVED_PAYMENT_SCENARIO":
+        packet["payment_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
+    if scenario.get("basis")=="MODEL_SELECTED_APPROVED_TENDER_SCHEDULE_SCENARIO":
+        packet["tender_schedule_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
+    if scenario.get("basis")=="MODEL_SELECTED_APPROVED_BID_CHAIN_SCENARIO":
+        packet["bid_chain_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
+    if scenario.get("basis")=="MODEL_SELECTED_APPROVED_PROGRAMME_SCENARIO":
+        packet["programme_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
+    if scenario.get("basis")=="MODEL_SELECTED_APPROVED_SITE_SCENARIO":
+        packet["site_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
+    if scenario.get("basis")=="MODEL_SELECTED_APPROVED_DOOR_WORKGROUP_SCENARIO":
+        packet["door_workgroup_scenario"]={k:scenario[k] for k in ("scenario_id","approved_scenario","selection","model_selection")}
+    if (work.get("result") or {}).get("programme_controls") is not None:
+        packet["programme_controls_presentation"]={"schema":"source-field-presence/v1","states":{"PRESENT_VALUE":"Literal value recorded","PRESENT_EMPTY":"Source field present with empty value","ABSENT":"No value in this projected source slot; may be inapplicable"},"authority":"PRESENTATION_ONLY; original result/source literals unchanged"}
     if work.get("workbook_evidence") is not None:packet["workbook_evidence"]=work["workbook_evidence"]
     if work.get("output_classification") is not None:
         packet["output_classification"]=work["output_classification"]
@@ -160,7 +272,11 @@ def export_engineering_dossier(db,global_db,project_id,run_id,*,project_output=N
     for lineage in ("revision_of","continuation_of","procedure_bindings","method_execution_basis"):
         if envelope.get(lineage):packet[lineage]=envelope[lineage]
     from src.application.services.artifact_service import ReviewOfficeArtifacts
+    if pdf_report:
+        if project_output!="Working" or clarification or email_draft:raise ValueError("PDF review must be an unissued draft in Working.")
+        packet["pdf_report"]={"format":"source-linked-roadway-review/v2","status":"PROPOSED_REVIEW_ONLY"}
     office=ReviewOfficeArtifacts.render(packet)
+    if pdf_report:office["review.pdf"]=render_saved_pdf_review(packet)
     raw=_dump(packet);digest=hashlib.sha256(raw.encode("utf-8")).hexdigest()
     rows=_rows(packet);buf=io.StringIO(newline="");csv.writer(buf,lineterminator="\r\n").writerows(rows)
     state_root=Path(db.root_dir).resolve()
@@ -248,6 +364,7 @@ _EXPORT_COMMAND = re.compile(
     r"\s*(?:export|save|create)\s+(?:the\s+)?(?:last|latest)\s+"
     r"(?:engineering\s+)?review\s+(?:as|to|in)\s+(?:word(?:\s+and\s+excel)?|excel(?:\s+and\s+word)?)"
     r"(?:\s+report)?\s*[.!]?\s*$",re.I)
+_PDF_COMMAND=re.compile(r"\s*(?:export|save|create)\s+(?:the\s+)?(?:last|latest)\s+(?:engineering\s+)?review\s+(?:as|to|in)\s+pdf(?:\s+report)?\s*[.!]?\s*$",re.I)
 _RFI_COMMAND = re.compile(
     r"\s*(?:draft|create|save)\s+(?:an?\s+)?(?:rfi|technical clarification)\s+"
     r"(?:for|from)\s+(?:the\s+)?(?:last|latest)\s+(?:engineering\s+)?review\s*[.!]?\s*$",re.I)
@@ -257,7 +374,7 @@ _EMAIL_COMMAND=re.compile(r"\s*(?:draft|create|save)\s+(?:an?\s+)?(?:email|e-mai
                           r"(?:for|from)\s+(?:the\s+)?(?:last|latest)\s+(?:engineering\s+)?review\s*[.!]?\s*$",re.I)
 
 def saved_review_export_intent(query):
-    return bool(_EXPORT_COMMAND.fullmatch(query) or _RFI_COMMAND.fullmatch(query) or _EMAIL_COMMAND.fullmatch(query))
+    return bool(_PDF_COMMAND.fullmatch(query) or _EXPORT_COMMAND.fullmatch(query) or _RFI_COMMAND.fullmatch(query) or _EMAIL_COMMAND.fullmatch(query))
 
 
 def export_latest_review_from_chat(db,global_db,project_id,query):
@@ -265,6 +382,7 @@ def export_latest_review_from_chat(db,global_db,project_id,query):
     try:
         if not project_id or db is None or db.project_id!=project_id:
             raise ValueError("Open the original project before exporting a review.")
+        pdf=bool(_PDF_COMMAND.fullmatch(query))
         draft=bool(_RFI_COMMAND.fullmatch(query))
         email=bool(_EMAIL_COMMAND.fullmatch(query))
         latest=db.execute("SELECT run_id,state FROM engineering_work_runs WHERE project_id=? ORDER BY rowid DESC LIMIT 1",
@@ -277,8 +395,8 @@ def export_latest_review_from_chat(db,global_db,project_id,query):
             draft=True
         output="Deliverables" if review and review[0]=="APPROVE" and not draft and not email else "Working"
         receipt=export_engineering_dossier(db,global_db,project_id,latest["run_id"],
-                                          project_output=output,clarification=draft,email_draft=email)
-        return {"answer":("Unsent email draft" if email else "Unissued RFI draft" if draft else "Evidence-linked Word and Excel review")+" saved in "+receipt["relative_path"]+
+                                          project_output="Working" if pdf else output,clarification=draft,email_draft=email,pdf_report=pdf)
+        return {"answer":("Unsent email draft" if email else "Unissued RFI draft" if draft else "Evidence-linked PDF review" if pdf else "Evidence-linked Word and Excel review")+" saved in "+receipt["relative_path"]+
                          ". Engineer review remains required; nothing was sent.",
                 "mode":"answered","supporting_only":True,"citations":[],"artifact_receipt":receipt}
     except (ValueError,OSError,KeyError,TypeError) as exc:

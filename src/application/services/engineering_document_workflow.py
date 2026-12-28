@@ -345,7 +345,8 @@ def _requirement_issue(project_text,reference_text):
 def _exact_governing_clause(db,global_db,project_id,choice):
     if not isinstance(choice,dict) or not choice.get("standard_id") or not choice.get("path"):
         raise ValueError("An explicit governing standard ID and clause locator are required.")
-    source=resolve_clause(db,global_db,project_id,"U01",choice["standard_id"],choice["path"])
+    from src.application.services.procedure_catalog import resolve_governing_clause
+    source=resolve_governing_clause(db,global_db,project_id,"U01",choice)
     if source["source_type"] not in {"CODE","STANDARD","MANUAL"}:
         raise ValueError("The selected review method is not a governing requirement source.")
     meta=json.loads(global_db.get_standard(source["standard_id"])["meta"])

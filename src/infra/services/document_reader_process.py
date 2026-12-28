@@ -105,6 +105,12 @@ def _load_receipt(work,req,record_spool=None):
         raise ValueError("Document reader record identity mismatch")
     if req["route"]=="image" and m["success"] and (m["metadata"].get("ocr_languages")!=req["ocr_languages"] or m["metadata"].get("page_count")!=m["record_count"]):
         raise ValueError("Image reader metadata language or frame-count receipt mismatch")
+    if req["route"]=="excel" and m["success"] and "workbook_native_definitions" in m["metadata"]:
+        from src.engine.extractors.workbook_native_definitions import validate,RECORD_TYPE
+        r=m["metadata"]["workbook_native_definitions"];rows=[a["data"]["raw"] for a in records if a["type"]=="native_reader_record" and a["data"].get("record_type")==RECORD_TYPE]
+        if r.get("status")=="SOURCE_DEFINITIONS_HELD":
+            if rows:raise ValueError("Held native workbook definition scope returned unexpected source records")
+        else:validate(r,rows,ctx["source_sha256"])
     if req["route"]=="ppt_legacy" and m["success"]:
         receipt=m["metadata"].get("legacy_ppt_source") or {}
         atoms=[r["data"] for r in records if r["type"]=="native_reader_record"]
@@ -221,6 +227,9 @@ def _validate_pdf_and_publish_derivatives(work,req,result,db_root):
                     m=pm[key]
                     if not isinstance(m,dict) or m.get("source_sha256")!=source_sha or m.get("page_no")!=pages or m.get("run_id")!=ctx["run_id"]:
                         raise ValueError("PDF source chunk manifest identity mismatch")
+                    if kind=="pdf_raw_text_chunk" and m.get("status")=="NATIVE_TEXT_CAPTURED":
+                        from src.engine.extractors.pdfium_text_evidence import mode_evidence
+                        mode_evidence(m)
                     page_manifests[(kind,pages)]=m
         elif typ=="native_reader_record":
             if data["ordinal"]!=ordinal:raise ValueError("PDF native record sequence mismatch")
@@ -324,6 +333,50 @@ def _validate_review_operation(work,req,result):
     data=result.records[0]["data"];op=req["operation"]
     if data["operation"]!=op or result.metadata.get("operation_status")!="OK":raise ValueError("Review operation identity mismatch")
     pixels=data["pixels"];path=work/"pixels.rgb";payload=data["payload"]
+    if op["kind"]=="ifc_space_profile_inventory":
+        from src.engine.extractors.ifc_space_profile_source import validate
+        if payload.get("source_sha256")!=req["context"]["source_sha256"] or pixels is not None or path.exists():raise ValueError("IFC space source binding differs.")
+        validate(payload)
+    if op["kind"]=="ifc_distribution_inventory":
+        from src.engine.extractors.ifc_distribution_source import validate
+        if payload.get("source_sha256")!=req["context"]["source_sha256"] or pixels is not None or path.exists():raise ValueError("IFC distribution source binding differs.")
+        validate(payload)
+    if op["kind"]=="ifc_material_assignment_inventory":
+        from src.engine.extractors.ifc_material_assignment_source import validate
+        if payload.get("source_sha256")!=req["context"]["source_sha256"] or pixels is not None or path.exists():raise ValueError("IFC material source binding differs.")
+        validate(payload)
+    if op["kind"]=="raster_primary_ocr":
+        from src.engine.extractors.local_ocr import validate_languages
+        validate_languages(op["language"])
+        raw=payload.get("raster_source_receipt") or {};regions=payload.get("ocr_regions") or {};canvas=payload.get("ocr_canvas_receipt")
+        size=raw.get("authored_size_px");words=regions.get("words");text=payload.get("text")
+        if (pixels is not None or path.exists() or payload.get("source_sha256")!=req["context"]["source_sha256"] or payload.get("page")!=1 or payload.get("count")!=1 or payload.get("language")!=op["language"]
+                or payload.get("can_govern_truth") is not False or payload.get("visible_text_complete") is not False or raw.get("status")!="DECODED_SOURCE_COORDINATE_RECEIPT" or raw.get("frame")!=1 or raw.get("format") not in ("PNG","JPEG")
+                or not isinstance(size,list) or len(size)!=2 or any(type(n) is not int or n<=0 for n in size) or size[0]*size[1]>MAX_RASTER_PIXELS or raw.get("decoded_size_px")!=size
+                or not re.fullmatch(r"[0-9a-f]{64}",str(raw.get("decoded_pixel_sha256"))) or not re.fullmatch(r"[0-9a-f]{64}",str(payload.get("review_rgb_sha256")))
+                or regions.get("status") not in ("OCR_UNVERIFIED","REGIONS_UNAVAILABLE") or regions.get("coordinate_space")!="rendered_image_pixels_top_left"
+                or [regions.get("width"),regions.get("height")]!=size or not isinstance(words,list) or len(words)>10000 or not isinstance(text,str) or len(text)>200000):
+            raise ValueError("Embedded primary OCR receipt identity/limits invalid")
+        if isinstance(canvas,dict) and canvas.get("rgb_pixel_sha256")!=payload["review_rgb_sha256"]:raise ValueError("Embedded OCR canvas differs")
+        if canvas is None and raw.get("decoded_mode")=="RGB" and raw["decoded_pixel_sha256"]!=payload["review_rgb_sha256"]:raise ValueError("Embedded OCR source pixel digest differs")
+        for word in words:
+            box=word.get("bbox_px") if isinstance(word,dict) else None
+            if not isinstance(box,list) or len(box)!=4 or any(type(x) is not int for x in box) or not 0<=box[0]<box[2]<=size[0] or not 0<=box[1]<box[3]<=size[1] or not isinstance(word.get("text"),str) or not 0<len(word["text"])<=4096 or type(word.get("confidence_raw")) not in (int,float) or not math.isfinite(word["confidence_raw"]):raise ValueError("Embedded OCR word outside exact source frame")
+    if op["kind"]=="raster_independent_ocr":
+        from src.engine.extractors.independent_ocr import _validate_observation
+        from src.engine.extractors.rapid_ocr_worker import PINS,VERSIONS,MAX_OBSERVATIONS
+        c=payload.get("candidate") or {};canvas=payload.get("ocr_canvas_receipt") or {};w,h=c.get("width"),c.get("height")
+        if (pixels is not None or path.exists() or payload.get("source_sha256")!=req["context"]["source_sha256"] or payload.get("page")!=op["page"] or payload.get("can_govern_truth") is not False
+            or type(w) is not int or type(h) is not int or not 0<w*h<=MAX_RASTER_PIXELS or w<=0 or h<=0 or (payload.get("raster_source_receipt") or {}).get("authored_size_px")!=[w,h] or (payload.get("raster_source_receipt") or {}).get("frame")!=op["page"] or type(payload.get("count")) is not int or not op["page"]<=payload["count"]<=4096
+            or c.get("schema")!="independent-raster-ocr/v1" or c.get("strategy")!="INDEPENDENT_RAPIDOCR" or c.get("model_sha256")!=PINS or c.get("engine_versions")!=VERSIONS
+            or c.get("execution")!="EXISTING_SOURCE_READER_CHILD_DIRECT" or c.get("authority")!="OCR_REVIEW_ONLY" or c.get("status") not in ("UNVERIFIED","NO_WORDS")
+            or c.get("coordinate_space")!="original_image_pixels_top_left" or c.get("rgb_pixel_sha256")!=payload.get("review_rgb_sha256") or not re.fullmatch(r"[0-9a-f]{64}",str(c.get("rgb_pixel_sha256")))):
+            raise ValueError("Independent OCR source review identity mismatch")
+        rows=[c.get(k) for k in ("words","lines","geometry_holds")]
+        if not all(isinstance(g,list) for g in rows) or sum(map(len,rows))>MAX_OBSERVATIONS or (c["status"]=="NO_WORDS")!=(not bool(rows[0] or rows[1])):
+            raise ValueError("Independent OCR source review observations invalid")
+        for rows,held in zip(rows,(False,False,True)):
+            for row in rows:_validate_observation(row,w,h,held)
     if op["kind"] in ("pdf_render","raster_frame","pdf_quote_crop","pdf_visual_region"):
         if not isinstance(pixels,dict) or set(pixels)!={"width","height","bytes","sha256"}:raise ValueError("Review pixel receipt invalid")
         w,h,size=pixels["width"],pixels["height"],pixels["bytes"]
@@ -373,7 +426,6 @@ def _validate_review_operation(work,req,result):
         from src.engine.extractors.pdf_ruled_table import validate_table_receipt
         validate_table_receipt(payload,op,req["context"]["source_sha256"])
     if op["kind"]=="pdf_sheet_ocr":
-        import math,re
         size=payload.get("render_size_px");frame=payload.get("page_bbox");lines=payload.get("lines")
         if (payload.get("schema")!="pdf-sheet-ocr-navigation/v1" or payload.get("source_sha256")!=req["context"]["source_sha256"]
             or payload.get("page")!=op["page"] or payload.get("language")!=op["language"] or payload.get("psm")!=11 or payload.get("render_dpi")!=150
@@ -397,9 +449,35 @@ def _validate_review_operation(work,req,result):
                 or not isinstance(r,list) or len(r)!=4 or any(type(x) not in (int,float) or not math.isfinite(x) for x in r)
                 or not (frame[0]<=r[0]<r[2]<=frame[2] and frame[1]<=r[1]<r[3]<=frame[3])):
                 raise ValueError("Whole-sheet OCR observation outside verified frame")
+    if op["kind"]=="ifc_component_types":
+        from src.engine.extractors.ifc_extractor import MAX_COMPONENT_TYPE_ROWS
+        rows=payload.get("rows")
+        if (payload.get("source_sha256")!=req["context"]["source_sha256"] or payload.get("entity_class")!=op["entity_class"] or payload.get("status")!="NATIVE_COMPONENT_TYPE_REVIEW_ONLY" or payload.get("can_govern_truth") is not False or not isinstance(rows,dict) or len(rows)>MAX_COMPONENT_TYPE_ROWS):raise ValueError("Invalid native component type receipt.")
+        digest=lambda v:isinstance(v,str) and bool(re.fullmatch(r"[0-9a-f]{64}",v))
+        for guid,row in rows.items():
+            if not isinstance(row,dict) or row.get("guid")!=guid or not re.fullmatch(r"[0-3][0-9A-Za-z_$]{21}",guid) or row.get("class")!=op["entity_class"] or type(row.get("step_id")) is not int or row["step_id"]<=0 or not digest(row.get("component_statement_text_sha256")) or not isinstance(row.get("type"),list) or len(row["type"])>64:raise ValueError("Invalid native element identity.")
+            for link in row["type"]:
+                if not isinstance(link,dict) or any(type(link.get(k)) is not int or link[k]<=0 for k in ("relationship_step","target_step")) or not isinstance(link.get("target_guid"),str) or not re.fullmatch(r"[0-3][0-9A-Za-z_$]{21}",link["target_guid"]) or not isinstance(link.get("target_class"),str) or not all(digest(link.get(k)) for k in ("relationship_statement_text_sha256","target_statement_text_sha256")):raise ValueError("Invalid native type relation.")
     if op["kind"]=="pdf_reference_text":
         if not isinstance(payload,dict) or set(payload)!={"text"} or not isinstance(payload["text"],str) or not 1<=len(payload["text"])<=150000 or not payload["text"].strip():
             raise ValueError("Native reference page receipt invalid")
+    if op["kind"]=="pdf_tagged_native_cell_text":
+        from src.application.services.pdf_tagged_cell_text_review import validate_worker
+        validate_worker(payload,req["context"]["source_sha256"],op["page"],op["mcids"])
+    if op["kind"]=="pdf_render_command_manifest":
+        from src.engine.extractors.pdfium_text_evidence import mode_evidence,SCHEMA,MAX_PAGE_CHARS,MAX_PAGE_BYTES
+        m=payload.get("manifest")
+        if (set(payload)!={"manifest","can_govern_truth"} or payload["can_govern_truth"] is not False or pixels is not None or path.exists()
+            or not isinstance(m,dict) or m.get("schema")!=SCHEMA or m.get("source_sha256")!=req["context"]["source_sha256"]
+            or m.get("page_no")!=op["page"] or m.get("run_id")!="query-reinspection" or m.get("status") not in ("NATIVE_TEXT_CAPTURED","HOLD")):
+            raise ValueError("Native rendering-command review scope mismatch")
+        if m["status"]=="NATIVE_TEXT_CAPTURED":
+            if type(m.get("characters")) is not int or not 0<=m["characters"]<=MAX_PAGE_CHARS or type(m.get("encoded_bytes")) is not int or not 0<=m["encoded_bytes"]<=MAX_PAGE_BYTES:
+                raise ValueError("Unbounded native rendering-command manifest")
+            mode_evidence(m)
+    if op["kind"]=="pdf_native_page_characters":
+        from src.application.services.pdfium_raw_text_review import validate_selected_native_page
+        validate_selected_native_page(payload,req["context"]["source_sha256"],op["page"])
     if op["kind"]=="pdf_native_text_set":
         n=payload.get("count");pages=payload.get("pages")
         if type(n) is not int or not 1<=n<=4096 or not isinstance(pages,list) or any(not isinstance(r,dict) or set(r)!={"page_no","text"} or type(r["page_no"]) is not int or not 1<=r["page_no"]<=n or not isinstance(r["text"],str) for r in pages):
@@ -426,6 +504,10 @@ def _validate_review_operation(work,req,result):
             if not isinstance(row,dict) or row.get("story_index")!=i or row.get("can_govern_project_fact") is not False or row.get("physical_page_assignment")!="NOT_INFERRED":
                 raise ValueError("Invalid legacy DOC header story identity")
         validate_main_story_receipt(payload)
+    if op["kind"]=="workbook_native_definition_inventory":
+        from src.engine.extractors.workbook_native_definitions import validate
+        if pixels is not None or path.exists() or set(payload)!={"receipt","records","can_govern_truth"} or payload["can_govern_truth"] is not False:raise ValueError("Invalid native workbook definition review payload")
+        validate(payload["receipt"],payload["records"],req["context"]["source_sha256"])
     if op["kind"]=="workbook_cells":
         cells=payload.get("cells");part=payload.get("part")
         if not isinstance(cells,dict) or set(cells)!=set(op["addresses"]) or not isinstance(part,str) or not part.startswith("xl/worksheets/") or len(part)>256 or ".." in part:
@@ -468,7 +550,7 @@ def _validate_review_operation(work,req,result):
         if op["kind"]=="cad_layer" and (op["layer"] is not None and payload.get("layer")!=op["layer"] or op["handle"] is not None and op["handle"].upper() not in seen):
             raise ValueError("CAD requested layer/handle missing")
     if op["kind"]=="workbook_preflight" and (type(payload.get("linked_content")) is not int or payload["linked_content"]<0):raise ValueError("Workbook preflight receipt invalid")
-    if op["kind"] in ("pdf_written","pdf_region","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests") and (op["kind"]!="pdf_region" or payload.get("status")=="REGION_STROKES_CAPTURED"):
+    if op["kind"] in ("pdf_written","pdf_region","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_embedded_font_candidates") and (op["kind"]!="pdf_region" or payload.get("status")=="REGION_STROKES_CAPTURED"):
         if payload.get("source_sha")!=req["context"]["source_sha256"] or payload.get("page_no")!=op["page"]:
             raise ValueError("Review source/page identity mismatch")
 
@@ -492,7 +574,7 @@ def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=
     route="pdf_operation" if suffix==".pdf" else "workbook_operation" if suffix==".xlsx" else "cad_operation" if suffix==".dxf" else "doc_operation" if suffix==".doc" else "ifc_material_operation" if suffix==".ifc" else "raster_operation"
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
-    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_written","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer","cad_note","doc_fields") else None
+    key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_written","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer","cad_note","doc_fields","ifc_component_types") else None
     if key is not None:
         with _REVIEW_CACHE_LOCK:
             cached=_REVIEW_CACHE.get(key)

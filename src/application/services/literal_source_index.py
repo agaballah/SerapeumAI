@@ -7,14 +7,18 @@ archived originals, raw pages or structured native records.
 import codecs
 import hashlib
 import json
+import re
+from bisect import bisect_right
 
 INDEX_VERSION = 2
+TEXT_LINE_INDEX_VERSION = 1
+_LINE_END=re.compile(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]")
+_NON_LF_END=re.compile(r"\r(?!\n)|[\v\f\x1c-\x1e\x85\u2028\u2029]")
 LITERAL_EXTENSIONS = frozenset((".txt",".md",".log",".csv",".tsv",".json",".xml",".yaml",".yml"))
 
 
 def make_blocks(raw,doc_id,source_type,page_index=0,record_index=0):
-    first_pos=last_pos=0
-    first_line=last_line=1
+    ends=[m.end() for m in _LINE_END.finditer(raw)]
     blocks=[]
     for offset in range(0,len(raw),900):
         end=min(len(raw),offset+1000)
@@ -24,10 +28,9 @@ def make_blocks(raw,doc_id,source_type,page_index=0,record_index=0):
             first=offset+len(span)-len(span.lstrip())
             stop=end-(len(span)-len(span.rstrip()))
             assert raw[first:stop]==text
-            # Monotonic spans allow source line counts in bounded linear work.
-            first_line+=raw.count("\n",first_pos,first)
-            last_line+=raw.count("\n",last_pos,stop)
-            first_pos,last_pos=first,stop
+            # Exact source line grammar, CRLF as a single break.
+            first_line=bisect_right(ends,first)+1
+            last_line=bisect_right(ends,stop-1)+1
             blocks.append({"block_id":f"{doc_id}_native_{record_index}_{offset}","page_index":page_index,
                            "heading_title":f"Lines {first_line}-{last_line}, chars {first+1}-{stop}",
                            "source_type":source_type,"text":text})
@@ -48,6 +51,15 @@ def source_bytes_match(raw,manifest,digest):
         return False
 
 
+def needs_text_line_index_backfill(db,version_id):
+    prior=db.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version_id,)).fetchone()
+    if not prior or prior[0] not in ('SUCCESS','PARTIAL'):return False
+    info=json.loads(prior[1] or '{}')
+    if info.get('literal_line_index_version')==TEXT_LINE_INDEX_VERSION:return False
+    page=db.execute('SELECT text_content FROM pdf_pages WHERE file_version_id=? AND page_no=1',(version_id,)).fetchone()
+    return bool(page and isinstance(page[0],str) and _NON_LF_END.search(page[0]))
+
+
 def refresh_literal_index(db,doc_id,version_id,digest,info,extension):
     """Reindex only a current, exact saved source page; no re-extraction.
 
@@ -66,6 +78,7 @@ def refresh_literal_index(db,doc_id,version_id,digest,info,extension):
     db.insert_doc_blocks(doc_id,blocks,source_type=meta.get("source_type",extension[1:]),file_version_id=version_id)
     # Idempotent if interrupted before the separate version marker commits.
     info=dict(info);info["structured_index_version"]=INDEX_VERSION
+    if extension in (".txt",".md",".log"):info["literal_line_index_version"]=TEXT_LINE_INDEX_VERSION
     db.execute("UPDATE extraction_runs SET diagnostics_json=? WHERE run_id=(SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1)",
                (json.dumps(info,ensure_ascii=False,default=str),version_id))
     db.commit()

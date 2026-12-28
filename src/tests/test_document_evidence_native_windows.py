@@ -54,7 +54,7 @@ class DeterministicQueue:
 
 def ingest(db, queue, path, job_id):
     checksum = hashlib.sha256(path.read_bytes()).hexdigest()
-    with patch("socket.socket.connect", side_effect=AssertionError("network forbidden in deterministic lane")):
+    with patch("socket.socket.connect", side_effect=AssertionError("network forbidden in deterministic lane")), patch("src.infra.config.pdf_backend.application_pdf_backend",return_value="pdfium"):
         result = IngestFileJob(job_id, "synthetic", str(path), path.name).run({"db":db,"manager":queue})
         queue.drain()
     assert hashlib.sha256(path.read_bytes()).hexdigest() == checksum, "input file modified by product"
@@ -112,41 +112,29 @@ def test_registry_hashes_and_preserved_page_text(revisions):
     record("registry-and-native-page-evidence", versions=2,pages=4,duplicate_skipped=True,integrity="ok")
 
 def test_first_ingestion_fact_provenance(revisions):
-    db,path,v1,v2,before,unchanged = revisions
-    assert len(before) == 1, before
-    fact = before[0]
-    assert fact["value"] == {"area":45.0,"approx":True}, fact
-    assert fact["status"] == "VALIDATED"
-    assert len(fact["lineage"]) == 1
-    lineage = fact["lineage"][0]
-    assert lineage["file_version_id"] == v1
-    assert Path(lineage["source_path"]) == path
-    assert lineage["location"]["page_or_slide"] == 2
-    assert "45 square meters" in lineage["location"]["snippet"]
-    record("first-ingestion-fact", value=fact["value"],page=2,version=v1)
+    db,path,v1,v2,before,unchanged=revisions
+    assert not before # written area is source data, not auto-certified area.
+    rows=db.execute("SELECT f.fact_id,f.status,f.value_json,i.location_json FROM facts f JOIN fact_inputs i ON i.fact_id=f.fact_id WHERE i.file_version_id=? AND f.method_id='native_layout_statement_observation.v1'",(v1,)).fetchall()
+    assert rows and all(r["status"] in ("CANDIDATE","SUPERSEDED") for r in rows)
+    x=next(r for r in rows if "Generator room is in scope." in json.loads(r["value_json"])["quote"])
+    loc=json.loads(x["location_json"]);assert loc["page"]==1 and loc["source_char_range"][1]>loc["source_char_range"][0]
+    record("first-ingestion-exact-source-candidate",version=v1,page=1,status=x["status"])
 
 def test_historical_snapshot_query_is_exact(revisions):
-    db,path,v1,v2,before,unchanged = revisions
-    expected = {v1:45.0,v2:125.0}
-    observations = {}
+    db,path,v1,v2,before,unchanged=revisions
+    api=FactQueryAPI(db)
     for v in (v1,v2):
-        facts = areas(db,v)
-        observations[v] = [{"value":f["value"],"lineage":f["lineage"]} for f in facts]
-    record("snapshot-query-observed",observations=observations)
-    for v in (v1,v2):
-        facts = observations[v]
-        assert len(facts) == 1, f"Snapshot {v} is mixed: {facts}"
-        assert facts[0]["value"] == {"area":expected[v],"approx":True}
-        assert len(facts[0]["lineage"]) == 1
-        assert facts[0]["lineage"][0]["file_version_id"] == v
+        assert areas(db,v)==[]
+        facts=api.fact_list("document.page_count","synthetic",v)["facts"]
+        assert len(facts)==1 and facts[0]["lineage"][0]["file_version_id"]==v and facts[0]["value"]==2
+    record("historical-structural-snapshot",first=v1,second=v2,no_automatic_area=True)
 
 def test_rebuild_previous_version_never_uses_new_revision(revisions):
-    db,path,v1,v2,before,unchanged = revisions
+    db,path,v1,v2,before,unchanged=revisions
     from src.engine.builders.document_builder import DocumentBuilder
-    facts = DocumentBuilder(db).build("synthetic",v1)
-    values = [f.value for f in facts if f.fact_type == "document.area_approx"]
-    record("historical-rebuild-observed", version=v1, values=values)
-    assert values == [{"area":45.0,"approx":True}], f"Wrong revision was read: {values}"
+    facts=DocumentBuilder(db).build("synthetic",v1)
+    assert not [f for f in facts if f.fact_type in ("document.area_approx","document.scope_item","document.requirement")]
+    assert next(f for f in facts if f.fact_type=="document.page_count").inputs[0].file_version_id==v1
 
 def test_current_revision_document_registry_hash(revisions):
     db,path,v1,v2,before,unchanged = revisions
@@ -155,27 +143,21 @@ def test_current_revision_document_registry_hash(revisions):
     assert row and row[0] == v2, "Document row retained stale content hash"
 
 def test_live_view_and_single_fact_use_only_current_revision(revisions):
-    db,path,v1,v2,before,unchanged = revisions
-    api = FactQueryAPI(db)
-    facts = areas(db,None)
-    assert len(facts) == 1 and facts[0]["value"] == {"area":125.0,"approx":True}
-    assert facts[0]["lineage"][0]["file_version_id"] == v2
-    single = api.fact_get("document.area_approx", facts[0]["subject_id"])["facts"]
-    assert len(single) == 1 and single[0]["lineage"][0]["file_version_id"] == v2
-    assert areas(db, "unknown-snapshot") == []
-    record("live-and-unknown-snapshot", current=v2, unknown_returns_no_facts=True)
+    db,path,v1,v2,before,unchanged=revisions
+    api=FactQueryAPI(db)
+    assert areas(db,None)==[] and areas(db,"unknown-snapshot")==[]
+    facts=api.fact_list("document.page_count","synthetic",None)["facts"]
+    assert len(facts)==1 and facts[0]["lineage"][0]["file_version_id"]==v2
+    single=api.fact_get("document.page_count",facts[0]["subject_id"])["facts"]
+    assert len(single)==1 and single[0]["lineage"][0]["file_version_id"]==v2
 
 def test_common_unchanged_fact_preserves_both_revision_identities(revisions):
-    db,path,v1,v2,before,unchanged = revisions
-    api = FactQueryAPI(db)
-    f1 = api.fact_list("document.scope_item", "synthetic", v1)["facts"]
-    f2 = api.fact_list("document.scope_item", "synthetic", v2)["facts"]
-    assert len(f1) == len(f2) == 1
-    assert f1[0]["fact_id"] != f2[0]["fact_id"]
-    assert f1[0]["lineage"][0]["file_version_id"] == v1
-    assert f2[0]["lineage"][0]["file_version_id"] == v2
-    record("common-fact-version-identity", first=f1[0]["fact_id"], second=f2[0]["fact_id"])
-
+    db,path,v1,v2,before,unchanged=revisions
+    api=FactQueryAPI(db)
+    f1=api.fact_list("document.page_count","synthetic",v1)["facts"]
+    f2=api.fact_list("document.page_count","synthetic",v2)["facts"]
+    assert len(f1)==len(f2)==1 and f1[0]["fact_id"]!=f2[0]["fact_id"]
+    assert f1[0]["lineage"][0]["file_version_id"]==v1 and f2[0]["lineage"][0]["file_version_id"]==v2
 
 def test_original_bytes_preserved_for_both_revisions(revisions):
     from src.infra.persistence.original_archive import resolve_archive, sha256_file
@@ -187,8 +169,9 @@ def test_original_bytes_preserved_for_both_revisions(revisions):
         assert sha256_file(archived) == row[0]
         with fitz.open(stream=archived.read_bytes(),filetype="pdf") as doc:
             assert f"Area is {area} square meters approx." in doc[1].get_text()
-        facts = areas(db,version)
-        assert facts[0]["lineage"][0]["archived_source_path"] == str(archived)
+        assert areas(db,version)==[]
+        facts=FactQueryAPI(db).fact_list("document.page_count","synthetic",version)["facts"]
+        assert facts[0]["lineage"][0]["archived_source_path"]==str(archived)
         archives.append(str(archived))
     assert len(set(archives)) == 2
     record("preserved-originals", verified=2, archived_paths=archives)
@@ -216,7 +199,7 @@ def test_queued_extraction_reads_captured_version_not_changed_working_path(tmp_p
     for result,area in [(first,31),(second,72)]:
         pages=db.execute("SELECT text_content FROM pdf_pages WHERE file_version_id=? AND page_no=2",(result["version_id"],)).fetchone()
         assert pages and f"Area is {area} square meters approx." in pages[0]
-        assert [f["value"]["area"] for f in areas(db,result["version_id"])] == [float(area)]
+        assert areas(db,result["version_id"])==[]
     assert path.read_bytes()==current_bytes
     assert len(queue.deferred)==1, queue.deferred
     assert "72 square meters" in " ".join(r[0] for r in db.execute("SELECT text FROM doc_blocks").fetchall())
@@ -239,7 +222,8 @@ def test_identical_bytes_two_paths_keep_identity_and_share_archive(tmp_path,arch
     assert len({r[1] for r in rows})==1 and len({r[3] for r in rows})==1
     queue.drain()
     for result,source in [(a,path),(b,second)]:
-        facts=areas(db,result["version_id"])
+        assert areas(db,result["version_id"])==[]
+        facts=FactQueryAPI(db).fact_list("document.page_count","synthetic",result["version_id"])["facts"]
         assert len(facts)==1 and Path(facts[0]["lineage"][0]["source_path"])==source
     record("identical-bytes-dedup",logical_versions=2,archived_blobs=1)
 

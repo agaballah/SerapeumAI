@@ -36,15 +36,29 @@ def _recompute(db,r):
     if canonical(actual)!=canonical(r):raise ValueError("Original crop or OCR observation changed; select again.")
     return actual
 
-def _fact(db,r,literal):
+def _fact(db,r,literal,recovery_link=None):
     if not isinstance(literal,str) or not literal.strip() or len(literal)>4096:raise ValueError("Enter the visible text exactly (not an inferred dimension).")
     val={"engineer_selected_literal":literal,"ocr_reading":r["text"],"ocr_status":r["ocr_status"],"authority":"SOURCE_REVIEW_ONLY"}
     loc={"page":r["page"],"region_user_points":r["region_user_points"],"receipt":r,"engineer_selected_literal":literal}
+    if recovery_link is not None:
+        from src.application.services.source_recovery_review import verify_selected_crop
+        link=verify_selected_crop(db,recovery_link,r)
+        loc["source_recovery_review"]={**link,"decision":"ENGINEER_ENTERED_VISIBLE_LITERAL","matches_raw_candidate":literal==link["raw_candidate"]}
+        val["source_recovery_review"]={"recovery_receipt_id":link["recovery_receipt_id"],"raw_line_index":link["raw_line_index"],"matches_raw_candidate":literal==link["raw_candidate"]}
     fid="fact_pdf_visual_"+hashlib.sha256(canonical([db.project_id,loc]).encode()).hexdigest()
     return Fact(fid,db.project_id,FACT_TYPE,"pdf_visual_region",str(r["region_user_points"]),{"file_version_id":r["file_version_id"]},{"authority":"SOURCE_OBSERVATION_REVIEW_ONLY"},ValueType.JSON,val,None,FactStatus.CANDIDATE,1.0,METHOD,[FactInput(r["file_version_id"],loc,"deterministic")],db._ts(),db._ts())
 
-def save_review(db,receipt,literal):
-    actual=_recompute(db,receipt);f=_fact(db,actual,literal)
+def save_review(db,receipt,literal,*,recovery_link=None):
+    actual=_recompute(db,receipt);f=_fact(db,actual,literal,recovery_link)
+    if recovery_link is not None:
+        previous=db.execute("SELECT status FROM facts WHERE fact_id=?",(f.fact_id,)).fetchone()
+        if previous and previous[0]!="CANDIDATE":raise ValueError("This exact observation has already been rejected or closed. Its decision is retained; enter a corrected literal only if the original warrants it.")
+        old=db.execute("""SELECT f.fact_id FROM facts f JOIN fact_inputs fi ON fi.fact_id=f.fact_id
+            WHERE f.project_id=? AND f.status='CANDIDATE' AND f.fact_type=? AND fi.file_version_id=?
+            AND json_extract(fi.location_json,'$.source_recovery_review.recovery_receipt_id')=?
+            AND json_extract(fi.location_json,'$.source_recovery_review.raw_line_index')=?""",
+            (db.project_id,FACT_TYPE,receipt["file_version_id"],recovery_link["recovery_receipt_id"],recovery_link["raw_line_index"])).fetchall()
+        if any(row[0]!=f.fact_id for row in old):raise ValueError("A reviewed observation already exists for this recovered line. Reject it in Project Facts before entering a correction.")
     FactRepository(db).save_facts([f])
     return f.fact_id
 
@@ -54,7 +68,9 @@ def review_fact(db,fact,result):
         rows=db.execute("SELECT file_version_id,location_json,input_kind FROM fact_inputs WHERE fact_id=?",(fact["fact_id"],)).fetchall()
         if len(rows)!=1 or rows[0][2]!="deterministic":raise ValueError("Exact source input required")
         loc=json.loads(rows[0][1]);r=_recompute(db,loc["receipt"])
-        expected=_fact(db,r,loc["engineer_selected_literal"])
+        link=loc.get("source_recovery_review")
+        if link is not None:link={k:v for k,v in link.items() if k not in ("decision","matches_raw_candidate")}
+        expected=_fact(db,r,loc["engineer_selected_literal"],link)
         if rows[0][0]!=r["file_version_id"] or expected.fact_id!=fact["fact_id"] or canonical(expected.value)!=canonical(json.loads(fact["value_json"])) or canonical(expected.inputs[0].location)!=canonical(loc):
             raise ValueError("Saved visual observation changed.")
         result.update(status="REVIEW_ONLY",reason="EXACT_PDF_VISUAL_OBSERVATION",unique_matching_hashes=1,matches=[{"relation":"SELECTED_PDF_PIXELS","source_path":r["source_path"],"file_version_id":r["file_version_id"],"page_no":r["page"],"location_label":f"Page {r['page']} | original selected region {r['region_user_points']}","literal":loc["engineer_selected_literal"]}])

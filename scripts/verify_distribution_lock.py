@@ -3,6 +3,10 @@ import json
 import re
 import sys
 from pathlib import Path
+try:
+    from .verify_fpdf_distribution_inputs import NOTICES
+except ImportError:
+    from verify_fpdf_distribution_inputs import NOTICES
 
 
 def norm(name):
@@ -39,6 +43,13 @@ def validate(build_lock,build_report,ifc_lock,ifc_report,receipt):
         scope={"frozen-app":build,"ifc-sidecar":ifc}[row["scope"]]
         if scope.get(norm(row["name"]),())[0:1]!=(row["version"],):
             raise ValueError(f"Unpinned observed package: {row['name']}")
+    fpdf = [row for row in data["distributions"]
+            if row["scope"]=="frozen-app" and norm(row["name"])=="fpdf2"]
+    if len(fpdf) != 1 or fpdf[0]["license_expression"]!="LGPL-3.0-only":
+        raise ValueError("Missing or changed fpdf2 distribution notice record")
+    actual = {row["path"]: row["sha256"] for row in fpdf[0]["files"]}
+    if any(actual.get(path)!=sha for path,sha in NOTICES.items()):
+        raise ValueError("Missing or changed fpdf2 license or ICC notice")
     print(f"Locked builder inputs={len(build)} IFC inputs={len(ifc)} observed rows={len(data['distributions'])}; native source obligations still open")
 
 

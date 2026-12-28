@@ -210,12 +210,11 @@ class TestDocumentBuilderAnchorWiring:
         db.commit()
 
         facts = DocumentBuilder(db).build("proj1", snapshot_id)
-        scope_facts = [f for f in facts if f.fact_type == "document.scope_item"]
-        assert len(scope_facts) == 1
-        scope_fact = scope_facts[0]
-        assert len(scope_fact.inputs) == 1
-        anchor = EvidenceAnchor.from_fact_input(scope_fact.inputs[0])
-        assert anchor.page_or_slide == 1
+        # Unmounted text snippet is not provenance for an engineering scope fact.
+        assert not [f for f in facts if f.fact_type=="document.scope_item"]
+        f=next(x for x in facts if x.fact_type=="document.page_count")
+        assert f.inputs[0].file_version_id==snapshot_id
+
 
 
 class TestBIMBuilderAnchorWiring:
@@ -308,14 +307,11 @@ class TestRegisterBuilderAnchorWiring:
         )
         db.commit()
 
-        facts = RegisterBuilder(db).build("proj1", snapshot_id)
-        assert len(facts) > 0
-        for fact in facts:
-            for inp in fact.inputs:
-                anchor = EvidenceAnchor.from_fact_input(inp)
-                assert anchor.source_type == "xlsx", f"Expected source_type='xlsx' for {fact.fact_type}"
-                assert anchor.sheet_or_section == "Submittals"
-                assert anchor.row_or_paragraph == 0
+        # A fabricated/unmounted source row cannot satisfy the present
+        # source-disposition and physical-cell provenance contract.
+        with pytest.raises((ValueError, OSError, KeyError)):
+            RegisterBuilder(db).build("proj1", snapshot_id)
+
 
 
 # ---------------------------------------------------------------------------

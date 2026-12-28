@@ -31,6 +31,8 @@ def read_page(db,vid,page):
                 chars.append(ch)
             if size>MAX_PAGE_BYTES or len(chars)>MAX_PAGE_CHARS:return hold("TEXT_STORAGE_BUDGET")
         if len(chars)!=m["characters"] or size!=m["encoded_bytes"] or digest(hashes)!=m["chunk_set_sha256"]:return hold("TEXT_MANIFEST_INTEGRITY_FAILED")
+        from src.engine.extractors.pdfium_text_evidence import mode_evidence
+        mode_evidence(m,chars)
         return {"status":"NATIVE_TEXT_CAPTURED","use":"SOURCE_REVIEW_ONLY","manifest":m,"characters":chars}
     except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError,sqlite3.Error):return hold("TEXT_EVIDENCE_UNAVAILABLE")
 
@@ -81,7 +83,21 @@ def locate_native_quote(receipt, quote):
         line.append(box);previous=box
     flush()
     if not boxes:return {**base,"status":"HOLD","reason":"QUOTE_WITHOUT_NATIVE_BOX"}
-    return {**base,"status":"EXACT_NATIVE_QUOTE","char_start":a,"char_end_exclusive":b,"regions_user_points":boxes}
+    result={**base,"status":"EXACT_NATIVE_QUOTE","char_start":a,"char_end_exclusive":b,"regions_user_points":boxes}
+    # Old immutable quote identities stay unchanged. New current source
+    # quotes distinguish native command provenance from visible accuracy.
+    if "render_command_spans" in receipt["manifest"]:
+        from collections import Counter
+        from src.engine.extractors.pdfium_text_evidence import mode_evidence
+        try:
+            mode=mode_evidence(receipt["manifest"],chars);counts=Counter()
+            for x,y,rm,obj in mode.get("spans",[]):
+                if min(b,y)>max(a,x):counts[str(rm)]+=min(b,y)-max(a,x)
+            held=mode.get("status")!="RENDER_COMMAND_SCOPE_CAPTURED" or any(counts[str(k)] for k in (-1,3,7))
+            result["render_command_review"]={"status":"NONPAINTED_OR_UNKNOWN_SOURCE_REVIEW" if held else "PAINT_COMMAND_SOURCE_ONLY",
+                "counts":dict(counts),"visible_text_verified":False}
+        except ValueError:return {**base,"status":"HOLD","reason":"INVALID_RENDER_COMMAND_RECEIPT"}
+    return result
 
 def render_native_quote_crop(db,vid,page,quote,expected):
     """Render the exact authenticated source region in the bounded reader."""
@@ -130,3 +146,112 @@ def native_quote_crop(path,page,regions):
             return image
         finally:pg.close()
     finally:doc.close()
+
+def validate_selected_native_page(payload,sha,page):
+    """Validate protected selected-page unchanged capture, same native schema."""
+    if not isinstance(payload,dict) or set(payload)!={"manifest","chunks","can_govern_truth"} or payload["can_govern_truth"] is not False:raise ValueError("Invalid selected-page receipt.")
+    m=payload["manifest"];chunks=payload["chunks"]
+    if not isinstance(m,dict) or not isinstance(chunks,list) or m.get("schema")!=SCHEMA or m.get("source_sha256")!=sha or m.get("page_no")!=page or m.get("run_id")!="query-reinspection" or m.get("status")!="NATIVE_TEXT_CAPTURED" or m.get("unresolved_native_characters")!=0 or m.get("first_ordinal")!=0 or len(chunks)!=m.get("chunks"):raise ValueError("Selected native page hold or identity mismatch.")
+    chars=[];hashes=[];size=0
+    for j,raw in enumerate(chunks):
+        n=len(canonical(raw).encode("utf8"))
+        if not isinstance(raw,dict) or raw.get("schema")!=SCHEMA or raw.get("source_sha256")!=sha or raw.get("page_no")!=page or raw.get("chunk")!=j or not isinstance(raw.get("records"),list) or len(raw["records"])>MAX_CHUNK_ROWS or n>MAX_CHUNK_BYTES:raise ValueError("Selected-page chunk mismatch.")
+        hashes.append(digest(raw));size+=n
+        for c in raw["records"]:
+            if not isinstance(c,dict) or c.get("char_index")!=len(chars):raise ValueError("Selected-page character sequence mismatch.")
+            chars.append(c)
+    if size>2*1024*1024 or len(chars)>MAX_PAGE_CHARS or size!=m.get("encoded_bytes") or len(chars)!=m.get("characters") or digest(hashes)!=m.get("chunk_set_sha256"):raise ValueError("Selected-page manifest mismatch.")
+    from src.engine.extractors.pdfium_text_evidence import mode_evidence
+    mode_evidence(m,chars)
+    return {"status":"NATIVE_TEXT_CAPTURED","use":"SOURCE_REVIEW_ONLY","manifest":m,"characters":chars}
+
+def recover_budgeted_native_page(db,vid,page,*,automatic_budget_limit=None):
+    """Only explicit intact storage-budget holds may recover; never conceal corruption."""
+    prior=read_page(db,vid,page)
+    if prior["status"]=="NATIVE_TEXT_CAPTURED":return prior
+    if prior.get("reason")!="NO_EXACT_COMPLETE_MANIFEST":raise ValueError("Native source custody hold cannot be bypassed.")
+    from src.application.services.source_recovery import _source,_append,_rows,digest
+    from src.infra.services.document_reader_process import execute_document_review
+    ident,archive,_=_source(db,vid)
+    pg=db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",(vid,page)).fetchone()
+    m=json.loads(pg[0]).get("pdfium_raw_text_manifest") if pg else None
+    if not isinstance(m,dict) or m.get("status")!="HOLD" or m.get("reason")!="NATIVE_TEXT_STORAGE_BUDGET" or m.get("run_id")!=ident["extraction_run_id"] or m.get("source_sha256")!=ident["source_sha256"] or m.get("page_no")!=page:raise ValueError("No eligible exact native page storage-budget hold.")
+    inp=digest([ident,page,m,"EXACT_NATIVE_PAGE_BUDGET_RECOVERY"])
+    prior=[r for r in _rows(db,ident) if r["status"]=="EXACT_NATIVE_PAGE_BUDGET_RECOVERED" and r["page_no"]==page and r["input_sha256"]==inp]
+    old_raw=None
+    if prior:
+        previous=prior[-1];body=previous["payload"]["body"]
+        if body.get("prior_manifest")!=m:raise ValueError("Previous recovered source hold changed.")
+        old_raw=validate_selected_native_page(body["capture"],ident["source_sha256"],page)
+        from src.engine.extractors.pdfium_text_evidence import mode_evidence
+        if mode_evidence(old_raw["manifest"],old_raw["characters"])["status"]=="RENDER_COMMAND_SCOPE_CAPTURED":
+            old_raw["source_recovery_receipt_id"]=previous["receipt_id"];return old_raw
+        # Older recovery records lack the current render-mode provenance.
+        # One exact original reinspection may add it, never rewrite the old
+        # raw record or accept a changed native character projection.
+    payload,*_=execute_document_review(archive,ident["source_sha256"],{"kind":"pdf_native_page_characters","page":page},timeout=65)
+    raw=validate_selected_native_page(payload,ident["source_sha256"],page)
+    if any(raw["manifest"].get(k)!=m.get(k) for k in ("backend","coordinate_frame","page_bbox","rotation")) or raw["manifest"]["characters"]!=m.get("characters_observed"):raise ValueError("Recovered source differs from original bounded hold.")
+    if old_raw and (old_raw["manifest"]["chunk_set_sha256"]!=raw["manifest"]["chunk_set_sha256"] or old_raw["characters"]!=raw["characters"]):
+        raise ValueError("Earlier exact recovered character projection differs; hold mode qualification.")
+    plan={"source":ident,"assessment_sha256":digest([ident,m])}
+    rid=_append(db,plan,"DISPOSITION","EXACT_NATIVE_PAGE_BUDGET_RECOVERED",page,{"prior_manifest":m,"capture":payload},inp,native_budget_limit=automatic_budget_limit)
+    # Refuse any corrupt stored receipt; keep intake primary record unchanged.
+    matches=[r for r in _rows(db,ident) if r["receipt_id"]==rid]
+    if len(matches)!=1:raise ValueError("Immutable selected native page receipt unavailable.")
+    raw["source_recovery_receipt_id"]=rid
+    return raw
+
+
+def read_fact_native_page(db,vid,page):
+    """Separate candidate-fact source input; only exact approved native custody.
+    No OCR/visual/model words, no inferred absent glyphs. Existing primary
+    record unchanged, old recovery without mode evidence held until qualified.
+    """
+    primary=read_page(db,vid,page)
+    if primary.get("status")=="NATIVE_TEXT_CAPTURED":
+        # Old primary native chars are immutable. A distinct exact selected
+        # render-command receipt may qualify them for source-only candidates.
+        if "render_command_spans" in primary["manifest"]:return primary
+        if not db.execute("SELECT 1 FROM source_recovery_receipts WHERE file_version_id=? AND page_no=? AND status='PDF_RENDER_COMMAND_REVIEW_ONLY' LIMIT 1",(vid,page)).fetchone():return primary
+        try:
+            from src.application.services.source_recovery import _source,_rows,fact_stage
+            from src.application.services.pdf_render_command_review import read_current,legacy_fact_receipt
+            ident,_,_=_source(db,vid)
+            matches=[(r,legacy_fact_receipt(db,ident,r)) for r in _rows(db,ident) if r["page_no"]==page and r["status"]=="PDF_RENDER_COMMAND_REVIEW_ONLY"]
+            eligible=[(r,b) for r,b in matches if b]
+            if len(eligible)!=1:return primary
+            r,provenance=eligible[0];stage=fact_stage(db,vid)
+            if stage.get("status")!="SOURCE_RECOVERY_DISPOSITION_RECORDED" or r["receipt_id"] not in stage.get("receipt_ids",[]):return primary
+            review=read_current(db,vid,page,allow_reinspection=False)
+            if review["source_recovery_receipt_id"]!=r["receipt_id"] or review["render_command_spans"]["sha256"]!=provenance["render_command_manifest_sha256"]:return primary
+            return {**primary,"manifest":{**primary["manifest"],"render_command_spans":{k:v for k,v in review["render_command_spans"].items() if k!="review_required"}},"native_recovery":provenance}
+        except (ValueError,OSError,TypeError,KeyError,RuntimeError,AttributeError,sqlite3.Error):return primary
+    def hold(reason):return {"status":"HOLD","reason":reason,"use":"SOURCE_REVIEW_ONLY"}
+    if primary.get("reason")!="NO_EXACT_COMPLETE_MANIFEST":return primary
+    try:
+        from src.application.services.source_recovery import _source,_rows,assess,_current_plan_dispositions,_verify_budget_link,PDF_NATIVE_BUDGET,fact_stage
+        from src.engine.extractors.pdfium_text_evidence import mode_evidence
+        ident,_,_=_source(db,vid)
+        pg=db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",(vid,page)).fetchone()
+        meta=json.loads(pg[0] or "{}") if pg else {}
+        old=meta.get("pdfium_raw_text_manifest") or {}
+        if old.get("status")!="HOLD" or old.get("reason")!="NATIVE_TEXT_STORAGE_BUDGET" or meta.get("evidence_quality")!="NATIVE" or meta.get("composition")!="vector":return primary
+        if not db.execute("""SELECT 1 FROM source_recovery_receipts WHERE file_version_id=? AND extraction_run_id=? AND page_no=? AND kind='DISPOSITION' AND status='RAW_RECOVERY_REVIEW_ONLY' LIMIT 1""",(vid,ident["extraction_run_id"],page)).fetchone():
+            return hold("CURRENT_NATIVE_BUDGET_RECOVERY_REQUIRED")
+        if fact_stage(db,vid).get("status")!="SOURCE_RECOVERY_DISPOSITION_RECORDED":return hold("CURRENT_SOURCE_DISPOSITION_NOT_TERMINAL")
+        plan,_=assess(db,vid,page)
+        rs=_rows(db,ident);current=_current_plan_dispositions(plan,rs).get(page)
+        if not current or current["status"]!="RAW_RECOVERY_REVIEW_ONLY" or current["payload"]["body"].get("selected_skill")!=PDF_NATIVE_BUDGET:return hold("CURRENT_APPROVED_NATIVE_BUDGET_DISPOSITION_REQUIRED")
+        _verify_budget_link(db,ident,current,rs)
+        link=current["payload"]["body"]["result"]["raw_receipt_id"]
+        r=next(x for x in rs if x["receipt_id"]==link)
+        raw=validate_selected_native_page(r["payload"]["body"]["capture"],ident["source_sha256"],page)
+        mode=mode_evidence(raw["manifest"],raw["characters"])
+        if mode.get("status")!="RENDER_COMMAND_SCOPE_CAPTURED" or mode["review_required"]:return hold("RECOVERED_NATIVE_RENDER_COMMAND_REVIEW_REQUIRED")
+        raw["native_recovery"]={"source_lane":"CURRENT_APPROVED_EXACT_NATIVE_BUDGET_RECOVERY","raw_receipt_id":link,
+          "disposition_receipt_id":current["receipt_id"],"extraction_run_id":ident["extraction_run_id"],"source_sha256":ident["source_sha256"],
+          "source_char_manifest_sha256":raw["manifest"]["chunk_set_sha256"],"render_command_manifest_sha256":mode["sha256"]}
+        return raw
+    except (ValueError,OSError,TypeError,KeyError,RuntimeError,StopIteration,AttributeError,sqlite3.Error):
+        return hold("CURRENT_NATIVE_RECOVERY_RECEIPT_OR_SOURCE_HELD")

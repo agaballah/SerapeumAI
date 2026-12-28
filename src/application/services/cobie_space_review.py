@@ -21,7 +21,8 @@ GUID=re.compile(r"[0-3][0-9A-Za-z_$]{21}")
 
 def intent(query):
     from src.application.services.quantity_register_review import intent as quantity_intent
-    return bool(COMMAND.fullmatch(query.strip()) or DOOR_COMMAND.fullmatch(query.strip()) or quantity_intent(query))
+    from src.application.services.cobie_component_review import intent as component_intent
+    return bool(COMMAND.fullmatch(query.strip()) or DOOR_COMMAND.fullmatch(query.strip()) or quantity_intent(query) or component_intent(query))
 
 def _sheet(db,project,source,row,archive,sheet,fields):
     """Read physical row inventory, then use established exact-cell binding
@@ -274,6 +275,8 @@ def review_fact(db,fact,result):
 def run(db,global_db,project,query):
     from src.application.services.quantity_register_review import intent as quantity_intent,run as quantity_run
     if quantity_intent(query):return quantity_run(db,global_db,project,query)
+    from src.application.services.cobie_component_review import intent as component_intent,run as component_run
+    if component_intent(query):return component_run(db,global_db,project,query)
     is_door=bool(DOOR_COMMAND.fullmatch(query.strip()));method=DOOR_METHOD if is_door else METHOD
     ctx=get_engineering_context(db,project);task=EngineeringRequest(db,project,query,global_db=global_db,journey="SCOPE",intent=method,deliverable="COBie door handover reconciliation" if is_door else "COBie space handover reconciliation",allowed_tools=(),max_calls=0)
     result=None;inputs=[]

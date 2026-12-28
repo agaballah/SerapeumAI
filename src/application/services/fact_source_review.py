@@ -40,7 +40,9 @@ def _native_location(row):
     meta = _dict(row["metadata_json"])
     ext = str(row["file_ext"]).lower()
     if ext == ".pdf" and meta.get("evidence_quality") == "NATIVE" and meta.get("composition") == "vector":
-        return f"Page {row['page_no']}"
+        from src.engine.extractors.pdfium_text_evidence import mode_scope
+        if not mode_scope(meta.get("pdfium_raw_text_manifest") or {}):
+            return f"Page {row['page_no']}"
     if ext == ".docx" and meta.get("evidence_quality") == "NATIVE_LOGICAL" and meta.get("location_kind") == "paragraph":
         return meta.get("location") or None
     if ext in (".txt", ".md", ".log") and meta.get("source_type") == "text" and meta.get("extractor") == "text-extractor-v1":
@@ -148,6 +150,12 @@ def fact_source_review(db, fact_id):
     if fact["fact_type"]=="project.observation.ruled_table_source":
         from src.application.services.ruled_table_source_review import review_saved_table_fact
         return review_saved_table_fact(db,fact,result)
+    if fact["fact_type"]=="project.observation.tender_schedule_item":
+        from src.application.services.tender_schedule_reconciliation import review_fact
+        return review_fact(db,fact,result)
+    if fact["fact_type"]=="project.observation.door_workgroup":
+        from src.application.services.door_workgroup_review import review_fact
+        return review_fact(db,fact,result)
     if fact["fact_type"]=="project.observation.drawing_schedule_reconciliation":
         from src.application.services.drawing_schedule_review import review_fact
         return review_fact(db,fact,result)
@@ -172,6 +180,18 @@ def fact_source_review(db, fact_id):
     if fact["fact_type"]=="project.observation.explicit_revision_difference":
         from src.application.services.engineering_document_workflow import review_revision_fact
         return review_revision_fact(db,fact,result)
+    if fact["fact_type"]=="project.observation.space_area_source":
+        from src.application.services.ifc_space_takeoff_review import review_fact
+        return review_fact(db,fact,result)
+    if fact["fact_type"]=="project.observation.ifc_material_assignment_source":
+        from src.application.services.ifc_material_review import review_fact
+        return review_fact(db,fact,result)
+    if fact["fact_type"]=="project.observation.ifc_distribution_system_source":
+        from src.application.services.ifc_distribution_review import review_fact
+        return review_fact(db,fact,result)
+    if fact["fact_type"]=="project.observation.cobie_component_type_reference":
+        from src.application.services.cobie_component_review import review_fact
+        return review_fact(db,fact,result)
     if fact["fact_type"] in ("project.observation.cobie_space_reconciliation","project.observation.cobie_door_reconciliation"):
         from src.application.services.cobie_space_review import review_fact
         return review_fact(db,fact,result)

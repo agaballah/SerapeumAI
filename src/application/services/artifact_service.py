@@ -97,6 +97,48 @@ class ArtifactService:
             return ""
 
         pdf = FPDF()
+        if content.get("review_only"):
+            # Existing FPDF generator; source-bound records, no model-created
+            # evidence or private reasoning. Deterministic recorded date.
+            from datetime import datetime,timezone
+            from fpdf.enums import XPos,YPos,MethodReturnValue
+            pdf.core_fonts_encoding="cp1252"
+            pdf.set_title(title)
+            pdf.set_author("SerapeumAI")
+            pdf.set_creation_date(datetime.fromtimestamp(content["recorded_at"],timezone.utc))
+            pdf.set_auto_page_break(True,margin=16)
+            pdf.set_margins(14,14,14)
+            def start_page():
+                pdf.add_page()
+                pdf.set_font("Helvetica","B",8)
+                pdf.cell(0,5,f"SERAPEUMAI | DRAFT REVIEW ONLY | Page {pdf.page_no()}",new_x=XPos.LMARGIN,new_y=YPos.NEXT)
+                pdf.ln(2)
+            start_page()
+            def write(value,size=10,bold=False):
+                text=str(value)
+                # Explicitly refuse unsupported glyphs, not ASCII replacement.
+                text.encode("cp1252",errors="strict")
+                pdf.set_font("Helvetica","B" if bold else "",size)
+                pdf.multi_cell(0,5,text,new_x=XPos.LMARGIN,new_y=YPos.NEXT)
+            write("SERAPEUMAI | ENGINEERING REVIEW",14,True)
+            write(title,14,True)
+            write("DRAFT - ENGINEER REVIEW ONLY - NOT PAYMENT OR CONSTRUCTION APPROVAL",10,True)
+            write(content["summary"])
+            def height(value,size=9,bold=False):
+                pdf.set_font("Helvetica","B" if bold else "",size)
+                return pdf.multi_cell(0,5,str(value),new_x=XPos.LMARGIN,new_y=YPos.NEXT,dry_run=True,output=MethodReturnValue.HEIGHT)
+            for section in content["sections"]:
+                first=section["rows"][0] if section["rows"] else ""
+                if pdf.will_page_break(4+height(section["heading"],12,True)+height(first)):start_page()
+                pdf.ln(3)
+                write(section["heading"],12,True)
+                for row in section["rows"]:
+                    if pdf.will_page_break(height(row)+1):start_page()
+                    write(row,9)
+                    pdf.ln(1)
+            full_path=self._new_output(filename,".pdf")
+            pdf.output(full_path)
+            return full_path
         pdf.add_page()
         
         # AECO Header
@@ -165,9 +207,22 @@ class ReviewOfficeArtifacts:
     _SECTIONS = (
         ("Overview", ("status","journey","run_id","project_id","can_govern_truth")),
         ("Engineering context", ("context","method","geometry_basis","procedure_bindings","method_execution_basis","output_classification")),
+        ("Drawing scenario and sheet", ("drawing_scenario",)),
+        ("Approved payment scenario", ("payment_scenario",)),
+        ("Approved estimate scenario", ("estimate_scenario","estimate_presentation")),
+        ("Executable procedure", ("executable_procedure",)),
+        ("Approved BOQ issue scenario", ("bid_chain_scenario",)),
+        ("Approved programme scenario", ("programme_scenario",)),
+        ("Approved site scenario", ("site_scenario",)),
+        ("Approved door workgroup", ("door_workgroup_scenario",)),
+        ("Approved tender schedule", ("tender_schedule_scenario",)),
+        ("Engineer selected originals", ("engineer_selected_sources",)),
+        ("Inspector source selection", ("inspector_selection",)),
         ("Results", ("result",)),
         ("Source evidence", ("sources",)),
         ("References", ("references",)),
+        ("Governing and method roles", ("reference_roles",)),
+        ("Programme source presence", ("programme_controls_presentation",)),
         ("Checks and holds", ("checks","holds")),
         ("Source disagreements", ("project_source_review",)),
         ("Review and lineage", ("review","revision_of","continuation_of")),
@@ -192,7 +247,23 @@ class ReviewOfficeArtifacts:
         def leaves(key,value):
             if isinstance(value,dict):
                 for k,v in value.items():
-                    if (packet.get("result") or {}).get("comparison_scope")=="SELECTED_LINKED_EVIDENCE_REVIEW_V1" and k in ("source_receipt","source_observation_receipt","native_quote","original_native_span"):
+                    if key=="inspector_selection" and k=="drawing_inputs":
+                        yield cls._text(f"{key}.{k}"),cls._text("Exact selected original drawing input retained in complete JSON dossier and existing engineering evidence register.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="ROADWAY_TENDER_BOQ_STATION_RECONCILIATION_V1" and k in ("row_register","segments","source_tables","ungraded_binder_totals","project_clause_receipts","project_edition_receipts","issuer_scope_links","source_fact_ids","table_fact_ids","native_quote_region","selection"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Complete exact original source receipts and calculations preserved in JSON dossier; disposition and station takeoff worksheets in Excel.")
+                    elif key=="result" and k=="native_revision_source_register":
+                        yield cls._text(f"{key}.{k}"),cls._text("Complete exact native XER source field differences and row receipts in the dedicated Excel register and JSON dossier; no computed CPM.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="IFC_COMPLETE_SPACE_PROFILE_TAKEOFF_V1" and k in ("row_register","unmatched_cobie_rows"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Complete editable space footprint and separate authored observations in Excel and exact JSON dossier.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="XER_AUTHORED_SOURCE_INVENTORY_V1" and k in ("source_tables","source_manifest"):
+                        yield cls._text(f"{key}.{k}"),"Exact native XER header/schema/end, source byte locators, complete table values and long/control/encoding-held byte chunks are retained in editable Excel and exact JSON/CSV dossier. Review only."
+                    elif (packet.get("result") or {}).get("comparison_scope")=="IFC_MATERIAL_ASSIGNMENT_SOURCE_REGISTER_V1" and k in ("row_register","source_categories","material_definitions"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Complete authored material assignment, occurrence/type and unit records in dedicated editable Excel source registers and exact JSON dossier; no effective material or QTO inferred.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="IFC_DISTRIBUTION_AUTHORED_REGISTER_V1" and k in ("row_register","source_categories"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Complete authored distribution occurrences and source relationships retained in dedicated Excel source registers and exact JSON dossier.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="NATIVE_TENDER_SCHEDULE_RECONCILIATION" and k in ("native_quote_region","rows","amendments","issuer_scope_links","issuer_date_holds","source_fact_ids"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Complete exact source evidence retained in JSON dossier; item and amendment registers in Excel.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="SELECTED_LINKED_EVIDENCE_REVIEW_V1" and k in ("source_receipt","source_observation_receipt","native_quote","original_native_span"):
                         yield cls._text(f"{key}.{k}"),cls._text("Exact original receipt retained in JSON dossier.")
                     elif (packet.get("result") or {}).get("comparison_scope")=="SELECTED_LINKED_EVIDENCE_REVIEW_V1" and k in ("source_register","groups","arithmetic_checks","comparisons","candidate_relationships"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated evidence review worksheets and JSON dossier")
@@ -206,13 +277,17 @@ class ReviewOfficeArtifacts:
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see Printed programme Excel register and complete JSON dossier")
                     elif (packet.get("result") or {}).get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW" and k=="timeline_review":
                         yield cls._text(f"{key}.{k}"),cls._text("Optional visual week-band review — see dedicated Week-band review and Week anchors sheets and full JSON dossier.")
-                    elif (packet.get("result") or {}).get("comparison_scope") in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1","IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1") and k in ("row_register","issues","unlisted_model_ids"):
+                    elif (packet.get("result") or {}).get("comparison_scope") in ("cobie_space_exact_identity_review_v1","cobie_door_exact_identity_review_v1","COBIE_COMPONENT_DIRECT_TYPE_REVIEW_V1","IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1") and k in ("row_register","issues","unlisted_model_ids"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated COBie Excel register and exact JSON dossier")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="TXDOT_RECORDED_ENGINEER_ESTIMATE_V1" and k=="row_register":
+                        yield cls._text(f"{key}.{k}"),cls._text("Complete editable line-item estimate register in dedicated Estimate worksheet and exact JSON dossier.")
                     elif (packet.get("result") or {}).get("comparison_scope")=="EXPLICIT_STRUCTURED_KEY_REVIEW_V1" and k in ("row_register","empty_rows","held_rows","right_only_column_values","date_checks"):
                         yield cls._text(f"{key}.{k}"),cls._text("Complete register in dedicated Excel worksheets and JSON dossier.")
                     elif (packet.get("result") or {}).get("comparison_scope")=="CURRENT_NATIVE_RELATION_PRESENCE" and k in ("native_relation_presence","issues"):
                         yield cls._text(f"{key}.{k}"),cls._text("Exact dependency/field register retained in dedicated Excel sheets and JSON dossier.")
-                    elif (packet.get("result") or {}).get("comparison_scope")=="CURRENT_NATIVE_LOGIC_REVIEW" and k in ("task_register","link_register","issues"):
+                    elif (packet.get("result") or {}).get("comparison_scope")=="SELECTED_EXTERIOR_DOOR_NOMINAL_WORKGROUP_V1" and k in ("row_register","elevation_view_captions"):
+                        yield cls._text(f"{key}.{k}"),cls._text("Complete source-linked workgroup register in dedicated Excel and JSON dossier.")
+                    elif (packet.get("result") or {}).get("comparison_scope")=="CURRENT_NATIVE_LOGIC_REVIEW" and isinstance(v,list) and k in ("task_register","link_register","issues","recorded_time_rows","calendar_days","calendar_intervals","task_controls","relationship_controls","project_controls","schedule_options","calendar_headers"):
                         yield cls._text(f"{key}.{k}"),cls._text(f"{len(v)} rows — see dedicated Schedule logic Excel registers and full JSON dossier")
                     else:yield from leaves(f"{key}.{k}",v)
             elif isinstance(value,list):
@@ -312,6 +387,47 @@ class ReviewOfficeArtifacts:
             expected[heading]=data
         revision=packet.get("result") or {}
         scope_doc=None
+        if revision.get("comparison_scope")=="ROADWAY_TENDER_BOQ_STATION_RECONCILIATION_V1":
+            from openpyxl.utils import get_column_letter
+            data=[("Item","Issued description","Issued quantity","Unit","Revised drawing quantity","Current disposition","Explicit C.02 source sum","Printed total","Written design takeoff SY","Delta vs issued","Source location / SHA","Actual payment")]
+            for r in revision["row_register"]:
+                c=r["column_comparison"] or {};d=r["design_takeoff"] or {};b=r["issuer_source"]
+                data.append((r["item"],r["description"],r["issuer_quantity"],r["issuer_unit"],r["revised_drawing_quantity"],r["status"],c.get("explicit_cell_sum","HELD"),c.get("printed_total","HELD"),d.get("display_area_sy","HELD"),c.get("delta_vs_issued","HELD"),Path(b["source_path"]).name+" | "+b["location"]+" | SHA256 "+b["source_sha256"],"HELD — NOT ACCEPTED"))
+            seg=[("Station range","Start ft","End ft","Length ft","Width ft","Plan area exact SY","Plan area rounded SY","Source grid row")]
+            for r in revision["segments"]:seg.append((r["station"],r["start_ft"],r["end_ft"],r["length_ft"],r["width_ft"],r["plan_area_sy"],r["display_area_sy"],str(r["row"])))
+            for heading,records in (("Current BOQ disposition",data),("Written station takeoff",seg)):
+                ws=book.create_sheet(heading);records=[tuple(cls._text(x) for x in row) for row in records]
+                for i,row in enumerate(records,1):
+                    for j,value in enumerate(row,1):
+                        c=ws.cell(i,j,value);c.data_type="s";c.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:c.fill=PatternFill("solid",fgColor="214761");c.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=32 if i==1 else 54
+                for j in range(1,len(records[0])+1):ws.column_dimensions[get_column_letter(j)].width=45 if j in (2,6,11) else 22
+                ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=records
+        if revision.get("comparison_scope")=="NATIVE_TENDER_SCHEDULE_RECONCILIATION":
+            from openpyxl.utils import get_column_letter
+            roles=("original_drawing","revised_drawing","manual_proposal","issued_proposal")
+            data=[("Item","Status","Quantity/unit match","Historical description changed",*(f"{role} {f}" for role in roles for f in ("description","quantity","unit","source")),"Payable quantity")]
+            for row in revision["rows"]:
+                values=[]
+                for role in roles:
+                    x=row[role];r=x["source"]
+                    values.extend((x["description"],x["quantity_literal"],x["unit"],Path(r["source_path"]).name+" | "+r["location"]+" | SHA256 "+r["source_sha256"]))
+                data.append((row["item"],row["status"],str(row["quantity_unit_match"]),str(row["historical_description_changed"]),*values,"HELD — NOT MEASURED"))
+            notes=[("Items","Type","Exact issuer statement","Source / location / hash")]
+            for v in revision["issuer_scope_links"]:
+                r=v["statement"];notes.append((", ".join(v["items"]),v["kind"],r["quote"],Path(r["source_path"]).name+" | "+r["location"]+" | "+r["source_sha256"]))
+            for v in revision["issuer_date_holds"]:
+                r=v["acknowledgment_source"];notes.append(("Issue "+v["issue"],"DATE_DISAGREEMENT_HOLD",v["header_date"]+" vs "+v["acknowledgment_date"],Path(r["source_path"]).name+" | "+r["location"]+" | "+r["source_sha256"]))
+            for heading,records in (("Tender item comparison",data),("Issuer scope changes",notes)):
+                ws=book.create_sheet(heading);records=[tuple(cls._text(x) for x in row) for row in records]
+                for i,row in enumerate(records,1):
+                    for j,value in enumerate(row,1):
+                        c=ws.cell(i,j,value);c.data_type="s";c.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:c.fill=PatternFill("solid",fgColor="214761");c.font=Font(color="FFFFFF",bold=True)
+                    ws.row_dimensions[i].height=32 if i==1 else 64
+                for j in range(1,len(records[0])+1):ws.column_dimensions[get_column_letter(j)].width=55 if heading=="Tender item comparison" else (90 if j==3 else 45)
+                ws.freeze_panes="E2" if heading=="Tender item comparison" else "B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=records
         if revision.get("comparison_scope")=="AUTHORED_SCOPE_SECTION_REVIEW_V1":
             from openpyxl.utils import get_column_letter
             # The engineer gets the exact authored scope in a readable review
@@ -369,9 +485,24 @@ class ReviewOfficeArtifacts:
         if logic.get("skill_id")=="GAO_16_89G_BP2_LOGIC_REVIEW_V1":
             from openpyxl.utils import get_column_letter
             obs=logic["observations"]
-            for heading,records in (("Schedule logic tasks",obs["task_register"]),("Schedule logic links",obs["link_register"]),("Schedule source issues",packet["result"]["issues"])):
+            controls=packet["result"].get("programme_controls") or {}
+            control_sheets=tuple((title,controls.get(k,[])) for title,k in (("Programme project controls","project_controls"),("Programme schedule options","schedule_options"),("Programme task controls","task_controls"),("Programme relationship controls","relationship_controls"),("Programme calendar headers","calendar_headers"),("Programme calendar days","calendar_days"),("Programme calendar intervals","calendar_intervals")))
+            for heading,records in (("Schedule logic tasks",obs["task_register"]),("Schedule logic links",obs["link_register"]),("Schedule source issues",packet["result"]["issues"]),("Schedule recorded dates",(packet["result"].get("recorded_time_register") or {}).get("recorded_time_rows",[])))+control_sheets:
                 if not records:continue
-                cols=tuple(records[0]);data=[cols]+[tuple(cls._text(r[k]) for k in cols) for r in records]
+                cols=tuple(records[0]);present=bool(packet.get("programme_controls_presentation")) and heading.startswith("Programme ")
+                data=[cols+(('Source value presence',) if present else ())]
+                for r in records:
+                    values=tuple(cls._text(r[k]) for k in cols)
+                    if present:
+                        from src.application.services.programme_controls import MS_TASK,XER_TASK
+                        if heading in ("Programme project controls","Programme schedule options"): fields={r["field"]:r["value"]}
+                        elif heading=="Programme task controls":fields={k:r[k] for k in (*MS_TASK,*XER_TASK) if k in r}
+                        elif heading=="Programme calendar headers":fields=r["calendar_fields"]
+                        elif heading=="Programme calendar days":fields={k:r[k] for k in ("day_code","raw_date_code","from_date","to_date","day_working")}
+                        elif heading=="Programme calendar intervals":fields={k:r[k] for k in ("start","finish")}
+                        else:fields={k:r[k] for k in ("successor_uid","predecessor_uid","lag_raw","lag_format","relationship_type","calendar_basis")}
+                        values+=(cls._text({k:"ABSENT" if v is None else "PRESENT_EMPTY" if v=="" else "PRESENT_VALUE" for k,v in fields.items()}),)
+                    data.append(values)
                 ws=book.create_sheet(heading)
                 for i,row in enumerate(data,1):
                     for j,value in enumerate(row,1):
@@ -380,7 +511,45 @@ class ReviewOfficeArtifacts:
                     ws.row_dimensions[i].height=32 if i==1 else 38
                 for j,k in enumerate(cols,1):
                     ws.column_dimensions[get_column_letter(j)].width=42 if k in ("name","location","source_location","flags") else 29
+                if present:ws.column_dimensions[get_column_letter(len(cols)+1)].width=70
                 ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+        door=(packet.get("result") or {})
+        if door.get("comparison_scope")=="SELECTED_EXTERIOR_DOOR_NOMINAL_WORKGROUP_V1":
+            from openpyxl.utils import get_column_letter
+            heading="Door workgroup quantities";ws=book.create_sheet(heading)
+            cols=("id","type","size_literal","count","width_mm","height_mm","nominal_face_area_m2","status","hold","geometry")
+            data=[cols]+[tuple(cls._text(r[k]) for k in cols) for r in door["row_register"]]
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=34 if i==1 else 90
+            for j,k in enumerate(cols,1):ws.column_dimensions[get_column_letter(j)].width=65 if k in ("geometry","hold") else 27
+            ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+        if door.get("type_schedule_register"):
+            from openpyxl.utils import get_column_letter
+            heading="Door type count reconciliation";ws=book.create_sheet(heading)
+            cols=("type_code","size_code","authored_count","width_mm","height_mm","plan visible tags","elevation visible tags","qualified_count","selected_count","nominal_area_per_occurrence_m2","status")
+            data=[cols]+[tuple(cls._text(x) for x in (r["type_code"],r["size_code"],r["authored_count"],r["width_mm"],r["height_mm"],len(r["plan_tag_locations"]),len(r["elevation_tag_locations"]),r["qualified_count"],r["selected_count"],r["nominal_area_per_occurrence_m2"],r["status"])) for r in door["type_schedule_register"]]
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=34 if i==1 else 62
+            for j,k in enumerate(cols,1):ws.column_dimensions[get_column_letter(j)].width=55 if k=="status" else 25
+            ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+        site_conditions=(packet.get("result") or {}).get("conditional_requirement_register") or []
+        if site_conditions:
+            from openpyxl.utils import get_column_letter
+            heading="Conditional requirements";ws=book.create_sheet(heading)
+            cols=tuple(site_conditions[0]);data=[cols]+[tuple(cls._text(row[k]) for k in cols) for row in site_conditions]
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=34 if i==1 else 80
+            for j,k in enumerate(cols,1):ws.column_dimensions[get_column_letter(j)].width=64 if k in ("exact_sentence","prohibited_work_literal","until_condition_literal") else 26
+            ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
         limit=packet.get("result") or {}
         if limit.get("comparison_scope")=="EXPLICIT_WRITTEN_LIMIT_REVIEW_V1":
             from openpyxl.utils import get_column_letter
@@ -763,6 +932,127 @@ class ReviewOfficeArtifacts:
             small.add_paragraph("See COBie doors worksheet for each declared door, exact source cells, direct native type and boundary relations. Storey containment never proves room location. Different naming conventions are not themselves a defect; review original evidence.")
             small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);cobie_doc=cls._zip_normalize(stream.getvalue())
             if [tuple(c.text for c in rr.cells) for rr in Document(BytesIO(cobie_doc)).tables[0].rows]!=compact:raise ValueError("COBie door summary read-back mismatch.")
+        elif programme.get("comparison_scope")=="IFC_COMPLETE_SPACE_PROFILE_TAKEOFF_V1":
+            from openpyxl.utils import get_column_letter
+            from decimal import Decimal, ROUND_HALF_UP
+            heading="Space profile takeoff";ws=book.create_sheet(heading)
+            cols=("IFC GUID","Room","IFC STEP space","Profile STEP","Profile type","Geometry status","Outer m²","Void m²","Measured profile m²","GSA authored literal (m² if verified)","COBie GUID state","COBie row","COBie room","COBie floor","COBie GrossArea literal","COBie NetArea literal","COBie declared unit","Profile minus GSA m² (diagnostic)","Profile minus COBie gross m² (diagnostic)","Profile minus COBie net m² (diagnostic)","Basis hold","IFC quantity / COBie cell refs")
+            data=[cols]
+            for row in programme["row_register"]:
+                measure=[float(Decimal(row[k]).quantize(Decimal("0.001"),rounding=ROUND_HALF_UP)) if row.get(k) is not None else "" for k in ("outer_m2","voids_m2","profile_area_m2")]
+                data.append((row["guid"],str(row["room"]),str(row["space_step"]),str(row.get("profile_step","")),row.get("profile_type",""),row["status"],*measure,cls._text(row["gsa_source_quantities"]),row["cobie_state"],str(row["cobie_source_row"] or ""),str(row["cobie_room"] or ""),str(row["cobie_floor"] or ""),"" if row["cobie_gross_literal"] is None else cls._text(row["cobie_gross_literal"]),"" if row["cobie_net_literal"] is None else cls._text(row["cobie_net_literal"]),str(row.get("cobie_unit") or ""),str(row.get("geometric_minus_gsa_m2") or ""),str(row.get("geometric_minus_cobie_gross_m2") or ""),str(row.get("geometric_minus_cobie_net_m2") or ""),row["area_basis_comparison"],cls._text([row["gsa_source_quantities"],[x["cells"] for x in row["cobie_rows"]]])))
+            check=[]
+            for i,row in enumerate(data,1):
+                expected_row=[]
+                for j,v in enumerate(row,1):
+                    numeric=i>1 and j in (7,8,9) and v!=""
+                    cell=ws.cell(i,j,v if numeric else str(v))
+                    if numeric:cell.number_format="0.000"
+                    else:cell.data_type="s"
+                    expected_row.append(str(v) if not numeric or v!=int(v) else str(int(v)))
+                    cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                check.append(tuple(expected_row))
+            for j in range(1,len(cols)+1):ws.column_dimensions[get_column_letter(j)].width=25 if j<=16 else 48
+            ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=check
+            missing=book.create_sheet("Unmatched COBie")
+            data=[("Row","GUID","Room","GrossArea literal","NetArea literal","Source cells")]+[(str(r["row"]),str(r["values"]["ExtIdentifier"]),str(r["values"]["Name"]),cls._text(r["values"]["GrossArea"]),cls._text(r["values"]["NetArea"]),cls._text(r["cells"])) for r in programme["unmatched_cobie_rows"]]
+            for i,row in enumerate(data,1):
+                for j,v in enumerate(row,1):
+                    cell=missing.cell(i,j,v);cell.data_type="s"
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+            expected["Unmatched COBie"]=data
+            small=Document();small.add_heading("Complete IFC space profile takeoff — review only",level=1)
+            small.add_paragraph(programme["summary"])
+            small.add_paragraph("Editable areas are rounded to 0.001 m² for presentation; exact analytic values and source links retained in the JSON dossier. GSA and COBie source literals are not interchangeable area definitions.")
+            for source in packet["sources"]:small.add_paragraph(Path(source["source_path"].replace("\\","/")).name+" | SHA-256 "+source["source_sha256"])
+            small.add_paragraph("COBie Facility authored area basis: "+cls._text(programme["cobie_facility_area_basis"]))
+            for hold in programme["holds"]:small.add_paragraph(hold)
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);cobie_doc=cls._zip_normalize(stream.getvalue())
+        elif programme.get("comparison_scope")=="XER_AUTHORED_SOURCE_INVENTORY_V1":
+            cobie_doc=None
+            from openpyxl.utils import get_column_letter
+            from src.application.services.xer_source_inventory import literal_bytes
+            def xer_sheet(title,data):
+                ws=book.create_sheet(title)
+                for i,row in enumerate(data,1):
+                    for j,value in enumerate(row,1):
+                        if not isinstance(value,str) or len(value)>32000:raise ValueError("XER editable source cell budget exceeded.")
+                        cell=ws.cell(i,j,value);cell.data_type="s"
+                        if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                for j in range(1,len(data[0])+1):ws.column_dimensions[get_column_letter(j)].width=22 if j<=4 else 30
+                ws.freeze_panes="E2";ws.auto_filter.ref=ws.dimensions;expected[title]=data
+            manifest=programme["source_manifest"]
+            xer_sheet("XER source framing",[("Line","Marker","Byte start","Byte end exclusive","Line SHA256","Exact original framing fields hex")]+[(str(r["line"]),r["marker"],str(r["byte_span"][0]),str(r["byte_span"][1]),r["raw_line_sha256"],cls._text(r["source_fields_hex"])) for r in manifest["framing"]])
+            chunks=[("Table","Source line","Field index zero based","Field name","Chunk index","Chunk count","Byte start","Byte end exclusive","Disposition","Exact bytes hex")]
+            for table,t in programme["source_tables"].items():
+                data=[("Source line","Byte start","Byte end exclusive","Line SHA256",*t["fields"])]
+                for r in t["rows"]:
+                    v=[];pos=r["byte_span"][0]+3
+                    for i,value in enumerate(r["values"]):
+                        b=literal_bytes(value)
+                        if isinstance(value,dict) or len(b)>30000:
+                            state=value["status"] if isinstance(value,dict) else "LONG_LITERAL_SOURCE_BYTES"
+                            v.append("[Exact bytes in XER byte chunks]")
+                            pieces=[b[k:k+15000] for k in range(0,len(b),15000)]
+                            for j,piece in enumerate(pieces):
+                                a=pos+j*15000;chunks.append((table,str(r["line"]),str(i),t["fields"][i],str(j),str(len(pieces)),str(a),str(a+len(piece)),state,piece.hex()))
+                        else:v.append(value)
+                        pos+=len(b)+1
+                    v.extend(["[MISSING TRAILING SOURCE FIELD]"]*(len(t["fields"])-len(v)))
+                    data.append((str(r["line"]),str(r["byte_span"][0]),str(r["byte_span"][1]),r["raw_line_sha256"],*v))
+                xer_sheet("XER "+table,data)
+            xer_sheet("XER byte chunks",chunks)
+        elif programme.get("comparison_scope") in ("IFC_DISTRIBUTION_AUTHORED_REGISTER_V1","IFC_MATERIAL_ASSIGNMENT_SOURCE_REGISTER_V1"):
+            from openpyxl.utils import get_column_letter
+            def sheet(title,data):
+                ws=book.create_sheet(title)
+                for i,row in enumerate(data,1):
+                    for j,value in enumerate(row,1):
+                        cell=ws.cell(i,j,value);cell.data_type="s"
+                        if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                for j in range(1,len(data[0])+1):ws.column_dimensions[get_column_letter(j)].width=22 if j<=3 else 45
+                ws.freeze_panes="B2";ws.auto_filter.ref=ws.dimensions;expected[title]=data
+            material=programme.get("comparison_scope")=="IFC_MATERIAL_ASSIGNMENT_SOURCE_REGISTER_V1"
+            if material:
+                columns=("step","role","guid","class","name","description","tag","direct_source_state","direct_material_links","direct_literal_material_names","type_links","type_attached_material_links","effective_material","source_statement_sha256")
+                data=[columns]+[tuple(cls._text(x[k]) for k in columns) for x in programme["row_register"]]
+                sheet("Material assignment register",data)
+                columns=("step","class","material_definition_scope","source_name","literal_material_names","authored_length_fields","length_unit_source","source_statement_sha256")
+                data=[columns]+[tuple(cls._text(x[k]) for k in columns) for x in programme["material_definitions"]]
+                sheet("Material definitions",data)
+                sheet("Original length unit",[("Source field","Literal value")]+[(k,cls._text(v)) for k,v in programme["source_length_unit"].items()])
+            else:
+                columns=("step","guid","class","name","description","object_type","tag","type_links","container_links","system_properties","owned_port_links","formal_system_membership","source_statement_sha256")
+                data=[columns]+[tuple(cls._text(x[k]) for k in columns) for x in programme["row_register"]]
+                sheet("Distribution register",data)
+            cobie_doc=None
+            for category,rows in programme["source_categories"].items():
+                header=("STEP","Authored IFC class","Statement SHA256","Exact original STEP statement","Exact named authored fields and refs") if material else ("STEP","Authored IFC class","Statement SHA256","Exact selected literal fields and refs")
+                data=[header]+[tuple(cls._text(v) for v in r) for r in rows]
+                if any(len(v)>32000 for row in data for v in row):raise ValueError("IFC source row exceeds editable cell budget.")
+                sheet("Src "+category,data)
+        elif programme.get("comparison_scope")=="COBIE_COMPONENT_DIRECT_TYPE_REVIEW_V1":
+            from openpyxl.utils import get_column_letter
+            heading="COBie component types";ws=book.create_sheet(heading)
+            data=[("Component row","Component GUID","COBie type name","COBie Type GUID","IFC type GUID","IFC STEP occurrence","IFC STEP type relation","Identity status","Type reference comparison","Exact source cells / Type row")]
+            for r in programme["row_register"]:
+                v=r["values"];n=r["native"] or {};t=r["type_rows"]
+                data.append((str(r["row"]),v["ExtIdentifier"],v["TypeName"],", ".join(x["values"]["ExtIdentifier"] for x in t),", ".join(x["target_guid"] for x in n.get("type",[])),str(n.get("step_id","")),", ".join(str(x["relationship_step"]) for x in n.get("type",[])),r["state"],r["field_checks"]["type"],cls._text({"Component":{k:c["cell"] for k,c in r["cells"].items()},"Type":[{"row":x["row"],"cells":{k:c["cell"] for k,c in x["cells"].items()}} for x in t]})))
+            for i,row in enumerate(data,1):
+                for j,value in enumerate(row,1):
+                    cell=ws.cell(i,j,value);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=32 if i==1 else 48
+            for j,width in enumerate((15,29,24,30,30,19,22,28,29,65),1):ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
+            small=Document();small.add_heading("COBie / IFC component type review",level=1)
+            small.add_paragraph("REVIEW ONLY. No governing source selected, no room or asset operating acceptance.")
+            small.add_paragraph(programme["summary"])
+            for source in packet["sources"]:small.add_paragraph(Path(source["source_path"].replace("\\","/")).name+" | SHA-256 "+source["source_sha256"])
+            small.add_paragraph("Review every source-linked type reference in the COBie component types worksheet. The source SHA and exact STEP/worksheet positions remain in the JSON dossier.")
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);cobie_doc=cls._zip_normalize(stream.getvalue())
+            if "REVIEW ONLY" not in " ".join(p.text for p in Document(BytesIO(cobie_doc)).paragraphs):raise ValueError("Component type summary read-back mismatch.")
         elif programme.get("comparison_scope")=="IFC_WORKBOOK_QUANTITY_REGISTER_REVIEW_V1":
             from openpyxl.utils import get_column_letter
             heading="Quantity register";ws=book.create_sheet(heading)
@@ -789,6 +1079,21 @@ class ReviewOfficeArtifacts:
             stream=BytesIO();small.save(stream);cobie_doc=cls._zip_normalize(stream.getvalue())
             if not any(programme["summary"]==p.text for p in Document(BytesIO(cobie_doc)).paragraphs):raise ValueError("Quantity note read-back mismatch.")
         else:cobie_doc=None
+        if programme.get("native_revision_source_register") is not None:
+            from openpyxl.utils import get_column_letter
+            reg=programme["native_revision_source_register"]
+            tables=[("Native revision rows",("table","native_id","state","prior","current","changed_fields"),reg["rows"]),
+                    ("Native field changes",("table","native_id","field","prior_line","current_line","before","after"),reg["changed_fields"])]
+            for heading,cols,records in tables:
+                data=[cols]+[tuple(cls._text(r.get(k,"")) for k in cols) for r in records]
+                if any(len(v)>32000 for row in data for v in row):raise ValueError("Native programme revision row exceeds editable cell bound.")
+                ws=book.create_sheet(heading)
+                for i,row in enumerate(data,1):
+                    for j,v in enumerate(row,1):
+                        cell=ws.cell(i,j,v);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                        if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                for j in range(1,len(cols)+1):ws.column_dimensions[get_column_letter(j)].width=26 if j<=3 else 45
+                ws.freeze_panes="C2";ws.auto_filter.ref=ws.dimensions;expected[heading]=data
         if programme.get("comparison_scope")=="PRINTED_NATIVE_PROGRAMME_LABEL_REVIEW":
             from openpyxl.utils import get_column_letter
             heading="Printed programme";ws=book.create_sheet(heading)
@@ -943,6 +1248,50 @@ class ReviewOfficeArtifacts:
             for h in payment["method_steps"]+payment["holds"]:small.add_paragraph(h)
             small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);payment_doc=cls._zip_normalize(stream.getvalue())
             if payment["summary"] not in [p.text for p in Document(BytesIO(payment_doc)).paragraphs]:raise ValueError("Payment draft read-back mismatch.")
+        estimate_doc=None
+        est=packet.get("result") or {}
+        if est.get("comparison_scope")=="TXDOT_RECORDED_ENGINEER_ESTIMATE_V1" and packet.get("estimate_presentation"):
+            from decimal import Decimal
+            from openpyxl.utils import get_column_letter
+            cols=("item_sequence","bid_code","description","unit","quantity","rate_per_unit","extension","currency","source_row","source_line_start","source_line_end","rate_basis","commercial_adjustment")
+            ws=book.create_sheet("Estimate");records=[cols]+[tuple(r[k] for k in cols) for r in est["row_register"]]
+            readback=[]
+            for i,row in enumerate(records,1):
+                line=[]
+                for j,value in enumerate(row,1):
+                    numeric=i>1 and cols[j-1] in ("quantity","rate_per_unit","extension")
+                    if numeric:
+                        d=Decimal(value);candidate=int(d) if d==d.to_integral_value() else float(d)
+                        if Decimal(str(candidate))!=d:raise ValueError("Estimate number exceeds exact editable spreadsheet precision.")
+                        cell=ws.cell(i,j,candidate);cell.number_format="0.000###" if cols[j-1]=="quantity" else "#,##0.00####"
+                        line.append(str(candidate))
+                    else:
+                        v=cls._text(value);cell=ws.cell(i,j,v);cell.data_type="s";line.append(v)
+                    cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                readback.append(tuple(line))
+                ws.row_dimensions[i].height=28 if i==1 else 36
+            for j,width in enumerate((14,15,46,12,18,18,19,12,13,15,15,32,24),1):ws.column_dimensions[get_column_letter(j)].width=width
+            ws.freeze_panes="E2";ws.auto_filter.ref=ws.dimensions;expected["Estimate"]=readback
+            controls=[("Field","Value"),("Project ID",est["project_id"]),("Source letting date",est["source_let_date"]),("Currency",est["currency"]),("Checked subtotal",est["subtotal"]),("Recorded sealed estimate",est["recorded_sealed_estimate"]),("Difference",est["difference"]),("Rounding",est["rounding"])]+[("Hold",x) for x in est["holds"]]
+            ws=book.create_sheet("Estimate controls")
+            for i,row in enumerate(controls,1):
+                for j,v in enumerate(row,1):
+                    cell=ws.cell(i,j,v);cell.data_type="s";cell.alignment=Alignment(vertical="top",wrap_text=True)
+                    if i==1:cell.fill=PatternFill("solid",fgColor="214761");cell.font=Font(color="FFFFFF",bold=True)
+                ws.row_dimensions[i].height=40 if i>1 else 25
+            ws.column_dimensions["A"].width=28;ws.column_dimensions["B"].width=100;expected["Estimate controls"]=controls
+            small=Document();small.styles["Normal"].font.name="Calibri"
+            small.add_heading("Recorded engineer estimate — review only",0)
+            small.add_paragraph(est["summary"]);small.add_paragraph(est["rounding"])
+            small.add_paragraph("Editable Estimate workbook contains every item, quantity, unit, supplied rate, extension and exact source row. JSON preserves original numeric literals.")
+            small.add_heading("Selected source and method",1)
+            for e in packet["sources"]:small.add_paragraph(f"{Path(e['source_path']).name} | {e['location']} | {e['source_sha256']}")
+            for ref in packet["references"]:small.add_paragraph(f"{ref['code']} | edition {ref['edition']} | {ref['locator']}")
+            small.add_heading("Engineer review holds",1)
+            for h in est["holds"]:small.add_paragraph(h)
+            small.core_properties.author="SerapeumAI";stream=BytesIO();small.save(stream);estimate_doc=cls._zip_normalize(stream.getvalue())
+            if est["summary"] not in [p.text for p in Document(BytesIO(estimate_doc)).paragraphs]:raise ValueError("Estimate note read-back mismatch.")
         book.properties.creator="SerapeumAI";book.properties.title=title
         stream=BytesIO();book.save(stream);book.close()
         excel=cls._zip_normalize(stream.getvalue())
@@ -961,6 +1310,7 @@ class ReviewOfficeArtifacts:
         results={"review.docx":word,"review.xlsx":excel}
         if linked_doc is not None:results["linked_evidence_note.docx"]=linked_doc
         if payment_doc is not None:results["payment_basis_note.docx"]=payment_doc
+        if estimate_doc is not None:results["estimate_note.docx"]=estimate_doc
         if scope_doc is not None:results["scope_review.docx"]=scope_doc
         if concise is not None:results["bid_impact_note.docx"]=concise
         if dimension_doc is not None:results["dimension_chain_note.docx"]=dimension_doc

@@ -231,7 +231,7 @@ def validate_saved(db,global_db,project_id,query,work):
     selection=_selection(query)
     if selection!=work["selection"]:raise ValueError("Selected written requirement changed.")
     identity=source_snapshot(db,project_id,selection);g=work["reference_roles"]["governing"]
-    refs,span=selected_reference(db,global_db,project_id,{"standard_id":g["standard_id"],"path":g["locator"]},selection)
+    refs,span=selected_reference(db,global_db,project_id,(g.get("governing_selection") or {"standard_id":g["standard_id"],"path":g["locator"]}),selection)
     if [identity]!=work["inputs"] or refs!=work["reference_roles"] or reference_records(global_db,refs)!=work["references"] or span!=work["reference_span"] or {**evaluate(selection),"reference_original_span":span}!=work["result"]:
         raise ValueError("Selected source, reference or written numerical review changed.")
     verify_project_fact(db,project_id,query,selection,identity)

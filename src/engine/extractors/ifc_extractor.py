@@ -272,6 +272,42 @@ def _native_door_identity(product):
         **{k:sorted(v,key=lambda x:x["relationship_step"]) for k,v in links.items()}}
 
 
+# Compact direct type association for any exact native element class. No
+# geometry, inferred relation, or type-property semantics. Bound the whole
+# indexed source independent of the general STEP graph budget; if held,
+# preserve all existing source lanes and explicit diagnostics.
+MAX_COMPONENT_TYPE_ROWS=5000
+
+def capture_component_types(file_path,model,entity_class=None):
+    import hashlib
+    products=[p for p in model.by_type("IfcElement") if entity_class is None or p.is_a()==entity_class]
+    if len(products)>MAX_COMPONENT_TYPE_ROWS:raise ValueError("Complete element type identity inventory exceeds bounded source review.")
+    rows={};wanted=set()
+    for p in products:
+        guid=p.GlobalId;step=p.id()
+        if not isinstance(guid,str) or not re.fullmatch(r"[0-3][0-9A-Za-z_$]{21}",guid) or guid in rows:raise ValueError("Invalid or duplicate native element GUID.")
+        rels=list(getattr(p,"IsTypedBy",[]) or [])+list(getattr(p,"IsDefinedBy",[]) or [])
+        links=[]
+        for r in {x.id():x for x in rels}.values():
+            if r.is_a("IfcRelDefinesByType") and p in r.RelatedObjects:
+                target=r.RelatingType
+                if target is None or len(links)>=64:raise ValueError("Invalid or excessive native type relations.")
+                links.append({"relationship_step":r.id(),"target_step":target.id(),"target_class":target.is_a(),"target_guid":target.GlobalId})
+                wanted.update((r.id(),target.id()))
+        wanted.add(step)
+        rows[guid]={"guid":guid,"class":p.is_a(),"name":p.Name,"step_id":step,"type":sorted(links,key=lambda x:x["relationship_step"])}
+    authored=_exact_step_statements(file_path,wanted)
+    # Hash exact decoded original statement text (including STEP delimiter).
+    # Full original archive and exact STEP identities remain authority.
+    hs=lambda n:hashlib.sha256(authored[n].encode("utf-8")).hexdigest()
+    for r in rows.values():
+        r["component_statement_text_sha256"]=hs(r["step_id"])
+        for t in r["type"]:
+            t["relationship_statement_text_sha256"]=hs(t["relationship_step"])
+            t["target_statement_text_sha256"]=hs(t["target_step"])
+    if len(json.dumps(rows,ensure_ascii=False).encode())>8*1024*1024:raise ValueError("Component type source evidence exceeds bounded text inventory.")
+    return rows
+
 def _bind_exact_step_evidence(file_path, records):
     bindings = []
     def bind(obj, field, id_field):
@@ -627,6 +663,11 @@ class IFCExtractor(BaseExtractor):
                                                     "provenance": {"entity": storey.is_a()}
                                                 })
 
+            # Optional compact literal direct type association lane, separate
+            # from the general STEP graph and all existing projections.
+            component_type_index={};component_type_hold=None
+            try:component_type_index=capture_component_types(file_path,f)
+            except (ValueError,TypeError,AttributeError,RuntimeError,OSError,OverflowError) as exc:component_type_hold=str(exc)[:220]
             # 3. Product Extraction with PSet & QSet Resolution
             for product in f.by_type("IfcProduct"):
                 psets = ifcopenshell.util.element.get_psets(product)
@@ -671,6 +712,7 @@ class IFCExtractor(BaseExtractor):
                                 **native_evidence,
                                 **({"NativeSpaceEvidence":_native_space_identity(product)} if pset_index==0 and product.is_a("IfcSpace") else {}),
                                 **({"NativeDoorEvidence":_native_door_identity(product)} if pset_index==0 and product.is_a("IfcDoor") else {}),
+                                **({"NativeComponentTypeEvidence":component_type_index[product.GlobalId]} if pset_index==0 and product.GlobalId in component_type_index else {}),
                                 **({"NativeQuantityEvidence":{"product_step":product.id() if hasattr(product,"id") else None,
                                      "occurrence_quantities":native_quantities}, "NativeGeometryEvidence":native_geometry} if pset_index==0 else {})
                             },
@@ -714,6 +756,8 @@ class IFCExtractor(BaseExtractor):
 
             _bind_exact_step_evidence(file_path, records)
             metadata={"ifc_reader_version":str(getattr(ifcopenshell,"version","unknown")),"ifc_schema":f.schema,"quantity_status":"RAW_SOURCE_NOT_VALIDATED","ifc_space_identity_evidence":{"status":"LITERAL_SPACE_IDENTITY_RETAINED","count":len(f.by_type("IfcSpace"))},"ifc_door_identity_evidence":{"status":"LITERAL_DOOR_RELATIONS_RETAINED","count":len(f.by_type("IfcDoor"))}}
+            metadata["ifc_component_type_identity_evidence"]={"status":"HOLD" if component_type_hold else "LITERAL_DIRECT_TYPE_IDENTITIES_RETAINED","count":len(component_type_index),"reason":component_type_hold}
+            if component_type_hold:metadata.update(partial=True,coverage_holds=[component_type_hold])
             try:
                 graph,manifest=_authored_step_graph(file_path,f)
                 if len(records)+len(graph)>100_000:raise ValueError("IFC total record budget")
@@ -721,7 +765,7 @@ class IFCExtractor(BaseExtractor):
                 metadata["ifc_authored_source_graph"]=manifest
             except (ValueError,TypeError,AttributeError,RuntimeError,OSError,OverflowError) as exc:
                 reason="IFC authored source graph held: "+str(exc)[:220]
-                metadata.update(partial=True,ifc_authored_source_graph={"status":"HOLD","reason":reason},coverage_holds=[reason])
+                metadata.update(partial=True,ifc_authored_source_graph={"status":"HOLD","reason":reason},coverage_holds=[*metadata.get("coverage_holds",[]),reason])
             diagnostics.append(f"Successfully parsed {len(records)} Engineering-Scale IFC entities.")
             return ExtractionResult(records=records, diagnostics=diagnostics, metadata=metadata,success=True)
             

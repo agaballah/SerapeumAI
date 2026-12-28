@@ -19,8 +19,9 @@ def capture_governing_reference(controller, project_id, uses_governing):
     candidate=ReferenceManager(controller.db).get_governing_reference(project_id)
     if not candidate: return None
     try:
-        from src.application.services.procedure_catalog import resolve_clause
-        resolve_clause(controller.db,controller.global_db,project_id,"U03",candidate["standard_id"],candidate["path"])
+        from src.application.services.procedure_catalog import resolve_governing_clause
+        if candidate.get("binding_version")!=1:raise ValueError("Historical selection requires confirmed current applicability")
+        resolve_governing_clause(controller.db,controller.global_db,project_id,"U03",candidate)
         return candidate
     except (ValueError,KeyError,OSError):
         return {**candidate,"_invalid":True}
@@ -38,6 +39,7 @@ class ChatPage(BasePage):
         self.grid_rowconfigure(0, weight=1)
 
         self.attached_files: List[str] = []
+        self._inspector_selection=None
         self.feedback_events: List[Dict[str, Any]] = []
         self._last_user_query = ""
         self._chat_session_token = 0
@@ -95,7 +97,8 @@ class ChatPage(BasePage):
             text_color=Theme.TEXT_MUTED,
             font=("Segoe UI", 11),
         )
-        self.lbl_attachments.grid(row=1, column=0, columnspan=3, sticky="ew", padx=12, pady=(0, 8))
+        self.lbl_attachments.grid(row=1, column=0, columnspan=2, sticky="ew", padx=12, pady=(0, 8))
+        ctk.CTkButton(self.frame_input,text="Clear selection",width=112,command=self._clear_attachments).grid(row=1,column=2,sticky="e",padx=12,pady=(0,8))
 
         self.lbl_processing = ctk.CTkLabel(
             self.frame_input,
@@ -149,6 +152,9 @@ class ChatPage(BasePage):
                 "REVIEW_ONLY":("Source review only — incomplete intake","مراجعة المصادر فقط — قراءة غير مكتملة"),
                 "UPDATING":("Project updating — current sources only","تحديث المشروع — المصادر الحالية فقط")}
         label=labels[mode][int(bool(ar))]
+        readiness=getattr(self.controller,"_intake_readiness",None)
+        if mode=="READY" and readiness and readiness.has_review_holds:
+            label=("الشات جاهز — بعض المصادر أو الحقائق تحتاج مراجعة" if ar else "Project chat ready — some sources or facts need review")
 
         self.lbl_intake_gate.configure(text=label if getattr(self.controller,"active_project_id",None) else "")
         self.btn_send.configure(state="disabled" if reason else "normal")
@@ -278,6 +284,7 @@ class ChatPage(BasePage):
         # must not survive a switch, and cancellation precedes DB cleanup.
         if self._engineering_cancel:self._engineering_cancel.set()
         self._clear_engineering_control()
+        self._inspector_selection=None
         self._chat_session_token += 1
 
     def reset_view(self):
@@ -302,8 +309,12 @@ class ChatPage(BasePage):
         self._show_welcome_message()
 
     def attach_files(self):
+        if self._inspector_selection is not None:
+            self.add_message("System","Clear the selected Inspector review before selecting other project files.")
+            return
         files = filedialog.askopenfilenames(
-            title="Attach Files",
+            title="Select existing project files",
+            initialdir=str(getattr(self.controller,"project_root",None) or Path.home()),
             filetypes=[
                 ("All Files", "*.*"),
                 ("PDF", "*.pdf"),
@@ -319,7 +330,23 @@ class ChatPage(BasePage):
                 self.attached_files.append(path)
         self._refresh_attachment_label()
 
+    def offer_inspector_selection(self,database,inputs,suggested_request):
+        """Carry a real displayed Inspector selection to the next normal request."""
+        controller=self.controller
+        if self._engineering_cancel or database is not getattr(controller,"db",None):raise ValueError("Active project changed or an engineering request is running.")
+        if self.attached_files:raise ValueError("Clear the current chat file selection before selecting Inspector evidence.")
+        if self._inspector_selection is not None:raise ValueError("Clear the existing Inspector selection before choosing another.")
+        from src.application.services.inspector_selection_handoff import capture
+        self._inspector_selection=capture(database,controller.active_project_id,controller.project_root,inputs)
+        self._refresh_attachment_label()
+        if not self.entry_msg.get().strip():self.entry_msg.insert(0,suggested_request)
+        return True
+
     def _refresh_attachment_label(self):
+        e=getattr(self,"_inspector_selection",None)
+        if e is not None:
+            self.lbl_attachments.configure(text=f"Selected drawing: {e['source']['name']} · physical page {e['page']} · {e['scenario_id']} review only")
+            return
         if not self.attached_files:
             self.lbl_attachments.configure(text="")
             return
@@ -330,6 +357,7 @@ class ChatPage(BasePage):
 
     def _clear_attachments(self):
         self.attached_files = []
+        self._inspector_selection=None
         self._refresh_attachment_label()
 
     def _is_current_chat_request(self, request_token: int, request_project_id: Optional[str]) -> bool:
@@ -351,18 +379,21 @@ class ChatPage(BasePage):
         if self._engineering_cancel:
             return
         msg = (self.entry_msg.get() or "").strip()
-        if not msg and not self.attached_files:
+        inspector_selection=getattr(self,"_inspector_selection",None)
+        if not msg and not self.attached_files and inspector_selection is None:
             return
         gate = getattr(self.controller, "project_chat_block_reason", None)
         reason = gate() if callable(gate) else None
         if reason:
             self.add_message("System", reason)
             return
-        if not msg and self.attached_files:
+        if not msg and (self.attached_files or inspector_selection is not None):
             self.add_message("System", "Add a prompt to use the attached files in chat.")
             return
 
-        attachment_names = [Path(p).name for p in self.attached_files]
+        selected_paths = tuple(self.attached_files)
+        attachment_names = [Path(p).name for p in selected_paths]
+        if inspector_selection is not None:attachment_names.append(f"{inspector_selection['source']['name']} page {inspector_selection['page']} selected evidence")
         self._last_user_query = msg
         self.add_message("User", msg, attachments=attachment_names)
         self.entry_msg.delete(0, "end")
@@ -373,7 +404,7 @@ class ChatPage(BasePage):
             request_token = self._chat_session_token
             request_project_id = getattr(self.controller, "active_project_id", None)
             mounted=capture_mounted_controller(self.controller)
-            cancel=threading.Event() if request_project_id and is_engineering_chat_query(msg) else None
+            cancel=threading.Event() if request_project_id and (selected_paths or inspector_selection is not None or is_engineering_chat_query(msg)) else None
             if cancel:
                 self._engineering_cancel=cancel
                 self.btn_cancel_request.configure(state="normal")
@@ -390,11 +421,11 @@ class ChatPage(BasePage):
             from src.application.services.task_interpretation import potential_alias
             from src.application.services.earthwork_review_skill import intent as earthwork_intent
             governing_reference=capture_governing_reference(
-                self.controller,request_project_id,calculation_intent(msg) or requirement_intent(msg) or is_ifc_report_request(msg) or potential_alias(msg) or earthwork_intent(msg))
+                self.controller,request_project_id,(inspector_selection or {}).get("scenario_id")=="RECTANGLE" or calculation_intent(msg) or requirement_intent(msg) or is_ifc_report_request(msg) or potential_alias(msg) or earthwork_intent(msg))
             def _ask():
                 try:
                     res = run_mounted_chat_query(mounted, msg, cancel=cancel, progress=progress if cancel else None,
-                                                 governing_reference=governing_reference)
+                                                 governing_reference=governing_reference,selected_paths=selected_paths or None,inspector_selection=inspector_selection)
                     ans = res.get("answer", "No response from brain.")
                     presentation = res.get("answer_presentation")
                     candidate_fact_suggestions = res.get("candidate_fact_suggestions", [])

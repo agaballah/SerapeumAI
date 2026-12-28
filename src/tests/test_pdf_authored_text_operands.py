@@ -114,3 +114,33 @@ def test_source_font_map_is_captured_only_as_review_candidate(tmp_path):
     assert review()["rows"][0]["mapping_basis"]=="EXPLICIT_IDENTITY_CID_TO_GID"
     source["/Resources"]["/Font"]["/F3"]["/DescendantFonts"][0].get_object()[name("/CIDToGIDMap")]=name("/Other")
     bad=review();assert not bad["rows"] and bad["holds"][0]["reason"]=="CID_TO_GID_MAP_NOT_IDENTITY"
+
+
+def test_authored_clip_rules_path_and_form_bounds(tmp_path):
+    from pypdf.generic import DictionaryObject,ArrayObject,NumberObject
+    w=PdfWriter();page=w.add_blank_page(100,100)
+    form=DecodedStreamObject();form.set_data(b"0 0 2 3 re W n 0 0 m 3 3 l S")
+    form.update({NameObject("/Subtype"):NameObject("/Form"),NameObject("/BBox"):ArrayObject([NumberObject(i) for i in (0,0,10,20)]),
+      NameObject("/Matrix"):ArrayObject([NumberObject(i) for i in (1,0,0,1,2,3)])})
+    page[NameObject("/Resources")]=DictionaryObject({NameObject("/XObject"):DictionaryObject({NameObject("/F"):w._add_object(form)})})
+    stream=DecodedStreamObject();stream.set_data(b"q 1 0 0 1 10 11 cm 1 2 m 11 2 l 11 12 l h W* n /F Do Q")
+    page[NameObject("/Contents")]=w._add_object(stream);p=tmp_path/"clip.pdf";w.write(p)
+    m,chunks,_=capture_page_operands(PdfReader(p).pages[0],sha256_file(p),1,"r",0,1000000)
+    assert m["authored_clip_status"]=="CAPTURED"
+    assert m["authored_clip_count"]==2 and m["authored_form_bbox_count"]==1
+    recovered=[q for c in chunks for q in c["data"]["raw"]["records"] if q["kind"] in ("authored_clip","authored_form_bbox")]
+    assert recovered[0]["rule"]=="W*" and recovered[0]["end_operator"]=="n"
+    assert [r["operator"] for r in recovered[0]["path"]]==["m","l","l","h"]
+    assert recovered[1]["bbox"]==[0.,0.,10.,20.] and recovered[1]["matrix"]==[1.,0.,0.,1.,2.,3.]
+    assert recovered[2]["rule"]=="W" and recovered[2]["scope"]!=[]
+
+
+def test_clip_budget_does_not_erase_text(tmp_path,monkeypatch):
+    import src.engine.extractors.pdf_source_text_operands as lane
+    p=tmp_path/"clip.pdf";c=canvas.Canvas(str(p));c.drawString(10,20,"Native text")
+    path=c.beginPath();path.rect(1,2,50,30);c.clipPath(path,stroke=0,fill=0);c.save()
+    monkeypatch.setattr(lane,"MAX_CLIP_EVIDENCE_BYTES",1)
+    m,chunks,_=capture_page_operands(PdfReader(p).pages[0],sha256_file(p),1,"r",0,1000000)
+    assert m["status"]=="AUTHORED_TEXT_SOURCE_CAPTURED"
+    assert m["authored_clip_status"]=="PARTIAL_SOURCE_HOLD" and "AUTHORED_CLIP_EVIDENCE_BUDGET" in m["authored_clip_holds"]
+    assert any(q["kind"]=="text_show" for chunk in chunks for q in chunk["data"]["raw"]["records"])

@@ -20,6 +20,11 @@ block_cipher = None
 
 ROOT = Path(SPECPATH).resolve()
 
+# Fail closed before Analysis if the PDF report component is not the approved input.
+import runpy
+fpdf_policy = runpy.run_path(str(ROOT / "scripts" / "verify_fpdf_distribution_inputs.py"))
+fpdf_policy["verify"](ROOT)
+
 
 def _add_tree(datas, source_dir: Path, dest_dir: str, allowed_suffixes=None):
     if not source_dir.exists():
@@ -85,6 +90,7 @@ _add_tree(
     allowed_suffixes={".yaml", ".yml", ".json", ".txt", ".md", ".csv"},
 )
 _add_file(datas, ROOT / "README.md", ".")
+_add_file(datas, ROOT / "packaging" / "FPDF2_REPLACEMENT.md", ".")
 _add_file(datas, ROOT / "packaging" / "third_party" / "ezdgn-0.3.2" / "LICENSE.txt", "third_party/ezdgn-0.3.2")
 
 # Some UI/runtime packages carry data files; collect when installed.
@@ -116,6 +122,7 @@ except Exception:
 # Explicit hidden imports for modules that collect_submodules might miss
 hiddenimports += [
     "ezdgn",
+    "fpdf",
     "src.ui.widgets.fact_table",
     "src.ui.widgets.fact_lineage_popup",
     "src.ui.widgets.smart_import_wizard",
@@ -129,13 +136,16 @@ a = Analysis(
     binaries=pdf_binaries,
     datas=datas,
     hiddenimports=hiddenimports,
-    hookspath=[],
+    hookspath=[str(ROOT / "packaging" / "hooks")],
     hooksconfig={},
     runtime_hooks=[
         str(ROOT / "packaging" / "runtime_hooks" / "serapeum_runtime_log_hygiene.py"),
     ],
     excludes=[
         "ifcopenshell",
+        "rapidocr",
+        "rapidocr_onnxruntime",
+        "onnxruntime",
         "pytest",
         "_pytest",
         "src.tests",
@@ -148,6 +158,7 @@ a = Analysis(
     noarchive=False,
 )
 
+fpdf_policy["verify_analysis"](a.pure, a.datas)
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
 exe = EXE(

@@ -1,5 +1,6 @@
 """Project-level source comparison using actual offline intake and persisted evidence."""
 import hashlib
+import pytest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch, MagicMock
@@ -62,11 +63,21 @@ def test_project_fact_cross_document_evidence_and_exact_source_restore(tmp_path)
     db = DatabaseManager(str(root/".serapeum"), project_id="offline")
     db.upsert_project(project_id="offline", name="Project", root=str(root))
     try:
-        with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(root/"global.sqlite3")), patch("socket.socket.connect", side_effect=AssertionError("Network forbidden")):
+        # Current trusted native PDF review uses the qualified application
+        # PDFium source lane. Legacy PyMuPDF records lack command provenance
+        # and remain explicitly held, not treated as visibly verified.
+        with patch("src.infra.config.pdf_backend.application_pdf_backend",return_value="pdfium"), patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(root/"global.sqlite3")), patch("socket.socket.connect", side_effect=AssertionError("Network forbidden")):
             for path in (drawing, spec, variation, other):
                 intake(db,path)
-            # Chosen fact comes from actual existing deterministic builder.
-            fact = db.execute("SELECT fact_id FROM facts WHERE project_id='offline' AND fact_type='document.requirement' AND json_extract(as_of_json,'$.file_version_id')=?", (old,)).fetchone()[0]
+            # Explicit controlled independent source claim, not automatic
+            # semantic regex trust. Preserve the generic comparison behavior.
+            from src.domain.facts.models import Fact,FactInput,FactStatus,ValueType
+            from src.domain.facts.repository import FactRepository
+            f=Fact(fact_id="controlled_independent_source_claim",project_id="offline",fact_type="document.requirement",
+                   subject_kind="document",subject_id="controlled",as_of={"file_version_id":old},value_type=ValueType.TEXT,value=LINE,
+                   status=FactStatus.CANDIDATE,method_id="controlled_independent_source_review",created_at=db._ts(),updated_at=db._ts(),
+                   inputs=[FactInput(old,{"source_type":"pdf","page_or_slide":1,"snippet":LINE})])
+            FactRepository(db).save_facts([f]);fact=f.fact_id
             result = fact_source_review(db,fact)
             assert result["status"] == "REVIEW_ONLY", result
             assert result["unique_matching_hashes"] == 2
@@ -96,15 +107,18 @@ def test_project_fact_cross_document_evidence_and_exact_source_restore(tmp_path)
             # Restore the exact old source bytes before checking foreign isolation.
             drawing.write_bytes(preserved)
             assert fact_source_review(db,fact)["matches"]==result["matches"]
+            from src.application.services.project_backup import create_backup,restore_backup
+            backup=create_backup(root,db.db_path,tmp_path)
             # Foreign project cannot pollute the mounted source review.
             db.upsert_project(project_id="foreign",name="Foreign",root=str(tmp_path))
             foreign=tmp_path/"foreign.pdf"
             pdf(foreign,["FOREIGN",LINE])
-            intake(db,foreign,"foreign")
+            with pytest.raises(ValueError,match="Fact project scope mismatch"):
+                intake(db,foreign,"foreign")
             assert fact_source_review(db,fact)["matches"]==result["matches"]
             # The actual backup contract restores to the original project path.
-            from src.application.services.project_backup import create_backup,restore_backup
-            backup=create_backup(root,db.db_path,tmp_path)
+            with pytest.raises(ValueError,match="Backup recorded origin does not match"):
+                create_backup(root,db.db_path,tmp_path)
             db.close_all_connections()
             root.rename(tmp_path/"removed-original-project")
             restore_backup(backup,root)
@@ -161,7 +175,7 @@ def test_rebuild_retains_exact_human_decision_and_changed_evidence_requires_revi
         repo=FactRepository(db)
         def claim():
             return next(f for f in DocumentBuilder(db).build("offline",digest)
-                        if f.fact_type=="document.requirement")
+                        if f.fact_type=="document.page_count")
         original=claim()
         fid=original.fact_id
         assert repo.certify_fact(fid)

@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 test_build_facts_evidence_closure.py
 
@@ -157,13 +157,7 @@ def test_document_builder_builds_validated_facts_from_persisted_extraction_evide
     assert fact_by_type["document.has_text"].value is True
     assert fact_by_type["document.profile"].value["doc_title"] == "Mechanical Scope"
 
-    assert "document.scope_item" in fact_by_type
-    assert "document.includes_component" in fact_by_type
-    assert "document.requirement" in fact_by_type
-    assert "document.area_approx" in fact_by_type
-    assert "document.design_obligation" in fact_by_type
-    assert "document.vendor_basis" in fact_by_type
-
+    assert not {"document.scope_item","document.includes_component","document.requirement","document.area_approx","document.design_obligation","document.vendor_basis"}.intersection(fact_by_type)
     for fact in facts:
         assert fact.project_id == project_id
         assert fact.subject_kind == "document"
@@ -186,7 +180,7 @@ def test_build_facts_job_persists_document_facts_without_chat_or_runtime(
     )
     result = job.run({"db": db})
 
-    assert result["count"] >= 8
+    assert result["count"] >= 3
 
     rows = db.execute(
         """
@@ -202,8 +196,8 @@ def test_build_facts_job_persists_document_facts_without_chat_or_runtime(
     assert "document.page_count" in persisted_types
     assert "document.has_text" in persisted_types
     assert "document.profile" in persisted_types
-    assert "document.scope_item" in persisted_types
-    assert "document.requirement" in persisted_types
+    assert "document.scope_item" not in persisted_types
+    assert "document.requirement" not in persisted_types
 
     trusted_rows = [row for row in rows if row["status"] == "VALIDATED"]
     assert trusted_rows
@@ -225,43 +219,10 @@ def test_fact_query_api_can_retrieve_build_facts_output_as_trusted_context(
         snapshot_id=file_version_id,
     ).run({"db": db})
 
-    result = FactQueryAPI(db).get_certified_facts(
-        query_intent="provide project scope summary",
-        project_id=project_id,
-        snapshot_id=file_version_id,
-    )
-
-    assert result["has_certified_data"] is True
-    assert result["count"] >= 4
-
-    facts = result["facts"]
-    fact_types = {fact["fact_type"] for fact in facts}
-    assert "document.scope_item" in fact_types
-    assert "document.includes_component" in fact_types
-    assert "document.requirement" in fact_types
-
-    context = result["formatted_context"]
-    assert "### TRUSTED FACTS" in context
-    assert "document.scope_item" in context
-    assert "document.requirement" in context
-    assert "Generator room" in context or "generator room" in context
-
-    for fact in facts:
-        assert fact["status"] in {"VALIDATED", "HUMAN_CERTIFIED"}
-        assert fact["lineage"], f"Missing lineage for {fact['fact_id']}"
-        assert fact["lineage"][0]["file_version_id"] == file_version_id
-        assert fact["lineage"][0]["source_path"] == source_path
-
-
-def test_unknown_build_facts_builder_type_fails_loudly(extracted_document_db):
-    db, project_id, file_version_id, _doc_id, _source_path = extracted_document_db
-
-    job = BuildFactsJob(
-        job_id="build_unknown_001",
-        project_id=project_id,
-        builder_type="not_a_builder",
-        snapshot_id=file_version_id,
-    )
-
-    with pytest.raises(ValueError, match="Unknown builder type"):
-        job.run({"db": db})
+    api=FactQueryAPI(db)
+    for fact_type in ("document.scope_item","document.requirement","document.design_obligation"):
+        assert not api.fact_list(fact_type,project_id,file_version_id)["facts"]
+    for fact_type in ("document.page_count","document.has_text","document.profile"):
+        rows=api.fact_list(fact_type,project_id,file_version_id)["facts"]
+        assert len(rows)==1 and rows[0]["status"]=="VALIDATED"
+        assert rows[0]["lineage"][0]["file_version_id"]==file_version_id

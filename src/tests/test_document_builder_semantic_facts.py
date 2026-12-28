@@ -20,7 +20,7 @@ def _setup_db(tmp_path):
     return db
 
 
-def test_document_builder_emits_semantic_document_facts(tmp_path):
+def test_document_builder_does_not_certify_semantic_regex_mentions(tmp_path):
     db = _setup_db(tmp_path)
     snapshot_id = "fv_doc_001"
     doc_id = "doc_001"
@@ -67,13 +67,7 @@ def test_document_builder_emits_semantic_document_facts(tmp_path):
     facts = DocumentBuilder(db).build("proj1", snapshot_id)
     fact_types = {f.fact_type for f in facts}
 
-    assert "document.scope_item" in fact_types
-    assert "document.area_approx" in fact_types
-    assert "document.includes_component" in fact_types
-    assert "document.requirement" in fact_types
-    assert "document.vendor_basis" in fact_types
-
-    area_fact = next(f for f in facts if f.fact_type == "document.area_approx")
-    assert area_fact.status.value == "VALIDATED"
-    assert area_fact.value["area"] == 377.0
-    assert area_fact.value["approx"] is True
+    retired={"document.scope_item","document.area_approx","document.includes_component","document.requirement","document.vendor_basis","document.design_obligation"}
+    assert not retired.intersection(fact_types)
+    assert next(f for f in facts if f.fact_type=="document.page_count").status.value=="VALIDATED"
+    assert next(f for f in facts if f.fact_type=="document.abstract").status.value=="CANDIDATE"

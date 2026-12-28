@@ -87,3 +87,12 @@ def test_ifc_connection_records_are_persisted_to_links(tmp_path):
     assert row["to_kind"] == "ifc_element"
     assert row["to_id"] == "slab-guid-002"
     assert row["status"] == "CANDIDATE"
+
+
+def test_authored_null_or_empty_name_is_not_property_set_name(tmp_path):
+    db=_build_db(tmp_path);job=ExtractJob('job_ifc','ProjectA','fv_ifc',extractor_name='ifc')
+    for n,value in (('null',None),('empty',''),('named','Actual name')):
+        for pset in ('A','B'):
+            job._insert_record(db,{'type':'ifc_element_metadata','data':{'EntityType':'IfcWall','ElementId':n,'Name':value,'PSetName':pset,'Properties':{}},'provenance':{}},doc_id='doc_ifc')
+        row=db.execute('SELECT name,raw_properties_json FROM ifc_elements WHERE element_id=?',(n,)).fetchone()
+        assert row[0]==value and '"A"' in row[1] and '"B"' in row[1]

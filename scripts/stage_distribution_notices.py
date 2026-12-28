@@ -39,7 +39,7 @@ def name_key(text):
 
 def notice_name(path):
     n = path.name.casefold()
-    return n.startswith(("license", "licence", "copying", "notice", "copyright", "authors"))
+    return n.startswith(("license", "licence", "copying", "notice", "copyright", "authors")) or path.as_posix() == "fpdf/data/color_profiles/sRGB2014.icc.LICENSE"
 
 
 def rows_for(dist, target, scope):

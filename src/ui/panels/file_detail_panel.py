@@ -107,6 +107,7 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.source_region_button=ctk.CTkButton(buttons,text="Drawing evidence",command=self._review_drawing_region)
         self.sheet_caption_button=ctk.CTkButton(self.tab_original,text="Review sheet captions",command=self._review_sheet_captions)
         self.view_review_button=ctk.CTkButton(self.tab_original,text="Review full drawing view",command=self._open_view_review)
+        self.table_review_button=ctk.CTkButton(self.tab_original,text="Read selected table",command=self._open_table_review)
         self.sheet_visual_bar=ctk.CTkFrame(self.tab_original)
         from src.engine.extractors.local_ocr import requested_languages
         self.sheet_visual_language=ctk.CTkEntry(self.sheet_visual_bar,width=92)
@@ -114,6 +115,8 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.sheet_visual_language.pack(side="left",padx=4)
         self.sheet_visual_button=ctk.CTkButton(self.sheet_visual_bar,text="Find visual captions",command=self._find_visual_captions,width=120)
         self.sheet_visual_button.pack(side="left",padx=4)
+        self.recovered_text_button=ctk.CTkButton(self.sheet_visual_bar,text="Review recovered text",command=self._load_recovered_visual_text,width=132)
+        self.recovered_text_button.pack(side="left",padx=4)
         self.sheet_candidate_menu=ctk.CTkOptionMenu(self.sheet_visual_bar,values=["No candidate"],width=180,state="disabled")
         self.sheet_candidate_menu.pack(side="left",padx=4)
         self.sheet_candidate_open=ctk.CTkButton(self.sheet_visual_bar,text="Inspect original",command=self._open_visual_caption,width=120,state="disabled")
@@ -260,6 +263,7 @@ class FileDetailPanel(ctk.CTkToplevel):
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"source_region_button",None) is not None and not self.source_region_button.winfo_manager():self.source_region_button.pack(side="left",padx=4)
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"sheet_caption_button",None) is not None and not self.sheet_caption_button.winfo_manager():self.sheet_caption_button.pack(pady=4,before=self.original_image)
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"view_review_button",None) is not None and not self.view_review_button.winfo_manager():self.view_review_button.pack(pady=4,before=self.original_image)
+            if getattr(self,"table_review_button",None) is not None and not self.table_review_button.winfo_manager():self.table_review_button.pack(pady=4,before=self.original_image)
             if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"sheet_visual_bar",None) is not None and not self.sheet_visual_bar.winfo_manager():self.sheet_visual_bar.pack(pady=4,before=self.original_image)
             if target!=self._preview_page and getattr(self,"sheet_candidate_open",None) is not None:
                 self._sheet_navigation=None
@@ -339,6 +343,22 @@ class FileDetailPanel(ctk.CTkToplevel):
                 self.original_status.configure(text="Visual caption review held: "+str(exc))
         Thread(target=run,daemon=True).start();self.after(150,poll)
 
+    def _load_recovered_visual_text(self):
+        # Read persisted immutable candidates without repeating full-page OCR.
+        from src.application.services.source_recovery_review import current_page_review
+        try:
+            report=current_page_review(self.db,self.file_version_id,self._preview_page)
+            self._sheet_navigation=report
+            candidates=report["ocr_candidates"]
+            options=[f"{i+1}. {a['literal'][:48]} | {a['review_state']}" for i,a in enumerate(candidates)] or ["No candidate"]
+            self.sheet_candidate_menu.configure(values=options,state="normal" if candidates else "disabled")
+            self.sheet_candidate_menu.set(options[0])
+            self.sheet_candidate_open.configure(state="normal" if candidates else "disabled")
+            self.original_status.configure(text=f"{len(candidates)} saved unverified source readings. Select one to open its original crop.")
+            self._set_text(self.txt_review,"Recovered raw source candidates (not facts):\n"+"\n".join(f"{i+1}. {a['literal']} | {a['bbox_user_points']} | {a['review_state']}" for i,a in enumerate(candidates)))
+        except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+            self.original_status.configure(text=str(exc))
+
     def _show_sheet_navigation(self,report):
         self._sheet_navigation=report
         native=(report.get("native") or {}).get("candidate_labels",[])
@@ -368,9 +388,14 @@ class FileDetailPanel(ctk.CTkToplevel):
             if not report or report["file_version_id"]!=self.file_version_id or report["page"]!=self._preview_page:
                 raise ValueError("Select a current page candidate.")
             index=int(self.sheet_candidate_menu.get().split(".",1)[0])-1
-            rectangle=candidate_region(report,index)
+            link=None
+            if report.get("recovery_receipt_id"):
+                from src.application.services.source_recovery_review import select_candidate
+                link=select_candidate(self.db,self.file_version_id,report["recovery_receipt_id"],report["ocr_candidates"][index]["raw_line_index"])
+                rectangle=link["region_user_points"]
+            else:rectangle=candidate_region(report,index)
             row,frame,image=preview_frame(self.db,self.file_version_id,self._preview_page)
-            panel=PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame,source_visual=True)
+            panel=PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame,source_visual=True,source_recovery_link=link)
             panel.visual_language.delete(0,"end");panel.visual_language.insert(0,report["ocr_language"])
             crop=frame["crop_pdf_space"]
             panel._pick_source_region((rectangle[0]-crop[0],crop[3]-rectangle[3]))
@@ -394,6 +419,16 @@ class FileDetailPanel(ctk.CTkToplevel):
             self.tabview.set("Consolidated Review")
         except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
             self.original_status.configure(text="Sheet caption review unavailable: "+str(exc))
+
+    def _open_table_review(self):
+        from src.application.services.pdf_visual_region_review import preview_frame
+        from src.ui.panels.pdf_measurement_panel import PdfMeasurementPanel
+        try:
+            row,frame,image=preview_frame(self.db,self.file_version_id,self._preview_page)
+            PdfMeasurementPanel(self,self.db,row,self._preview_page,image,{},source_region_frame=frame,
+                source_table_review=True,quantity_controller=getattr(self,"quantity_controller",None))
+        except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
+            self.original_status.configure(text="Table review unavailable: "+str(exc))
 
     def _open_view_review(self):
         from src.application.services.pdf_visual_region_review import preview_frame

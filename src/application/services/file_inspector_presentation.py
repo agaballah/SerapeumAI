@@ -762,6 +762,18 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                f"Source status: {quality}",f"Original SHA-256: {version['sha256']}",
                f"Archive: {archive_status}",f"Extraction: {run.get('status','PENDING')}",
                "Parser evidence is not a certified engineering conclusion."]
+    if quality=="CURRENT_REGISTERED" and archive is not None and run.get("status") in ("SUCCESS","PARTIAL"):
+        from src.application.services.source_recovery import read_current_coverage
+        try:
+            cov=read_current_coverage(db,vid);contract=cov.get("capability_contract")
+            summaries.append("Source capability assessment: "+cov["status"]+"; observed scope only, no independent accuracy.")
+            if contract:
+                for c in contract["capabilities"]:
+                    count=(f" ({c['observed']}/{c['expected']})" if type(c['expected']) is int else f" ({c['observed']} observed)" if type(c['observed']) is int else "")
+                    summaries.append(f"  {c['required_authored_information']}: {c['state']}{count}")
+                summaries.append("Eligible raw recovery skills: "+(", ".join(contract["eligible_approved_skills"]) or "none established; explicit holds remain"))
+        except (ValueError,OSError,KeyError,TypeError,RuntimeError) as exc:
+            summaries.append("Current source capability assessment HOLD: "+str(exc)[:160])
     for key in ("coverage_holds","ocr_holds","ocr_unverified_pages","unsupported_format","native_reader_status","schedule_status","scope_suggestion","storage_scope","scope_decision"):
         if info.get(key):
             summaries.append(f"{key}: "+json.dumps(info[key],ensure_ascii=False))
@@ -772,6 +784,15 @@ def build_versioned_inspector_payload(db,version,page_no=None):
     raw=["Exact-version deterministic / parser evidence only.",
          "No AI output, no live-file fallback. Preview limited to first 100 records per table.",""]
     location=None
+    if ext in (".dgn","dgn") and info.get("v7_reference_source_status_counts"):
+        from src.application.services.dgn_reference_source_review import read_references
+        refs=read_references(db,version,run,archive,info)
+        raw.append(f"Verified V7 source reference attachments: {len(refs['records'])}; {refs['status']}; external geometry not opened.")
+        summaries.append("External V7 attachment geometry remains unresolved; source references are not a complete drawing.")
+        if refs["status"]=="HOLD":
+            raw.append("HOLD: "+refs["reason"])
+        else:
+            raw.append(_trim(json.dumps(refs["records"][:50],ensure_ascii=False),16000))
     literal_info=info.get("structured_literal_source")
     if literal_info and literal_info.get("status")=="SOURCE_RECORDS_RETAINED":
         if archive is None or literal_info.get("source_sha256")!=version["sha256"]:
@@ -790,6 +811,35 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                         raw.append("HOLD: literal source chunk digest mismatch.")
                         continue
                     raw.append(_trim(json.dumps(data,ensure_ascii=False),16000))
+    note_info=info.get("excel_note_source")
+    if note_info and (note_info.get("declared_parts") or note_info.get("held_parts")):
+        from src.application.services.excel_note_source_review import read_notes
+        checked=read_notes(db,version,run,archive,info)
+        summaries.append("Original Excel authored notes: "+str(note_info.get("note_count",0))+"; "+checked["status"]+"; source review only.")
+        raw.append(f"Verified authored Excel cell notes: {len(checked['records'])}; {checked['status']}; not approved facts.")
+        if checked["status"]=="HOLD":raw.append("HOLD: "+checked["reason"])
+        else:
+            raw.append(_trim(json.dumps(checked["records"][:100],ensure_ascii=False),25000))
+            if checked.get("held_parts"):raw.append("HOLD: "+json.dumps(checked["held_parts"],ensure_ascii=False))
+    definition_info=info.get("workbook_native_definitions")
+    if isinstance(definition_info,dict):
+        summaries.append("Original workbook source definitions: "+str(definition_info.get("counts",{}))+"; "+str(definition_info.get("status"))+"; authored formula descriptors, not computed values.")
+        raw.append("Select this source and request Review workbook definition source, or Review workbook formula source on sheet \"Sheet name\" cell A1. Shared follower expressions are derived, not authored.")
+    picture_info=info.get("office_picture_source")
+    if isinstance(picture_info,dict) and (picture_info.get("declared_media") or picture_info.get("hold_count")):
+        from src.application.services.office_picture_source_review import read_pictures
+        checked=read_pictures(db,version,run,archive,info)
+        summaries.append("Original Office picture/media custody: "+checked["status"]+"; source review only, no visual interpretation.")
+        if checked["status"]=="HOLD":raw.append("HOLD: "+checked["reason"])
+        else:
+            counts["office_picture_source"]=len(checked["records"])
+            for record in checked["records"][:100]:
+                if record.get("kind")=="PICTURE":
+                    from src.application.services.embedded_raster_review import review_key
+                    raw.append("Embedded picture review key: "+review_key(version["sha256"],record["id"])+"; select this exact file and request Review embedded image <key> with OCR.")
+                raw.append(_trim(json.dumps(record,ensure_ascii=False),10000))
+            raw.append("Exact archived source bytes; preview capped to first 100 source records. No visual interpretation.")
+            if checked.get("held_parts"):raw.append("HOLD: "+_trim(json.dumps(checked["held_parts"],ensure_ascii=False),10000))
     chart_info=info.get("office_chart_source")
     if chart_info and chart_info.get("declared_parts"):
         summaries.append("Original Office chart source: "+json.dumps(chart_info,ensure_ascii=False))
@@ -806,6 +856,35 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                 preview=[n for n in record.get("nodes",[]) if n.get("text") and n["text"].strip()][:100]
                 raw.append(_trim(json.dumps(preview,ensure_ascii=False),10000))
                 raw.append("Preview only; full original XML source retained in project archive and records.")
+    pptx_native=info.get("pptx_native_source")
+    if isinstance(pptx_native,dict):
+        from src.application.services.pptx_native_source_review import read_native_presentation
+        checked=read_native_presentation(db,version,run,archive,info)
+        summaries.append("Original PPTX components: "+checked["status"]+"; authored slide/layout/notes structures only, no rendered interpretation.")
+        if checked["status"]=="HOLD":raw.append("HOLD: "+checked["reason"])
+        else:
+            counts["pptx_native_source"]=len(checked["records"])
+            for r in checked["records"]:
+                if r["kind"]=="SLIDE_ORDER":
+                    raw.append(_trim(json.dumps(r,ensure_ascii=False),18000))
+                elif r["kind"]=="COMPONENT" and r.get("role")=="SLIDE":
+                    raw.append(_trim(json.dumps({k:v for k,v in r.items() if k!="nodes"},ensure_ascii=False),10000))
+            raw.append("Exact component trees and source relationship records retained; complete source review is not rendered slide reconstruction.")
+            if checked.get("held_parts"):raw.append("HOLD: "+_trim(json.dumps(checked["held_parts"],ensure_ascii=False),10000))
+    numbering=info.get("word_numbering_source")
+    if isinstance(numbering,dict):
+        from src.application.services.word_numbering_source_review import read_numbering
+        checked=read_numbering(db,version,run,archive,info)
+        summaries.append("Original Word numbering: "+checked["status"]+"; direct authored controls only, displayed numbering not resolved.")
+        if checked["status"]=="HOLD":raw.append("HOLD: "+checked["reason"])
+        else:
+            counts["word_numbering_source"]=len(checked["records"])
+            # Show explicit controls first, never imply displayed clause numbers.
+            explicit=[x for x in checked["records"] if x.get("direct_link",{}).get("status") not in (None,"NO_DIRECT_NUMBERING_CONTROL")]
+            for record in explicit[:100]:
+                raw.append(_trim(json.dumps(record,ensure_ascii=False),10000))
+            raw.append("Exact native definitions and all authored paragraph control paths retained; displayed numbering and inherited styles not interpreted.")
+            if checked.get("held_parts"):raw.append("HOLD: "+_trim(json.dumps(checked["held_parts"],ensure_ascii=False),10000))
     word_review=info.get("word_review_source")
     if word_review and (word_review.get("records") or word_review.get("held_parts")):
         summaries.append("Original Word notes/comments/revisions/textboxes: "+json.dumps(word_review,ensure_ascii=False))
@@ -946,6 +1025,12 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                         if checked["status"] in ("AUTHORED_TEXT_SOURCE_CAPTURED","PARTIAL_SOURCE_HOLD"):
                             raw.append(f"Verified {len(checked['records'])} authored source observations; first 50 shown.")
                             raw.append(_trim(json.dumps(checked["records"][:50],ensure_ascii=False),16000))
+                            if "authored_clip_status" in checked["manifest"]:
+                                cm=checked["manifest"]
+                                raw.append(f"Authored clip paths: {cm['authored_clip_count']}; Form bounding boxes: {cm['authored_form_bbox_count']}; {cm['authored_clip_status']}. Source operands only, not inferred visible extent.")
+                                raw.append(_trim(json.dumps([v for v in checked["records"] if v["kind"] in ("authored_clip","authored_form_bbox")][:20],ensure_ascii=False),12000))
+                            else:
+                                raw.append("Authored clip position and Form bounds not captured by this extraction version.")
                             literal=declared_identity_h_text(checked)
                             if literal["status"]=="DECLARED_SOURCE_MAP_REVIEW_ONLY":
                                 raw.append(f"Explicit Identity-H source map: {literal['mapped_codes']}/{literal['identity_h_codes']} mapped codes; "
@@ -957,8 +1042,41 @@ def build_versioned_inspector_payload(db,version,page_no=None):
                                 raw.append(_trim(json.dumps(candidate["rows"][:50],ensure_ascii=False),16000))
                         else:
                             raw.append("HOLD: "+checked.get("reason","Authored operands unavailable"))
+                layers=meta.get("pdf_authored_optional_content")
+                if isinstance(layers,dict) and layers.get("status")!="NOT_DECLARED":
+                    raw.append(f"Authored PDF drawing layers: {len(layers.get('groups',[]))} source groups; {layers.get('status','HOLD')}. "
+                               "Default configuration is source metadata; effective visibility not evaluated.")
+                    meta={**meta,"pdf_authored_optional_content":{k:v for k,v in layers.items() if k not in ("groups","default","alternates")}}
+                if page_no is not None:
+                    from src.application.services.pdf_optional_content_review import read_page as read_layer_source
+                    lr=read_layer_source(db,vid,row["page_no"])
+                    if lr.get("records") or lr.get("holds"):
+                        raw.append(f"Verified authored drawing layer locations: {len(lr.get('records',[]))} marked ranges/XObject references; "
+                                   f"{lr['status']}; source only, not rendered visibility.")
+                        raw.append(_trim(json.dumps({"groups":lr.get("configuration",{}).get("groups",[])[:30],
+                            "records":[{**v,"paint_locations":v.get("paint_locations",[])[:20]} for v in lr.get("records",[])[:30]],"holds":lr.get("holds",[])},ensure_ascii=False),16000))
+                tagged=meta.get("pdf_authored_table_source")
+                if isinstance(tagged,dict):
+                    raw.append(f"Authored PDF table tags: {tagged.get('record_count',0)}; {tagged.get('status','HOLD')}. "
+                               "Publisher-declared structure only, not inferred grid or cell meaning.")
+                    meta={**meta,"pdf_authored_table_source":{k:v for k,v in tagged.items() if k!="records"}}
+                if page_no is not None:
+                    from src.application.services.pdf_tagged_table_review import read_page as read_tagged_tables
+                    tagged_review=read_tagged_tables(db,vid,row["page_no"])
+                    if tagged_review.get("records") or tagged_review.get("holds"):
+                        raw.append(f"Verified authored table/source content: {len(tagged_review.get('records',[]))} hierarchy records and "
+                                   f"{len(tagged_review.get('marks',[]))} marked-content occurrences; {tagged_review['status']}; review only.")
+                        raw.append(_trim(json.dumps({"records":tagged_review.get("records",[])[:30],"marks":tagged_review.get("marks",[])[:30],"holds":tagged_review.get("holds",[])},ensure_ascii=False),16000))
                 viewports=meta.get("pdf_viewport_evidence")
                 if isinstance(viewports,dict):
+                    from src.application.services.pdf_viewport_source_review import read_viewport_source
+                    checked=read_viewport_source(archive,version["sha256"],viewports)
+                    raw.append(f"Verified authored PDF view declarations: {len(checked['records'])}/{checked.get('declared_count','unknown')}; {checked['status']}; literal source only, no physical scale certification.")
+                    if checked["status"]=="HOLD":raw.append("HOLD: "+checked["reason"])
+                    else:
+                        raw.append(_trim(json.dumps({"records":checked['records'][:100],"holds":checked.get("holds",[])},ensure_ascii=False),64000))
+                    viewports={**viewports,"authored_viewport_source":{k:v for k,v in viewports.get("authored_viewport_source",{}).items() if k!="records"}}
+                    meta={**meta,"pdf_viewport_evidence":viewports}
                     for view in viewports.get("viewports", []):
                         name=_trim(view.get("name") or f"View {view.get('viewport_index')}",80)
                         ratio=_trim(view.get("declared_ratio") or "not supplied",60)

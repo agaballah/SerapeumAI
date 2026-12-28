@@ -75,6 +75,13 @@ def validate_xml_source(path):
     with open(path,"rb") as stream:
         _check_xml(stream,MAX_DOCUMENT_XML_BYTES)
 
+def validate_decoded_xml_text(text,original_bytes):
+    if type(text) is not str or type(original_bytes) is not int or original_bytes<0 or original_bytes>MAX_DOCUMENT_XML_BYTES:
+        raise DocumentHold("XML source exceeds local reader budget")
+    if len(text)>MAX_DOCUMENT_XML_BYTES:raise DocumentHold("Decoded XML source exceeds local reader budget")
+    return _check_xml(io.StringIO(text),MAX_DOCUMENT_XML_BYTES)
+
+
 def validate_office_package(path):
     if os.path.getsize(path)>MAX_PACKAGE_BYTES:
         raise DocumentHold("Office package exceeds local reader budget")

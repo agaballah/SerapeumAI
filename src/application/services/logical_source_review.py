@@ -133,7 +133,16 @@ def _read_original(db,row,archive,vid,ext,route):
         return row,out
     pages=[(r['data']['page_no'],r['data']['text_content'],r['data']['metadata']) for r in fresh.records if r['type']=='pdf_page']
     saved=[(r[0],r[1],json.loads(r[2])) for r in db.execute('SELECT page_no,text_content,metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no',(vid,))]
-    if canonical(pages)!=canonical(saved):raise ValueError('Persisted logical records differ from original.')
+    if route=='word':
+        # Historical rows predate exact word_source_v1 locations. Verify the
+        # entire persisted legacy projection against original protected reader;
+        # only an absent new field is allowed. Newly stored native locations
+        # must exactly match the original as well.
+        if len(pages)!=len(saved):raise ValueError('Persisted logical records differ from original.')
+        for (fp,ft,fm),(sp,st,sm) in zip(pages,saved):
+            expected=fm if 'word_source_v1' in sm else {k:v for k,v in fm.items() if k!='word_source_v1'}
+            if fp!=sp or ft!=st or canonical(expected)!=canonical(sm):raise ValueError('Persisted logical records differ from original.')
+    elif canonical(pages)!=canonical(saved):raise ValueError('Persisted logical records differ from original.')
     natives=[(r['data']['ordinal'],r['data']['record_type'],r['data']['raw'],r['data']['derivative_sha256']) for r in fresh.records if r['type']=='native_reader_record']
     if route in ('ppt_legacy','text','csv','json','xml','yaml'):
         typ='legacy_ppt_text_atom' if route=='ppt_legacy' else 'structured_literal_source_chunk'
@@ -157,7 +166,22 @@ def _read_original(db,row,archive,vid,ext,route):
                     for j,cell in enumerate(region['cells'],1):out.append(entry(page,{'region':i,'shape_id':region['shape_id'],'cell':j},f"Slide {page}, shape {region['shape_id']}, row {region['row']}, cell {j}",cell))
     elif route=='word':
         for page,value,meta in pages:
-            if meta.get('evidence_quality')=='NATIVE_LOGICAL' and meta.get('location_kind')=='paragraph':out.append(entry(page,{'kind':'paragraph'},meta['location'],value))
+            if meta.get('evidence_quality')!='NATIVE_LOGICAL':continue
+            kind=meta.get('location_kind');native=meta.get('word_source_v1')
+            if kind=='paragraph':
+                e=entry(page,{'kind':'paragraph'},meta['location'],value);e['word_source']=native;out.append(e)
+            elif kind=='table_row':
+                if not isinstance(native,dict) or not isinstance(native.get('cells'),list):raise ValueError('Exact native Word cell identity unavailable.')
+                cells=native['cells']
+                if [c['cell'] for c in cells]!=list(range(1,len(cells)+1)) or '\n'.join(f"Cell {c['cell']}: {c['literal']}" for c in cells)!=value:raise ValueError('Exact original Word cell projection differs.')
+                for c in cells:
+                    if '\n'.join(q['literal'] for q in c['paragraphs'])!=c['literal']:raise ValueError('Exact Word cell paragraph projection differs.')
+                    select={'kind':'cell','part':native['part'],'table':native['table'],'row':native['row'],'cell':c['cell']}
+                    e=entry(page,select,f"{meta['location']}, physical cell {c['cell']}",c['literal']);e['word_source']={**select,'paragraphs':c['paragraphs'],**({'scope_hold':c['scope_hold']} if c.get('scope_hold') else {})};out.append(e)
+            elif kind in ('header','footer'):
+                if not isinstance(native,dict):raise ValueError('Exact Word header/footer location unavailable.')
+                select={'kind':kind,'part':native['part'],'paragraph':native['paragraph']}
+                e=entry(page,select,meta['location'],value);e['word_source']=native;out.append(e)
     elif route in ('text','csv'):
         for _,_,chunk,_ in natives:
             for item in chunk['items']:
@@ -177,6 +201,33 @@ def _read_original(db,row,archive,vid,ext,route):
                     location='JSON string $'+''.join(f"[{x['index']}]" if 'index' in x else f"[{json.dumps(x['key'],ensure_ascii=False)}] (member {x['member']+1})" for x in path)
                     if len(location)>1000:continue
                     out.append(entry(1,{'json_path':path,'value_kind':'string'},location,item['value']))
+        # Add exact authored key/value source observations without replacing
+        # historical decoded JSON string receipts or the original raw-line lane.
+        if route in ("json","yaml"):
+            if len(pages)!=1:raise ValueError("Exact structured source raw text unavailable.")
+            raw_text=pages[0][1];manifest=(fresh.metadata.get("structured_literal_source") or {})
+            if manifest.get("location_version")==1:
+                enc=manifest["encoding"]
+                for _,_,chunk,_ in natives:
+                    for i,item in enumerate(chunk["items"]):
+                        if route=="json":
+                            if item.get("kind") not in ("string","number","boolean","null") or not item.get("path") or "key" not in item["path"][-1] or "key_char_span" not in item:continue
+                            key_text=item["path"][-1]["key"];document=None
+                        else:
+                            if item.get("event") not in ("ScalarEvent","AliasEvent") or "mapping_key" not in item or "key_char_span" not in item:continue
+                            key_text=item["mapping_key"];document=item["document_index"]
+                        lo=item["key_char_span"][0];hi=item["char_span"][1]
+                        blo=item["key_byte_span"][0];bhi=item["byte_span"][1]
+                        if not 0<=lo<=hi<=len(raw_text) or bhi-blo!=len(raw_text[lo:hi].encode(enc)):raise ValueError("Exact structured source lexical range differs.")
+                        path=item["path"];location=f"{route.upper()} authored field {key_text}, document {document+1 if document is not None else 1}, source chars {lo+1}–{hi}, bytes {blo}–{bhi} (end exclusive), path {json.dumps(path,ensure_ascii=False)}"
+                        if len(location)>2000:continue
+                        select={"structured_path":path,"document_index":document,"item_index":chunk["first_item"]+i,
+                                "source_char_span":[lo,hi],"source_byte_span":[blo,bhi],
+                                "value_char_span":item["char_span"],"value_byte_span":item["byte_span"],
+                                "key_char_span":item["key_char_span"],"key_byte_span":item["key_byte_span"],"source_encoding":enc,
+                                "literal_source_kind":item.get("kind",item.get("event"))}
+                        e=entry(1,select,location,raw_text[lo:hi]);e["structured_exact_key"]=key_text
+                        out.append(e)
         # Preserve the original raw-line lane for existing saved observations.
         # No guessed field, property, unit or schema.
         for page,value,_ in pages:
@@ -188,13 +239,31 @@ def evidence(row,record,match):
     if not 0<=start<end<=len(exact):raise ValueError('Exact source span unavailable.')
     literal=exact[start:end]
     e=_identity(row,'selected original logical text',record['location'],literal)
+    native_span={'char_start':start,'char_end_exclusive':end,'exact_text':literal}
+    selector=record['selector']
+    if 'source_char_span' in selector:
+        c=selector['source_char_span'][0];b=selector['source_byte_span'][0];enc=selector['source_encoding']
+        native_span.update(absolute_source_char_span=[c+start,c+end],
+                           absolute_source_byte_span=[b+len(exact[:start].encode(enc)),b+len(exact[:end].encode(enc))])
     return {**e,'classification':CLASSIFICATION,'page_no':record['record_index'],
-            'selector':record['selector'],'original_native_span':{'char_start':start,'char_end_exclusive':end,'exact_text':literal}}
+            'selector':selector,'original_native_span':native_span}
 
 def candidates(db,vid,topic):
     row,source=records(db,vid);pat=re.compile(r'(?<!\w)'+re.escape(topic)+r'(?!\w)',re.I)
     out=[];oversize=False
+    exact=[r for r in source if isinstance(r.get('structured_exact_key'),str) and r['structured_exact_key'].casefold()==topic.casefold()]
+    if exact:
+        for record in exact:
+            literal=record['original_literal']
+            if not literal or len(literal)>400:oversize=True;continue
+            out.append(evidence(row,record,(0,len(literal))))
+            if len(out)>20:return row,out[:20],True
+        return row,out,oversize
     for record in source:
+        if 'structured_exact_key' in record:continue
+        if isinstance(record.get('word_source'),dict) and record['word_source'].get('scope_hold'):
+            if pat.search(record['original_literal']):oversize=True
+            continue
         for m in re.finditer(r'[^\r\n]+',record['original_literal']):
             if not pat.search(m.group()):continue
             if len(m.group())>400:oversize=True;continue

@@ -1,6 +1,7 @@
 """Mounted review of persisted alternatives without supplying them to a model."""
 from types import SimpleNamespace
 from pathlib import Path
+from unittest.mock import patch
 from PIL import Image
 
 from src.engine.extractors import local_ocr
@@ -18,7 +19,9 @@ def test_candidate_review_current_source_and_no_fact_promotion(tmp_path,monkeypa
                "strategy":"SOURCE_LINE_ATLAS","words":[word("900",[10,10,25,20])]}]}
     monkeypatch.setattr(local_ocr,"recognize_evidence",lambda *a:("800",primary))
     monkeypatch.setattr(local_ocr,"recognize_image_candidates",lambda *a:candidate)
-    db=run_ingest(tmp_path,[p])
+    # Mocked OCR must stay in this test process; real mounted reader tests use the protected worker.
+    with patch("src.infra.services.document_reader_process.should_use_worker",return_value=False):
+        db=run_ingest(tmp_path,[p])
     try:
         ctl=SimpleNamespace(active_project_id="offline",db=db,orchestrator=None,job_manager=None)
         query='Review OCR "900" in "chart.png"'
@@ -36,3 +39,24 @@ def test_candidate_review_current_source_and_no_fact_promotion(tmp_path,monkeypa
         assert run_mounted_chat_query(ctl,query)["mode"]=="refused"
     finally:
         db.close_all_connections()
+
+
+def test_localized_review_lane_exposed_without_promoting_it():
+    import pytest
+    from src.application.services.raster_observation_review import _reviewable_image_pass
+    h="a"*64
+    p={"status":"OCR_CANDIDATES_UNVERIFIED","schema":"localized-line-ocr/v1",
+       "strategy":"SOURCE_LOCALIZED_LINES","authority":"OCR_REVIEW_ONLY",
+       "coordinate_space":"original_image_pixels_top_left","width":100,"height":80,
+       "rgb_pixel_sha256":h,"words":[]}
+    assert _reviewable_image_pass(p,100,80,h)
+    with pytest.raises(ValueError,match="identity mismatch"):
+        _reviewable_image_pass(p,100,80,"b"*64)
+    assert not _reviewable_image_pass(dict(p,status="HOLD"),100,80)
+
+
+def test_localized_regions_cannot_form_fabricated_phrase():
+    from src.application.services.raster_observation_review import _matches
+    words=[{"text":"SERVICE","region_id":"0:1"},{"text":"COUNTER","region_id":"0:2"}]
+    assert not list(_matches(words,"service counter"))
+    assert list(_matches(words,"counter"))==[[words[1]]]

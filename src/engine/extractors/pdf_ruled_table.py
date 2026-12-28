@@ -68,6 +68,65 @@ def _native_scan_crop(pg,region,frame,manifest):
                  "source_pixel_origin":"TOP_LEFT","native_image_only":True}
 
 
+def _rotated_source_box(box,w,h,rotation):
+    l,t,r,b=box
+    if rotation==0:return [l,t,r,b]
+    if rotation==90:return [h-b,l,h-t,r]
+    if rotation==180:return [w-r,h-b,w-l,h-t]
+    if rotation==270:return [t,w-r,b,w-l]
+    raise ValueError("Unsupported original page rotation.")
+
+
+def _native_rgb_scan_crop(pg,region,frame,manifest):
+    """Bounded native RGB source review, preserving decoded pixels and exact rotation."""
+    import numpy as np
+    import pypdfium2
+    from PIL import Image
+    rotation=pg.get_rotation()
+    if manifest.get("status")!="NATIVE_TEXT_CAPTURED" or manifest.get("characters")!=0 or rotation not in (0,90,180,270):
+        return None,None,None
+    objects=list(pg.get_objects(max_depth=1))
+    if len(objects)!=1 or objects[0].type!=pypdfium2.raw.FPDF_PAGEOBJ_IMAGE:
+        return None,None,None
+    image=objects[0];m=image.get_matrix();w,h=image.get_px_size()
+    if (not 0<w*h<=MAX_NATIVE_SCAN_PIXELS or max(w,h)>MAX_NATIVE_SCAN_EDGE or m.a<=0 or m.d<=0
+            or abs(m.b)>1e-7 or abs(m.c)>1e-7):
+        return None,None,None
+    bounds=[m.e,m.f,m.e+m.a,m.f+m.d]
+    if any(abs(x-y)>1.01 for x,y in zip(bounds,frame)):
+        return None,None,None
+    l=max(0,math.floor((region[0]-m.e)*w/m.a));r=min(w,math.ceil((region[2]-m.e)*w/m.a))
+    t=max(0,math.floor((m.f+m.d-region[3])*h/m.d));b=min(h,math.ceil((m.f+m.d-region[1])*h/m.d))
+    if not 0<=l<r<=w or not 0<=t<b<=h or (r-l)*(b-t)>12_000_000 or max(r-l,b-t)>6000:
+        return None,None,None
+    bm=image.get_bitmap(render=False)
+    try:
+        if bm.mode not in ("L","RGB","BGR") or (bm.width,bm.height)!=(w,h):return None,None,None
+        pil=bm.to_pil()
+        try:
+            decoded=pil.convert("RGB")
+            try:
+                raw=np.asarray(decoded)
+                digest=hashlib.sha256()
+                for i in range(0,h,128):digest.update(raw[i:i+128].tobytes())
+                # Crop before rotation; neither operation interpolates source samples.
+                selected=raw[t:b,l:r]
+                rgb=np.rot90(selected,k={0:0,90:3,180:2,270:1}[rotation]).copy()
+            finally:decoded.close()
+        finally:pil.close()
+    finally:bm.close()
+    gray=np.asarray(Image.fromarray(rgb).convert("L"),dtype=np.uint8).copy()
+    receipt={"schema":"pdf-single-native-rgb-image/v1","native_image_only":True,
+        "image_width":w,"image_height":h,"image_bounds_user_points":bounds,
+        "source_pixel_origin":"TOP_LEFT","source_crop_pixels":[l,t,r,b],
+        "original_image_rgb_sha256":digest.hexdigest(),
+        "display_rotation":rotation,"rotated_source_crop_pixels":_rotated_source_box([l,t,r,b],w,h,rotation),
+        "source_crop_rgb_sha256":hashlib.sha256(rgb.tobytes()).hexdigest(),
+        "source_crop_pixels_sha256":hashlib.sha256(gray.tobytes()).hexdigest(),
+        "gray_projection":"PIL_RGB_TO_L","no_resampling":True}
+    return gray,rgb,receipt
+
+
 def read_table(path,sha,op):
     import numpy as np
     from PIL import Image,ImageOps
@@ -96,6 +155,10 @@ def read_table(path,sha,op):
             check_render(R-l,B-t,scale,max_pixels=12_000_000)
             manifest,chunks,_=capture_page_text(PdfiumPage(pg,pypdfium2.raw),sha,n,"table-source",0,16*1024*1024)
             gray,image_frame=_native_scan_crop(pg,region,frame,manifest)
+            rgb=None
+            from src.engine.extractors.independent_ocr import source_candidate_enabled
+            if gray is None and source_candidate_enabled():
+                gray,rgb,image_frame=_native_rgb_scan_crop(pg,region,frame,manifest)
             if gray is None:
                 bm=pg.render(scale=scale,crop=(l,h-B,w-R,t),may_draw_forms=False)
                 try:im=bm.to_pil().convert("L").copy()
@@ -103,8 +166,11 @@ def read_table(path,sha,op):
                 gray=np.asarray(im,dtype=np.uint8).copy();im.close()
             original_sha=hashlib.sha256(gray.tobytes()).hexdigest();deskew=None
             chars=[c for r in chunks for c in r["data"]["raw"]["records"]]
-            try:grid=discover_selected_grid(gray,scan_rules=image_frame is not None)
+            try:grid=discover_selected_grid(gray,scan_rules=image_frame is not None,faint_scan_rgb=rgb)
             except ValueError:
+                if rgb is not None:
+                    # Do not discard original color marks or apply an unbound grayscale transform.
+                    raise ValueError("Native RGB table geometry needs explicit source review.")
                 # Keep a mapped drawing's text coordinate frame exact; only
                 # an original scan with no native characters may use shear.
                 if manifest.get("status")!="NATIVE_TEXT_CAPTURED" or manifest.get("characters")!=0:raise
@@ -209,7 +275,7 @@ def read_table(path,sha,op):
         if image_frame is not None and op["language"]=="eng" and source_candidate_enabled():
             cells=[{"row":row["row"],"column":c["column"],"bbox":c["bbox"],"source_crop_sha256":c["source_crop_sha256"]}
                    for row in ocr["rows"] for c in row["cells"] if "source_crop_sha256" in c]
-            im=Image.fromarray(gray).convert("RGB")
+            im=Image.fromarray(rgb if rgb is not None else gray).convert("RGB")
             try:candidate=independent_image_candidate(im,ruled_cells=cells,
                         timeout=min(12.,max(1.,55-(time.monotonic()-start))))
             finally:im.close()
@@ -259,10 +325,11 @@ def validate_table_receipt(payload,op,expected_sha):
     w0,h0=(frame[2]-frame[0])*4,(frame[3]-frame[1])*4
     img=payload.get("native_scan_image_frame")
     if img is not None:
-        if (not isinstance(img,dict) or img.get("schema")!="pdf-single-native-bilevel-image/v1"
+        if (not isinstance(img,dict) or img.get("schema") not in ("pdf-single-native-bilevel-image/v1","pdf-single-native-rgb-image/v1")
                 or img.get("native_image_only") is not True or img.get("source_pixel_origin")!="TOP_LEFT"
                 or img.get("source_crop_pixels_sha256")!=payload["source_pixels_sha256"]
-                or not digest(img.get("original_image_pixels_sha256")) or manifest.get("characters")!=0 or native is not None):
+                or manifest.get("characters")!=0 or native is not None
+                or (img.get("schema")=="pdf-single-native-bilevel-image/v1" and not digest(img.get("original_image_pixels_sha256")))):
             raise ValueError("Invalid original embedded scan receipt.")
         iw,ih=img.get("image_width"),img.get("image_height")
         ib,cb=img.get("image_bounds_user_points"),img.get("source_crop_pixels")
@@ -280,6 +347,15 @@ def validate_table_receipt(payload,op,expected_sha):
         if cb!=expected or any(abs(a-b)>1.01 for a,b in zip(ib,page_box)):
             raise ValueError("Native scan crop does not bind to selected original page.")
         w0,h0=cb[2]-cb[0],cb[3]-cb[1]
+        if img["schema"]=="pdf-single-native-rgb-image/v1":
+            rotation=img.get("display_rotation")
+            if (rotation not in (0,90,180,270) or type(rotation) is not int
+                    or rotation!=manifest.get("rotation") or not digest(img.get("original_image_rgb_sha256"))
+                    or not digest(img.get("source_crop_rgb_sha256")) or img.get("no_resampling") is not True
+                    or img.get("gray_projection")!="PIL_RGB_TO_L" or deskew is not None
+                    or img.get("rotated_source_crop_pixels")!=_rotated_source_box(cb,iw,ih,rotation)):
+                raise ValueError("Invalid native RGB source rotation or crop receipt.")
+            if rotation in (90,270):w0,h0=h0,w0
     padding=0
     def valid_shear(v,w,h):
         return (isinstance(v,dict) and v.get("schema")=="scan-ruled-table-row-shear/v1"
@@ -320,6 +396,13 @@ def validate_table_receipt(payload,op,expected_sha):
         if (type(w) is not int or type(h) is not int or not 0<w*h<=12_000_000
                 or abs(w-w0-2*padding)>2 or abs(h-h0-2*padding)>2):
             raise ValueError("Table grid bounds mismatch.")
+        if img is not None and img["schema"]=="pdf-single-native-rgb-image/v1":
+            f=lane.get("faint_rule_evidence")
+            if (not isinstance(f,dict) or f.get("source_rgb_sha256")!=img["source_crop_rgb_sha256"]
+                    or f.get("analysis_gray_sha256")!=analysis_sha or f.get("authority")!="SOURCE_GEOMETRY_REVIEW_ONLY"
+                    or type(f.get("chromatic_pixels_excluded_from_grid")) is not int
+                    or not 0<=f["chromatic_pixels_excluded_from_grid"]<=w*h):
+                raise ValueError("Native RGB rule evidence does not bind to exact source.")
         rows=lane.get("rows");xb=lane.get("vertical_bands");yb=lane.get("horizontal_bands")
         if not isinstance(rows,list) or not 1<=len(rows)<=128 or not isinstance(xb,list) or not 2<=len(xb)<=128 or not isinstance(yb,list) or len(yb)!=len(rows)+1:
             raise ValueError("Invalid bounded table rows or rules.")

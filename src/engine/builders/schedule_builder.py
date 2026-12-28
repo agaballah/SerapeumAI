@@ -17,12 +17,18 @@ class ScheduleBuilder:
     
     def __init__(self, db: DatabaseManager):
         self.db = db
+        self.last_mspdi_report=None
 
     def build(self, project_id: str, snapshot_id: str) -> List[Fact]:
         """
         :param snapshot_id: Here, we interpret snapshot_id as the file_version_id of the XER.
                             In a full system, a snapshot might define a specific data date across multiple files.
         """
+        source=self.db.execute("SELECT file_ext FROM file_versions WHERE file_version_id=?",(snapshot_id,)).fetchone()
+        if source and source[0].lower()==".xml":
+            from src.engine.builders.mspdi_source_facts import build
+            facts,self.last_mspdi_report=build(self.db,project_id,snapshot_id)
+            return facts
         facts = []
         
         # 1. Load Activities

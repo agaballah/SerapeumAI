@@ -104,3 +104,6 @@ def append_word_review_source(result,path,context):
         meta["partial"]=True
     meta["word_review_source"]=receipt
     result.records.extend(records)
+
+    from src.engine.extractors.word_numbering_source import append_numbering
+    append_numbering(result,path,context)

@@ -128,8 +128,14 @@ def test_complete_issue_chain_preserves_historical_unit_and_current_conflict(tmp
             time.sleep(.1)
         set_engineering_context(db,tmp_path.name,role="Contractor",discipline="Civil / Infrastructure",stage="TENDER",substage="Tender review",reason="Test")
         ctl=SimpleNamespace(active_project_id=tmp_path.name,db=db,orchestrator=None,project_root=tmp_path,workspace_chat_mode="REVIEW_ONLY")
-        query='Review addendum impact for item 47 "Original.pdf" "Addendum1.pdf" "Addendum2.pdf"'
+        class Planner:
+            def chat_json(self,**kwargs):
+                assert kwargs["schema"]["properties"]["scenario"]["enum"]==["ISSUER_BOQ_CHAIN","CLARIFY"]
+                return {"scenario":"ISSUER_BOQ_CHAIN","source":"S1"}
+        ctl.orchestrator=SimpleNamespace(llm=Planner())
+        query='Prepare a BOQ issue review for item 47 from "Original.pdf", "Addendum1.pdf" and "Addendum2.pdf".'
         r=run_mounted_chat_query(ctl,query)
+        assert r["task_interpretation"]["basis"]=="MODEL_SELECTED_APPROVED_BID_CHAIN_SCENARIO"
         assert r["engineering_work_run"]["state"]=="PROPOSED",r["answer"]
         row=r["engineering_work_run"]["result"]["items"][0]
         assert row["same_unit_delta"] is None and row["current_unit_quantity_conflict"]

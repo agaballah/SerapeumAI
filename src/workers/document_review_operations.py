@@ -8,7 +8,7 @@ import hashlib
 import math
 from src.engine.extractors.base import ExtractionResult
 
-PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_reference_text","pdf_native_text_set","pdf_quote_crop","pdf_visual_region","pdf_sheet_ocr","pdf_ruled_table"}
+PDF_KINDS={"pdf_render","pdf_written","pdf_region","pdf_scale","pdf_words","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_reference_text","pdf_native_text_set","pdf_quote_crop","pdf_visual_region","pdf_sheet_ocr","pdf_ruled_table","pdf_embedded_font_candidates","pdf_native_page_characters","pdf_render_command_manifest","pdf_tagged_native_cell_text"}
 RASTER_EXTENSIONS={".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"}
 MAX_RASTER_PIXELS=32_000_000
 MAX_PIXEL_BYTES=3*MAX_RASTER_PIXELS
@@ -19,6 +19,11 @@ def validate_operation(route,op):
         if op is not None:raise ValueError("Unexpected review operation")
         return
     if route=="ifc_material_operation":
+        import re
+        if op in ({"kind":"ifc_distribution_inventory"},{"kind":"ifc_space_profile_inventory"},{"kind":"ifc_material_assignment_inventory"}):return
+        if isinstance(op,dict) and op.get("kind")=="ifc_component_types":
+            if set(op)!={"kind","entity_class"} or not isinstance(op["entity_class"],str) or not re.fullmatch(r"Ifc[A-Z][A-Za-z0-9]{1,79}",op["entity_class"]):raise ValueError("Invalid exact IFC element class.")
+            return
         if not isinstance(op,dict) or set(op)!={"kind","limit"} or op["kind"]!="rvt_materials" or type(op["limit"]) is not int or not 0<=op["limit"]<=50000:raise ValueError("Invalid bounded RVT scaffold material operation")
         return
     if route=="doc_operation":
@@ -44,7 +49,7 @@ def validate_operation(route,op):
         if set(op)!=fields:raise ValueError("Unexpected CAD review arguments")
         return
     if route=="workbook_operation":
-        if not isinstance(op,dict) or op.get("kind") not in ("workbook_cells","workbook_preflight","workbook_sheets","workbook_rows"):raise ValueError("Invalid workbook operation")
+        if not isinstance(op,dict) or op.get("kind") not in ("workbook_cells","workbook_preflight","workbook_sheets","workbook_rows","workbook_native_definition_inventory"):raise ValueError("Invalid workbook operation")
         kind=op["kind"];fields={"kind"}
         if kind in ("workbook_cells","workbook_rows"):
             fields.add("sheet")
@@ -65,7 +70,12 @@ def validate_operation(route,op):
     kind=op.get("kind")
     fields={"kind","page"}
     if route=="raster_operation":
-        if kind!="raster_frame" or set(op)!=fields:raise ValueError("Invalid raster review operation")
+        if kind=="raster_primary_ocr":
+            from src.engine.extractors.local_ocr import validate_languages
+            if set(op)!={"kind","page","language"} or op["page"]!=1:raise ValueError("Select one bounded exact embedded raster frame")
+            validate_languages(op["language"])
+            return
+        if kind not in ("raster_frame","raster_independent_ocr") or set(op)!=fields:raise ValueError("Invalid raster review operation")
         return
     if kind not in PDF_KINDS:raise ValueError("Unsupported PDF review operation")
     if kind in ("pdf_render","pdf_written","pdf_scale","pdf_native_text_set"):
@@ -89,6 +99,9 @@ def validate_operation(route,op):
     if kind=="pdf_reference_text" and "backend" in op:
         fields.add("backend")
         if op["backend"] not in ("pdfium","pypdf"):raise ValueError("Invalid native reference backend")
+    if kind=="pdf_tagged_native_cell_text":
+        fields.add("mcids");ids=op.get("mcids")
+        if not isinstance(ids,list) or not 1<=len(ids)<=1000 or any(type(x) is not int or not 0<=x<=2**31-1 for x in ids) or ids!=sorted(set(ids)):raise ValueError("Exact bounded authored page MCIDs required.")
     if kind=="pdf_sheet_ocr":
         from src.engine.extractors.local_ocr import validate_languages
         fields.add("language")
@@ -223,6 +236,42 @@ def review_source(route,path,context):
             payload={"count":count,"frame":frame}
         elif kind=="raster_frame":
             image,payload=_raster_frame(path,page)
+        elif kind=="raster_primary_ocr":
+            import sys
+            from src.engine.extractors import local_ocr
+            if getattr(sys,"frozen",False):raise ValueError("Installed embedded raster review worker not qualified")
+            image,payload=_raster_frame(path,page)
+            raw=payload["raster_source_receipt"]
+            if payload["count"]!=1 or raw["format"] not in ("PNG","JPEG"):raise ValueError("Only single-frame native PNG/JPEG selected review is qualified")
+            token=local_ocr._worker_languages.set(local_ocr.validate_languages(op["language"]))
+            try:
+                text,regions=local_ocr.recognize_evidence(image,op["language"])
+            except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
+                text="";regions={"status":"REGIONS_UNAVAILABLE","coordinate_space":"rendered_image_pixels_top_left","width":image.width,"height":image.height,"words":[],"reason":str(exc)[:200]}
+            finally:local_ocr._worker_languages.reset(token)
+            rgb_sha=hashlib.sha256(image.tobytes()).hexdigest()
+            payload.update(source_sha256=sha,page=page,language=op["language"],text=text,ocr_regions=regions,
+                review_rgb_sha256=rgb_sha,can_govern_truth=False,visible_text_complete=False)
+            image.close();image=None
+        elif kind=="raster_independent_ocr":
+            import sys
+            from pathlib import Path
+            from importlib.metadata import distribution
+            from src.engine.extractors.rapid_ocr_worker import extract
+            if getattr(sys,"frozen",False):raise ValueError("Independent OCR installed runtime not qualified.")
+            image,payload=_raster_frame(path,page)
+            frame=Path(work)/"independent-source.png"
+            try:
+                image.save(frame,format="PNG")
+                assets=Path(distribution("rapidocr").locate_file("rapidocr/models"))
+                candidate=extract(frame,assets)
+                rgb_sha=hashlib.sha256(image.tobytes()).hexdigest()
+                if candidate.get("rgb_pixel_sha256")!=rgb_sha:raise ValueError("Independent OCR canvas identity changed.")
+                payload["review_rgb_sha256"]=rgb_sha
+                candidate["execution"]="EXISTING_SOURCE_READER_CHILD_DIRECT"
+                payload.update(source_sha256=sha,page=page,candidate=candidate,can_govern_truth=False)
+            finally:frame.unlink(missing_ok=True)
+            image.close();image=None
         elif kind=="pdf_written":
             from src.engine.extractors.pdf_written_observation import read_pdfium_written_page,read_archived_written_page
             reader=read_pdfium_written_page if op["backend"]=="pdfium" else read_archived_written_page
@@ -241,6 +290,42 @@ def review_source(route,path,context):
             payload=native_measurement_frame(path,sha,page)
         elif kind=="pdf_native_text_set":
             payload=_native_text_set(path,op)
+        elif kind=="pdf_tagged_native_cell_text":
+            from src.application.services.pdf_tagged_cell_text_review import protected_mapping
+            payload=protected_mapping(path,sha,page,op["mcids"])
+        elif kind in ("pdf_native_page_characters","pdf_render_command_manifest"):
+            from types import SimpleNamespace
+            import pypdfium2
+            from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count
+            from src.engine.extractors.pdfium_text_evidence import capture_page_text,MAX_PAGE_BYTES
+            check_source_size(path)
+            doc=pypdfium2.PdfDocument(str(path))
+            try:
+                if page>check_page_count(len(doc)):raise IndexError("Exact source page unavailable")
+                pg=doc[page-1]
+                try:
+                    m,rows,_=capture_page_text(SimpleNamespace(_page=pg,rotation=pg.get_rotation()),sha,page,"query-reinspection",0,MAX_PAGE_BYTES if kind=="pdf_render_command_manifest" else 2*1024*1024)
+                    if kind=="pdf_render_command_manifest":
+                        payload={"manifest":m,"can_govern_truth":False}
+                    else:payload={"manifest":m,"chunks":[r["data"]["raw"] for r in rows],"can_govern_truth":False}
+                finally:pg.close()
+            finally:doc.close()
+        elif kind=="pdf_embedded_font_candidates":
+            # Use incumbent authored operand capture, never a new font decoder.
+            from pypdf import PdfReader
+            from src.engine.extractors.pdf_resource_limits import check_source_size,check_page_count
+            from src.engine.extractors.pdf_source_text_operands import capture_page_operands,MAX_PAGE_BYTES
+            from src.engine.extractors.pdf_tagged_table_source import capture_document,requested_marks
+            from src.engine.extractors.pdf_optional_content_source import capture_document as capture_layers,group_refs
+            from src.application.services.pdf_authored_text_review import embedded_cmap_candidates
+            check_source_size(path)
+            reader=PdfReader(str(path))
+            if page>check_page_count(len(reader.pages)):raise IndexError("Exact source page unavailable")
+            marks=requested_marks(capture_document(reader,sha,"reinspect"))
+            layers=group_refs(capture_layers(reader,sha,"reinspect"))
+            manifest,rows,_=capture_page_operands(reader.pages[page-1],sha,page,"reinspect",0,MAX_PAGE_BYTES,marks.get(page),layers)
+            result=embedded_cmap_candidates({"status":manifest["status"],"records":[q for r in rows for q in r["data"]["raw"]["records"]]})
+            payload={"source_sha":sha,"page_no":page,"candidate":result,"operand_chunk_sha256":manifest.get("chunk_set_sha256")}
         elif kind=="pdf_sheet_ocr":
             from src.engine.extractors.pdf_sheet_ocr import read_sheet
             payload=read_sheet(path,sha,op)
@@ -253,6 +338,37 @@ def review_source(route,path,context):
         elif kind=="pdf_quote_crop":
             from src.application.services.pdfium_raw_text_review import native_quote_crop
             image=native_quote_crop(path,page,op["regions"])
+        elif kind=="ifc_space_profile_inventory":
+            import sys
+            if getattr(sys,"frozen",False):raise ValueError("Installed dedicated IFC space profile source worker not qualified.")
+            import ifcopenshell
+            from src.engine.extractors.ifc_space_profile_source import capture
+            if ifcopenshell.version!="0.8.5":raise ValueError("Pinned IFC source reader version differs.")
+            payload=capture(path,ifcopenshell.open(str(path)))
+            payload["source_sha256"]=sha
+        elif kind=="ifc_distribution_inventory":
+            import sys
+            if getattr(sys,"frozen",False):raise ValueError("Installed dedicated IFC distribution review worker not qualified.")
+            import ifcopenshell
+            from src.engine.extractors.ifc_distribution_source import capture
+            if ifcopenshell.version!="0.8.5":raise ValueError("Pinned IFC source reader version differs.")
+            model=ifcopenshell.open(str(path))
+            payload=capture(path,model)
+            payload["source_sha256"]=sha
+        elif kind=="ifc_material_assignment_inventory":
+            import sys
+            if getattr(sys,"frozen",False):raise ValueError("Installed dedicated IFC material review worker not qualified.")
+            import ifcopenshell
+            from src.engine.extractors.ifc_material_assignment_source import capture
+            if ifcopenshell.version!="0.8.5":raise ValueError("Pinned IFC source reader version differs.")
+            payload=capture(path,ifcopenshell.open(str(path)))
+            payload["source_sha256"]=sha
+        elif kind=="ifc_component_types":
+            import ifcopenshell
+            from src.engine.extractors.ifc_extractor import capture_component_types
+            model=ifcopenshell.open(str(path))
+            rows=capture_component_types(path,model,op["entity_class"])
+            payload={"source_sha256":sha,"entity_class":op["entity_class"],"rows":rows,"status":"NATIVE_COMPONENT_TYPE_REVIEW_ONLY","can_govern_truth":False}
         elif kind=="rvt_materials":
             from src.engine.extractors.rvt_derivative_material_evidence import capture_associations
             payload={"rows":capture_associations(path,set(),op["limit"])}
@@ -270,6 +386,10 @@ def review_source(route,path,context):
         elif kind in ("cad_inventory","cad_layer"):
             from src.application.services.cad_parallel_review import native_cad_inventory
             payload=native_cad_inventory(path,op)
+        elif kind=="workbook_native_definition_inventory":
+            from src.engine.extractors.document_preflight import validate_office_package
+            from src.engine.extractors.workbook_native_definitions import capture
+            validate_office_package(path);r,rows=capture(path,sha);payload={"receipt":r,"records":rows,"can_govern_truth":False}
         elif kind=="workbook_cells":
             from src.application.services.workbook_cell_evidence import read_selected_source_cells
             payload=read_selected_source_cells(path,op["sheet"],op["addresses"])

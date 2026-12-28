@@ -144,3 +144,51 @@ def test_export_distinguishes_fact_progress_and_document_holds(tmp_path,monkeypa
             assert all(secret not in text for secret in ("PRIVATE_PROJECT","SECRET_DOCUMENT","SECRET_BINARY","PRIVATE_SCOPE","PRIVATE_STATUS"))
     finally:
         db.close_all_connections()
+
+
+def test_current_recovery_terminal_projection_and_untrusted_canary(tmp_path):
+    """Synthetic receipt controls only; actual EV528/EV531 diagnostic witnesses are separate."""
+    import hashlib
+    from src.tests.test_real_legacy_office import run_ingest
+    from src.application.services.project_readiness import read_intake_readiness
+    canary='PRIVATE_SECRET_CANARY_NEVER_EXPORT'
+    p=tmp_path/(canary+'.txt');p.write_text(canary)
+    db=run_ingest(tmp_path,[p])
+    try:
+        pid=db.project_id;digest=hashlib.sha256(p.read_bytes()).hexdigest()
+        vid,rid=db.execute('SELECT file_version_id,run_id FROM extraction_runs').fetchone()
+        key=hashlib.sha256(b'synthetic approved input').hexdigest()
+        ident={'project_id':pid,'file_version_id':vid,'extraction_run_id':rid,'source_sha256':digest,'source_path':str(p)}
+        from src.application.services.source_recovery import VERSION,digest as receipt_digest
+        def append(receipt,kind,status,page,inputkey,body):
+            text=json.dumps({'schema':VERSION,'assessment_sha256':receipt_digest('synthetic-assessment'),'source':ident,'page':page,'status':status,'can_govern_truth':False,'body':body},sort_keys=True)
+            h=hashlib.sha256(text.encode()).hexdigest();receipt='source_recovery_'+receipt_digest([kind,inputkey,h])
+            db.execute('INSERT INTO source_recovery_receipts VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',(receipt,pid,vid,rid,digest,page,kind,inputkey,status,text,h,db._ts()));db.commit()
+        assessment={'entries':[{'page':1,'input_sha256':key,'eligible_skills':['PDF_NATIVE_PAGE_BUDGET_RECOVERY'],'private':canary}],
+                    'capability_contract':{'capabilities':[{'capability':'printed_text','state':'EXPLICIT_SOURCE_GAP','expected':1,'observed':0,'private':canary},{'capability':canary,'state':canary}],
+                                           'eligible_approved_skills':['PDF_NATIVE_PAGE_BUDGET_RECOVERY']}}
+        append('synthetic-assessment','ASSESSMENT','PENDING_APPROVED_RECOVERY',0,'assessment',assessment)
+        append('synthetic-pending','DISPOSITION','PENDING_NATIVE_CONTINUATION',1,key,{'selected_skill':canary})
+        readiness=read_intake_readiness(db,pid,{str(p):digest},enumerated=True)
+        pending=build_report(db,pid,readiness)['intake']['files'][0]['source_recovery']
+        assert pending['status']=='PENDING_APPROVED_RECOVERY' and pending['pending_continuation_count']==1 and pending['eligible_inputs_without_terminal_disposition']==1
+        append('synthetic-terminal','DISPOSITION','RAW_RECOVERY_REVIEW_ONLY',1,key,{'selected_skill':'PDF_NATIVE_PAGE_BUDGET_RECOVERY','private':canary})
+        append('synthetic-other','DISPOSITION',canary,0,'query-input',{'selected_skill':canary})
+        db.execute('INSERT INTO engineering_work_runs VALUES (?,?,?,?,?,?)',('synthetic-run',pid,canary,'HOLD',json.dumps({'request_envelope':{'journey':canary,'classification':canary,'task_interpretation':{'scenario_id':canary},'holds':[canary]}}),db._ts()));db.commit()
+        readiness=read_intake_readiness(db,pid,{str(p):digest},enumerated=True)
+        out=build_report(db,pid,readiness);r=out['intake']['files'][0]['source_recovery']
+        assert r['status']=='SOURCE_RECOVERY_DISPOSITION_RECORDED_REVIEW_ONLY' and r['initial_assessment_status']=='PENDING_APPROVED_RECOVERY'
+        assert r['pending_continuation_count']==0 and r['terminal_eligible_input_count']==1 and r['eligible_inputs_without_terminal_disposition']==0
+        assert r['historical_attempt_count_for_current_run']==1 and r['current_disposition_counts']=={'RAW_RECOVERY_REVIEW_ONLY':1,'other':1}
+        assert r['selected_skill_receipt_counts']=={'PDF_NATIVE_PAGE_BUDGET_RECOVERY':1,'other':1}
+        assert out['saved_work_outcomes_historical'][-1]['recorded_hold_count']==1
+        dest=tmp_path/'anonymous.zip';export_report(db,pid,readiness,dest)
+        with zipfile.ZipFile(dest) as z:
+            raw=z.read('diagnostics.json').decode()+z.read('summary.txt').decode()
+            for secret in (canary,str(p),digest,vid,rid,key):assert secret not in raw
+        # Invalid latest assessment digest is a diagnostic integrity hold;
+        # no source/assessment contents emitted, no historical positive revived.
+        db.execute("UPDATE source_recovery_receipts SET payload_sha256='invalid' WHERE kind='ASSESSMENT'");db.commit()
+        readiness=read_intake_readiness(db,pid,{str(p):digest},enumerated=True)
+        bad=build_report(db,pid,readiness)['intake']['files'][0]['source_recovery'];assert bad['status']=='ASSESSMENT_INTEGRITY_OR_SIZE_HOLD' and not bad['accuracy_claim']
+    finally:db.close_all_connections()

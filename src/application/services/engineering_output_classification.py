@@ -3,7 +3,8 @@ def classify_output(work,envelope,state,classification,holds):
     context=work.get("engineering_context") or envelope.get("context") or {}
     stage=context.get("stage")
     category="UNRESOLVED" if state!="PROPOSED" else (
-        "PROVISIONAL_CALCULATION" if classification in ("PROVISIONAL_CALCULATION","IFC_RECTANGULAR_SOLID_REVIEW_ONLY") else
+        "PROVISIONAL_CALCULATION" if classification in ("PROVISIONAL_CALCULATION","IFC_RECTANGULAR_SOLID_REVIEW_ONLY","IFC_SPACE_PROFILE_DRAFT_ONLY") else
+        "PROVISIONAL_ESTIMATE" if classification=="PROVISIONAL_ESTIMATE_REVIEW_ONLY" else
         "SOURCE_RECORDED_QUANTITY" if classification=="AUTHORED_QUANTITY_REVIEW_ONLY" else
         "UNISSUED_DRAFT" if classification=="SITE_DRAFT_REVIEW_ONLY" else "SOURCE_EVIDENCE_REVIEW")
     stage_use={

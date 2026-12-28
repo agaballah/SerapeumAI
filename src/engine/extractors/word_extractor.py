@@ -125,11 +125,19 @@ class WordExtractor(BaseExtractor):
             from docx.oxml.ns import qn
             doc = Document(path)
             records, holds = [], external_content_holds(meta["external_relationship_counts"])
-            def emit(text, label, kind):
+            def numbering(para):
+                # Preserve authored numPr controls, never synthesize displayed numbering.
+                return [{node.tag.split("}")[-1]:{k.split("}")[-1]:v for k,v in node.attrib.items()}}
+                        for n in para.xpath("./w:pPr/w:numPr") for node in n]
+            def source_scope(node):
+                # No location-level claim for flattened nested objects,
+                # embedded/visual and revision content omitted by this reader.
+                return {"scope_hold":"UNQUALIFIED_NESTED_VISUAL_OR_REVISION_CONTENT"} if node.xpath(".//w:tbl | .//w:drawing | .//w:pict | .//w:txbxContent | .//w:ins | .//w:del | .//w:object") else {}
+            def emit(text, label, kind, native):
                 n = len(records) + 1
                 records.append({"type":"pdf_page","data":{"page_no":n,"text_content":text,
                     "metadata":{"source_type":"docx","location_kind":kind,"location":label,
-                                "evidence_quality":"NATIVE_LOGICAL"}},
+                                "evidence_quality":"NATIVE_LOGICAL","word_source_v1":native}},
                     "provenance":{"source":"word_extractor","location":label}})
             para_no, table_no = 0, 0
             def blocks(container):
@@ -143,7 +151,7 @@ class WordExtractor(BaseExtractor):
                     para_no += 1
                     paragraph = Paragraph(child, doc)
                     if paragraph.text.strip():
-                        emit(paragraph.text, f"Paragraph {para_no}", "paragraph")
+                        emit(paragraph.text, f"Paragraph {para_no}", "paragraph", {"part":"/word/document.xml","paragraph":para_no,"numbering":numbering(child),**source_scope(child)})
                     if child.xpath(".//w:drawing | .//w:pict"):
                         holds.append(f"Paragraph {para_no}: visual content not read")
                 elif child.tag == qn("w:tbl"):
@@ -152,7 +160,7 @@ class WordExtractor(BaseExtractor):
                     for row_index, row in enumerate(table.rows, 1):
                         # Read XML cells directly, including text in wrapped
                         # paragraphs/hyperlinks; do not duplicate merged cells.
-                        cells=[]
+                        cells=[];native_cells=[]
                         for col,tc in enumerate(row._tr.tc_lst,1):
                             # Only actual run children are text. Paragraph tab-stop
                             # declarations are formatting, not source characters.
@@ -172,10 +180,13 @@ class WordExtractor(BaseExtractor):
                                                 and node.get(qn("w:type"),"textWrapping")=="textWrapping"):
                                             content.append("\n")
                                 return "".join(content)
-                            paragraphs=[cell_paragraph_text(para) for para in tc.xpath(".//w:p")]
-                            cells.append(f"Cell {col}: "+ "\n".join(paragraphs))
+                            para_nodes=tc.xpath(".//w:p")
+                            paragraphs=[{"paragraph":i,"literal":cell_paragraph_text(para),"numbering":numbering(para)} for i,para in enumerate(para_nodes,1)]
+                            literal="\n".join(q["literal"] for q in paragraphs)
+                            native_cells.append({"cell":col,"literal":literal,"paragraphs":paragraphs,**source_scope(tc)})
+                            cells.append(f"Cell {col}: "+literal)
                         text="\n".join(cells)
-                        emit(text, f"Table {table_no}, row {row_index}", "table_row")
+                        emit(text, f"Table {table_no}, row {row_index}", "table_row", {"part":"/word/document.xml","table":table_no,"row":row_index,"cells":native_cells})
                     if child.xpath(".//w:drawing | .//w:pict"):
                         holds.append(f"Table {table_no}: visual content not read")
             # Native header/footer parts have independent logical locations;
@@ -193,7 +204,7 @@ class WordExtractor(BaseExtractor):
                 for index,para in enumerate(part.element.xpath(".//w:p"),1):
                     value=Paragraph(para,doc).text
                     if value.strip():
-                        emit(value,f"{kind.title()} {partname}, paragraph {index}",kind)
+                        emit(value,f"{kind.title()} {partname}, paragraph {index}",kind,{"part":partname,"paragraph":index,"numbering":numbering(para),**source_scope(para)})
                 if part.element.xpath(".//w:drawing | .//w:pict | .//w:ins | .//w:del | .//w:object"):
                     holds.append(f"{kind.title()} {partname}: visual, revisions or embedded content needs review")
             for related in ("footnotes","endnotes","comments"):

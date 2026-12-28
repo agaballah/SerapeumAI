@@ -252,3 +252,31 @@ def test_five_mounted_journeys_bound_methods_and_currentness(tmp_path):
             assert not saved_review_currentness(db,global_db,"offline",w["run_id"])["can_export"]
         print("FIVE_JOURNEYS_BOUND: native requirements, revision, quantity, BOQ, programme; current methods and policy; exact outputs; superseded policy holds")
     finally:db.close_all_connections();global_db.close_all_connections()
+
+
+def test_executable_method_order_scope_and_missing_receipt(tmp_path):
+    from src.application.services.procedure_catalog import executable_method,verify_executable_method
+    db=DatabaseManager(str(tmp_path/"method"),project_id="A")
+    db.upsert_project(project_id="A",name="A",root=str(tmp_path))
+    try:
+        ctx=set_engineering_context(db,"A",role="Technical Consultant",discipline="Civil / Infrastructure",stage="DESIGN",substage="Selected earthwork method",reason="Fixture")
+        descriptor={"skill_id":"AVERAGE_END_AREA_US_CY_REVIEW_V1"}
+        method=executable_method("U03","AVERAGE_END_AREA_US_CY_REVIEW_V1",descriptor,ctx,("calculator.local",),140)
+        with pytest.raises(ValueError,match="tool scope"):
+            executable_method("U03","AVERAGE_END_AREA_US_CY_REVIEW_V1",descriptor,ctx,("calculator.local","other"),140)
+        seq=("subtract","average","multiply","divide","average","multiply","divide")
+        env={"contract_version":3,"journey":"U03","intent":"AVERAGE_END_AREA_US_CY_REVIEW_V1","context":ctx,"method":descriptor,
+             "method_qualification":"BOUNDED_EXECUTABLE_METHOD_REVIEW_ONLY","executable_procedure":method,"evidence_plan":[{"source_sha256":"fixture"}],
+             "transitions":[{"stage":"EVIDENCE_BOUND"}],"checks":[{"check":s,"status":"PASS"} for s in method["checks"]],
+             "attempts":[{"tool_id":"calculator.local","arguments":{"operation":op},"status":"SUCCEEDED"} for op in seq]}
+        verify_executable_method(env,terminal=True)
+        with pytest.raises(ValueError,match="missing"):
+            verify_executable_method({k:v for k,v in env.items() if k!="executable_procedure"},terminal=True)
+        with pytest.raises(ValueError,match="ordered"):
+            verify_executable_method({**env,"attempts":env["attempts"][1:]+env["attempts"][:1]},terminal=True)
+        with pytest.raises(ValueError,match="checks"):
+            verify_executable_method({**env,"checks":[]},terminal=True)
+        new=set_engineering_context(db,"A",role="Facility Operator",discipline="Facilities / O&M",stage="OPERATIONS_MAINTENANCE",substage="Unrelated operation",reason="Fixture")
+        with pytest.raises(ValueError,match="role/stage"):
+            executable_method("U04","TXDOT_RECORDED_ENGINEER_ESTIMATE_V1",{"skill_id":"TXDOT_RECORDED_ENGINEER_ESTIMATE_V1"},new,("calculator.local",),201)
+    finally:db.close_all_connections()

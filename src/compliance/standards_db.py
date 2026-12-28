@@ -83,7 +83,11 @@ class StandardsDatabase:
             if path.suffix.lower()!=".pdf":raise ValueError("Selected physical reference pages require PDF.")
             selected_native_pages=selected_pages(selected_native_pages)
         base=Path(self.db_path).resolve().parent
-        digest,rel,size,mtime=capture_original(str(path),str(base))
+        from src.reference_service.approved_reference_catalog import require_known_scope, SHA
+        from src.infra.persistence.original_archive import sha256_file
+        observed=sha256_file(path)
+        provenance=require_known_scope(observed,declared,selected_native_pages)
+        digest,rel,size,mtime=capture_original(str(path),str(base),expected_sha=observed)
         identity=":".join((code.casefold(),edition.casefold(),region.casefold(),publisher.casefold(),declared["source_type"],digest))
         sid=int(hashlib.sha256(identity.encode()).hexdigest()[:15],16)
         file_id=hashlib.sha256(str(path).encode()).hexdigest()
@@ -177,13 +181,14 @@ class StandardsDatabase:
         clauses=[group[0] for group in groups.values() if len({cl["text"].strip() for cl in group})==1]
         meta={"id":sid,**declared,"name":code,"conflict_locators":conflict_locators,
               "source_sha256":digest,"file_version_id":vid,"archive_relpath":rel,"source_path":str(path),"source_status":"CANDIDATE","authority_status":"IDENTITY_DECLARED" if not authority_holds else "IDENTITY_HOLD",
-              "coverage_holds":holds}
+              "coverage_holds":holds,**({"reference_provenance":provenance} if provenance else {})}
         # An identical edition and bytes are immutable; repeated imports are
         # not new clause records. Keep prior registered metadata if replayed.
         with closing(sqlite3.connect(self.db_path)) as conn, conn:
             old=conn.execute("SELECT meta FROM standards WHERE id=?",(sid,)).fetchone()
         if old:
             meta=json.loads(old[0])
+            if provenance and meta.get("reference_provenance")!=provenance: raise ValueError("Existing official source scope differs; explicit review required")
             if selected_native_pages is not None and meta["file_version_id"]!=vid:
                 vid=meta["file_version_id"]
                 with closing(sqlite3.connect(self.db_path)) as conn:
@@ -201,7 +206,7 @@ class StandardsDatabase:
             conn.execute("""INSERT OR IGNORE INTO documents(doc_id,project_id,file_name,rel_path,abs_path,file_ext,file_hash,file_size,file_mtime,created,updated)
                             VALUES (?,?,?,?,?,?,?,?,?,?,?)""",(doc_id,"GLOBAL",path.name,path.name,str(path),ext,digest,size,mtime,now,now))
             status="PARTIAL" if holds or not clauses else "SUCCESS"
-            diagnostics={"standard_id":sid,"reference_status":"CANDIDATE","authority_status":meta.get("authority_status"),"coverage_holds":holds,"clause_spans":len(clauses),**({"source_read_boundary":source_read_boundary} if source_read_boundary else {}),**({"selected_native_pages":selected_native_pages} if selected_native_pages is not None else {})}
+            diagnostics={"standard_id":sid,"reference_status":"CANDIDATE","authority_status":meta.get("authority_status"),"coverage_holds":holds,"clause_spans":len(clauses),**({"reference_provenance":provenance} if provenance else {}),**({"source_read_boundary":source_read_boundary} if source_read_boundary else {}),**({"selected_native_pages":selected_native_pages} if selected_native_pages is not None else {})}
             prior=conn.execute("SELECT 1 FROM extraction_runs WHERE file_version_id=? AND diagnostics_json=?",(vid,json.dumps(diagnostics,ensure_ascii=False))).fetchone()
             if not prior:
                 conn.execute("""INSERT INTO extraction_runs(run_id,file_version_id,extractor_name,extractor_version,status,started_at,ended_at,diagnostics_json)

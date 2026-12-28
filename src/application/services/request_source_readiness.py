@@ -136,11 +136,15 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
     for source in current.sources:
         if source.state in {"extracted", "review_required"}:
             continue
+        # Exact raw-source reinspection remains possible for an explicitly
+        # terminal held scope. Failed/stale/pending fact construction is not
+        # a general partial-source waiver.
+        review_state="partial" if source.state=="fact_review_required" and source.fact_stage_status=="TERMINAL_EXPLICIT_HOLD" else source.state
         # A current partially read PDF may be inspected for explicitly stored
         # OCR observations, but remains blocked for engineering reliance.
-        if allow_partial_pdf_review and source.state=="partial" and chosen[source.path].suffix.casefold()==".pdf":
+        if allow_partial_pdf_review and review_state=="partial" and chosen[source.path].suffix.casefold()==".pdf":
             continue
-        if (allow_partial_bid_review or allow_partial_positioned_pdf_review) and source.state in {"partial","needs_visual"} and chosen[source.path].suffix.casefold()==".pdf":
+        if (allow_partial_bid_review or allow_partial_positioned_pdf_review) and review_state in {"partial","needs_visual"} and chosen[source.path].suffix.casefold()==".pdf":
             # Exact native bid-source skill independently verifies each selected
             # original page, quote, issuer clause and revision. Unread visual
             # content remains held, never general engineering authority.
@@ -150,7 +154,7 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
                 AND json_extract(p.metadata_json,'$.pdfium_raw_text_manifest.status')='NATIVE_TEXT_CAPTURED' LIMIT 1""",
                 (project_id,source.path,exact[source.path])).fetchone()
             if native:continue
-        if allow_partial_raster_chain and source.state in {"partial","needs_visual"}:
+        if allow_partial_raster_chain and review_state in {"partial","needs_visual"}:
             from src.application.services.raster_dimension_review import EXTENSIONS
             if chosen[source.path].suffix.casefold() in EXTENSIONS:
                 # Manual crop transcription is useful even without OCR. Only
@@ -162,7 +166,7 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
                     AND json_extract(p.metadata_json,'$.raster_source_receipt.status')='DECODED_SOURCE_COORDINATE_RECEIPT' LIMIT 1""",
                     (project_id,source.path,exact[source.path])).fetchone()
                 if frame:continue
-        if allow_partial_native_revision and source.state in {"partial","needs_visual"} and chosen[source.path].suffix.casefold() in {".pdf",".docx"}:
+        if allow_partial_native_revision and review_state in {"partial","needs_visual"} and chosen[source.path].suffix.casefold() in {".pdf",".docx"}:
             # The explicit pair workflow checks every native page/record from the
             # protected original; visual and other held content remains held.
             native=db.execute("""SELECT 1 FROM pdf_pages p JOIN file_versions fv ON p.file_version_id=fv.file_version_id
@@ -171,21 +175,21 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
                     OR json_extract(p.metadata_json,'$.evidence_quality')='NATIVE_LOGICAL') LIMIT 1""",
                 (project_id,source.path,exact[source.path])).fetchone()
             if native:continue
-        if allow_partial_ifc_space_review and source.state=="partial" and chosen[source.path].suffix.casefold()==".ifc":
+        if allow_partial_ifc_space_review and review_state=="partial" and chosen[source.path].suffix.casefold()==".ifc":
             native=db.execute("""SELECT 1 FROM ifc_elements e JOIN file_versions fv ON fv.file_version_id=e.file_version_id
                 JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fr.project_id=? AND fv.source_path=? AND fv.sha256=?
                 AND ((e.entity_type='IfcSpace' AND e.raw_properties_json LIKE '%native_space_evidence%') OR (e.entity_type='IfcDoor' AND e.raw_properties_json LIKE '%native_door_evidence%')) LIMIT 1""",
                 (project_id,source.path,exact[source.path])).fetchone()
             if native:continue # only exact source-bound space handover review
-        if allow_partial_workbook_review and source.state=="partial" and chosen[source.path].suffix.casefold()==".xlsx":
+        if allow_partial_workbook_review and review_state=="partial" and chosen[source.path].suffix.casefold()==".xlsx":
             continue # exact selected cells revalidated against the original by the review skill
-        if allow_partial_xer_logic and source.state=="partial" and chosen[source.path].suffix.casefold()==".xer":
-            # Exact source-specific checklist only; its workflow revalidates all native XER rows.
+        if allow_partial_xer_logic and review_state=="partial" and chosen[source.path].suffix.casefold()==".xer":
+            # Exact source-specific checklist or explicit XER revision only; both workflows revalidate all native XER rows.
             native=db.execute("""SELECT 1 FROM p6_raw_rows p JOIN file_versions fv ON p.file_version_id=fv.file_version_id
                 JOIN file_registry fr ON fr.file_id=fv.file_id WHERE fr.project_id=? AND fv.source_path=? AND fv.sha256=? LIMIT 1""",
                 (project_id,source.path,exact[source.path])).fetchone()
             if native:continue
-        if allow_partial_schedule_review and source.state=="partial" and chosen[source.path].suffix.casefold() in (".mpp",".xml"):
+        if allow_partial_schedule_review and review_state=="partial" and chosen[source.path].suffix.casefold() in (".mpp",".xml"):
             # U05 is expressly review-only for saved schedule records. The
             # workflow independently checks the exact version, source and
             # reader receipts; never allow ordinary project reliance.
@@ -199,6 +203,7 @@ def explicit_project_source_hold(db, project_id, root, query, observed_paths=(),
             "queued": "waiting to be read", "extracting": "still being read",
             "failed": "not readable", "partial": "only partly read",
             "needs_visual": "waiting for visual processing", "unsupported": "not supported",
+            "building_facts":"still building current source facts", "fact_review_required":"held for current source fact review",
         }
         return f"Project source is {labels.get(source.state, 'not ready')}: {path}."
     if resolved_paths is not None:resolved_paths.extend(exact)

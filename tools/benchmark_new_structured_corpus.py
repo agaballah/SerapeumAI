@@ -84,7 +84,129 @@ def run(a):
         results.append({'file':r['file'],'extension':r['extension'],'source_sha256':r['sha256'],'operation':op,'metrics':metrics,'index_coverage':index})
         print(r['file'],op['operation'],{k:(q['correct'],q['expected'],q['precision_pct']) for k,q in metrics.items()}, None if index is None else (index['correct_position_covered'],index['expected_nonwhitespace_characters'],index['exact_blocks'],index['emitted_blocks']),flush=True)
         a.output.write_text(json.dumps({'frozen_manifest_sha256':sha(a.manifest),'results':results},indent=2,ensure_ascii=False)+'\n')
+def score_delimited(a):
+    """Complete native row/cell and physical source-span scoring.
+
+    Unlike reparsing stored page text with an assumed delimiter, this compares
+    the *actual* native reader records persisted by application intake to a
+    publisher-declared, independently frozen, complete literal row oracle.
+    """
+    from tools.run_successor_operation import qualification_batch_inputs
+    from src.engine.extractors.structured_source import RECORD_TYPE,validate_chunks
+    matrix=json.loads((Path(__file__).resolve().parents[1]/"benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json").read_text())["general_qualification"]["qualification_matrix_v2"]
+    manifest=json.loads(a.manifest.read_text())
+    inputs=qualification_batch_inputs(manifest,a.corpus,matrix)
+    operations={x["file"]:x for x in json.loads((a.work/"operation-results.json").read_text())}
+    result=[]
+    def rows_by_id(rows):
+        out={}
+        for item in rows:
+            n=item["row"]
+            if n in out:raise ValueError("Duplicate native row identity")
+            out[n]=(item["line_start"],item["line_end"],item["cells"])
+        return out
+    def cells_by_id(rows):
+        return {(n,i+1):(start,end,value) for n,(start,end,values) in rows.items() for i,value in enumerate(values)}
+    for x in inputs:
+        path=a.corpus/x["file"];expected=json.loads((a.corpus/x["oracle_file"]).read_text())
+        assert expected["source_sha256"]==x["sha256"] and sha(path)==x["sha256"]
+        assert expected["authored_delimiter"] in (",",";","\t","|")
+        e=rows_by_id(expected["expected_rows"]);ec=cells_by_id(e)
+        assert len(ec)==expected["expected_cell_count"]
+        op=operations[x["file"]];actual=[];index=None;raw_exact=False;selected=None;status=None
+        assert op["expected_sha256"]==x["sha256"]
+        if op.get("independent_restore_exact") and op.get("archive_exact"):
+            project=next(p for p in a.work.glob("project_"+x["sha256"][:12]+"_*") if not p.name.endswith("__original"))
+            with sqlite3.connect(next(project.rglob("*.sqlite3")).resolve().as_uri()+"?mode=ro",uri=True) as c:
+                assert c.execute("pragma integrity_check").fetchone()[0]=="ok" and not c.execute("pragma foreign_key_check").fetchall()
+                version=c.execute("select file_version_id from file_versions where sha256=?",(x["sha256"],)).fetchone()[0]
+                run=c.execute("select run_id,status,diagnostics_json from extraction_runs where file_version_id=? order by rowid desc limit 1",(version,)).fetchone()
+                status=run[1];meta=json.loads(run[2] or "{}")
+                selected=meta.get("delimiter")
+                if status in ("SUCCESS","PARTIAL"):
+                    receipts=[]
+                    for ordinal,native_id,typ,raw,digest in c.execute("select ordinal,native_or_derivative_id,record_type,raw_json,derivative_sha256 from native_reader_records where run_id=? and file_version_id=? and record_type=? order by ordinal",(run[0],version,RECORD_TYPE)):
+                        assert native_id==f"literal-source:{ordinal}"
+                        payload=json.loads(raw)
+                        receipts.append({"type":"native_reader_record","data":{"ordinal":ordinal,"record_type":typ,"raw":payload,"derivative_sha256":digest}})
+                        actual.extend(payload["items"])
+                    validate_chunks(receipts,meta["structured_literal_source"],x["sha256"])
+                    raw_text=path.read_bytes().decode(expected["encoding"])
+                    stored=c.execute("select text_content from pdf_pages where file_version_id=? order by page_no",(version,)).fetchall()
+                    raw_exact="".join(t[0] for t in stored)==raw_text
+                    index=index_coverage(raw_text,list(c.execute("select heading_title,text from doc_blocks")))
+        ar=rows_by_id(actual);ac=cells_by_id(ar)
+        row_score=compare(e,ar);cell_score=compare(ec,ac)
+        matched=(status=="SUCCESS" and raw_exact and selected==expected["authored_delimiter"] and
+                 row_score["recall_pct"]==row_score["precision_pct"]==100 and
+                 cell_score["recall_pct"]==cell_score["precision_pct"]==100 and
+                 index is not None and index["recall_pct"]==index["block_precision_pct"]==100)
+        result.append({"file":x["file"],"source_sha256":x["sha256"],"oracle_sha256":x["oracle_sha256"],
+                       "source_scope":x["oracle_scope"],"operation":op,"native_row_score":row_score,"native_cell_score":cell_score,
+                       "expected_delimiter":expected["authored_delimiter"],"observed_delimiter":selected,
+                       "raw_text_exact":raw_exact,"index_coverage":index,"complete_literal_scope_matches":matched,
+                       "final_qualification":False})
+        print(x["file"],status,selected,cell_score["correct"],cell_score["expected"],cell_score["observed"],"full",matched,flush=True)
+    a.output.write_text(json.dumps({"schema":"native-delimited-complete-scope-v1","frozen_manifest_sha256":sha(a.manifest),"purpose":manifest["purpose"],"results":result},indent=2,ensure_ascii=False)+"\n")
+
+def score_xml(a):
+    """Score actual persisted literal XML against a frozen independent DOM oracle."""
+    from tools.run_successor_operation import qualification_batch_inputs
+    from src.engine.extractors.structured_source import RECORD_TYPE,validate_chunks
+    matrix=json.loads((Path(__file__).resolve().parents[1]/"benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json").read_text())["general_qualification"]["qualification_matrix_v2"]
+    manifest=json.loads(a.manifest.read_text())
+    inputs=qualification_batch_inputs(manifest,a.corpus,matrix)
+    operations={x["file"]:x for x in json.loads((a.work/"operation-results.json").read_text())}
+    out=[]
+    def fields(rows):
+        r={k:{} for k in ("element_tag","attribute","namespace_declaration","text","tail")}
+        for item in rows:
+            path=tuple(item["path"])
+            assert path not in r["element_tag"]
+            r["element_tag"][path]=item["tag"]
+            for i,at in enumerate(item["attributes"]):r["attribute"][(path,i)]=at
+            for i,ns in enumerate(item["namespaces"]):r["namespace_declaration"][(path,i)]=ns
+            for k in ("text","tail"):
+                if item[k] is not None:r[k][path]=item[k]
+        return r
+    for x in inputs:
+        p=a.corpus/x["file"];truth=json.loads((a.corpus/x["oracle_file"]).read_text())
+        assert truth["source_sha256"]==x["sha256"]==sha(p)
+        expected=truth["expected_elements"];op=operations[x["file"]]
+        assert op["expected_sha256"]==x["sha256"]
+        raw=p.read_bytes();text=raw[truth["bom_bytes"]:].decode(truth["encoding"])
+        assert hashlib.sha256(text.encode()).hexdigest()==truth["source_text_sha256"]
+        actual=[];status=None;encoding=None;bom=None;index=None;raw_exact=False
+        if op.get("independent_restore_exact") and op.get("archive_exact"):
+            project=next(q for q in a.work.glob("project_"+x["sha256"][:12]+"_*") if not q.name.endswith("__original"))
+            with sqlite3.connect(next(project.rglob("*.sqlite3")).resolve().as_uri()+"?mode=ro",uri=True) as c:
+                assert c.execute("pragma integrity_check").fetchone()[0]=="ok" and not c.execute("pragma foreign_key_check").fetchall()
+                version=c.execute("select file_version_id from file_versions where sha256=?",(x["sha256"],)).fetchone()[0]
+                run=c.execute("select run_id,status,diagnostics_json,extractor_id,extractor_version from extraction_runs where file_version_id=? order by rowid desc limit 1",(version,)).fetchone()
+                assert tuple(run[3:])==("xml-extractor-v1","1.0.2")
+                status=run[1];meta=json.loads(run[2] or "{}")
+                encoding=meta.get("encoding");bom=meta.get("bom_bytes")
+                if status in ("SUCCESS","PARTIAL"):
+                    receipts=[]
+                    for ordinal,native_id,typ,payload_json,digest in c.execute("select ordinal,native_or_derivative_id,record_type,raw_json,derivative_sha256 from native_reader_records where run_id=? and file_version_id=? and record_type=? order by ordinal",(run[0],version,RECORD_TYPE)):
+                        assert native_id==f"literal-source:{ordinal}"
+                        payload=json.loads(payload_json)
+                        receipts.append({"type":"native_reader_record","data":{"ordinal":ordinal,"record_type":typ,"raw":payload,"derivative_sha256":digest}})
+                        actual.extend(payload["items"])
+                    validate_chunks(receipts,meta["structured_literal_source"],x["sha256"])
+                    raw_exact="".join(row[0] for row in c.execute("select text_content from pdf_pages where file_version_id=? order by page_no",(version,)))==text
+                    index=index_coverage(text,list(c.execute("select heading_title,text from doc_blocks")))
+        er={tuple(row["path"]):row for row in expected};ar={tuple(row["path"]):row for row in actual}
+        assert len(er)==len(expected) and len(ar)==len(actual)
+        efield=fields(expected);afield=fields(actual)
+        fs={k:compare(efield[k],afield[k]) for k in efield}
+        elem=compare(er,ar)
+        matched=status=="SUCCESS" and raw_exact and encoding==truth["encoding"] and bom==truth["bom_bytes"] and elem["expected"]==elem["observed"]==elem["correct"] and all(v["expected"]==v["observed"]==v["correct"] for v in fs.values()) and index is not None and index["recall_pct"]==index["block_precision_pct"]==100
+        out.append({"file":x["file"],"source_sha256":x["sha256"],"oracle_sha256":x["oracle_sha256"],"source_scope":x["oracle_scope"],"operation":op,"native_element_score":elem,"native_field_scores":fs,"expected_encoding":truth["encoding"],"observed_encoding":encoding,"expected_bom_bytes":truth["bom_bytes"],"observed_bom_bytes":bom,"raw_text_exact":raw_exact,"index_coverage":index,"complete_literal_scope_matches":matched,"final_qualification":False})
+        print(x["file"],status,elem["correct"],elem["expected"],sum(v["correct"] for v in fs.values()),sum(v["expected"] for v in fs.values()),matched,flush=True)
+    a.output.write_text(json.dumps({"schema":"native-xml-complete-scope-v1","frozen_manifest_sha256":sha(a.manifest),"purpose":manifest["purpose"],"results":out},indent=2,ensure_ascii=False)+"\n")
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument('phase',choices=('freeze','run'));p.add_argument('--corpus',type=Path,required=True);p.add_argument('--manifest',type=Path,required=True);p.add_argument('--acquisitions',type=Path);p.add_argument('--work',type=Path);p.add_argument('--output',type=Path);a=p.parse_args()
-    (freeze if a.phase=='freeze' else run)(a)
+    p=argparse.ArgumentParser();p.add_argument('phase',choices=('freeze','run','score-delimited','score-xml'));p.add_argument('--corpus',type=Path,required=True);p.add_argument('--manifest',type=Path,required=True);p.add_argument('--acquisitions',type=Path);p.add_argument('--work',type=Path);p.add_argument('--output',type=Path);a=p.parse_args()
+    ({'freeze':freeze,'run':run,'score-delimited':score_delimited,'score-xml':score_xml}[a.phase])(a)
 if __name__=='__main__':main()

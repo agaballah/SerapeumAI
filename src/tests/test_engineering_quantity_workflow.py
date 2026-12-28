@@ -375,7 +375,12 @@ def test_work_envelope_state_scope_and_interrupted_receipt(tmp_path):
             task.execute("unit_conversion.local",{})
         with pytest.raises(ValueError,match="transition"):
             task.advance("EXECUTING")
-        for stage in ("CONTEXT_RESOLVED","METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING"):
+        # Scope-control fixture must supply the current explicit context now
+        # required by the existing authority boundary; do not bypass it.
+        from src.application.services.engineering_context import set_engineering_context
+        ctx=set_engineering_context(db,"p",role="Contractor",discipline="Arch",stage="TENDER",substage="Scope test",reason="Fixture current context")
+        task.advance("CONTEXT_RESOLVED",context=ctx)
+        for stage in ("METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING"):
             task.advance(stage)
         with pytest.raises(ValueError,match="outside the selected"):
             task.execute("quantity_formula.local",{"formula_id":"room_volume","inputs":{}})

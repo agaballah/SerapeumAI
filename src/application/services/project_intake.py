@@ -204,15 +204,16 @@ class ProjectIntake:
                                AND (SELECT er.status FROM extraction_runs er WHERE er.file_version_id=fv.file_version_id ORDER BY er.rowid DESC LIMIT 1)='SUCCESS'
                                AND NOT EXISTS (SELECT 1 FROM p6_raw_rows rr WHERE rr.file_version_id=fv.file_version_id)
                                ORDER BY fv.imported_at DESC LIMIT 1""",(key,digest)).fetchone())
-                    # Upgrade only the incomplete native DGN inventory; a
-                    # current V8/V7 version-3 receipt is not re-extracted.
+                    # Upgrade incomplete native inventory or a V7 receipt
+                    # that predates authored attachment observations.
                     retry_dgn_raw = False
                     if path.suffix.lower() == ".dgn" and registered.get(key) == digest:
                         from importlib.util import find_spec
                         prior=db.execute("SELECT er.status,er.diagnostics_json FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id WHERE fv.source_path=? AND fv.sha256=? ORDER BY er.rowid DESC LIMIT 1",(key,digest)).fetchone()
                         if prior and prior[0] in ("SUCCESS","PARTIAL") and find_spec("ezdgn") is not None:
                             receipt=json.loads(prior[1] or "{}")
-                            retry_dgn_raw=receipt.get("dgn_status")=="read_only" and receipt.get("native_inventory_version",0)<3
+                            from src.document_processing.dgn_v7_reference_source import needs_reference_backfill
+                            retry_dgn_raw=receipt.get("dgn_status")=="read_only" and (receipt.get("native_inventory_version",0)<3 or needs_reference_backfill(receipt))
                     # Recover an earlier frozen legacy DOC body hold once
                     # using the now-available native source path.
                     retry_doc_main = False
@@ -238,13 +239,51 @@ class ProjectIntake:
                         if prior and prior[0]=="PARTIAL" and missing_runtime_hold(json.loads(prior[1] or "{}")):
                             if ocr_ready is None:ocr_ready=local_ocr_ready()
                             retry_ocr=bool(ocr_ready)
+                    # One migration for old CSV readers that assumed comma.
+                    # Inspect only existing receipt metadata; the protected
+                    # reader performs the actual corrected source read.
+                    retry_delimited=False
+                    if path.suffix.lower()==".csv" and registered.get(key)==digest:
+                        from src.engine.extractors.structured_source import needs_delimited_backfill
+                        version=db.execute("SELECT file_version_id FROM file_versions WHERE source_path=? AND sha256=? ORDER BY rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        retry_delimited=bool(version and needs_delimited_backfill(db,version[0]))
+                    retry_xml_encoding=False
+                    if path.suffix.lower()==".xml" and registered.get(key)==digest:
+                        from src.engine.extractors.structured_source import needs_xml_encoding_backfill
+                        version=db.execute("SELECT file_version_id FROM file_versions WHERE source_path=? AND sha256=? ORDER BY rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        retry_xml_encoding=bool(version and needs_xml_encoding_backfill(db,version[0]))
+                    retry_struct_location=False
+                    if path.suffix.lower() in (".json",".yaml",".yml") and registered.get(key)==digest:
+                        from src.engine.extractors.structured_source import needs_location_backfill
+                        version=db.execute("SELECT file_version_id FROM file_versions WHERE source_path=? AND sha256=? ORDER BY rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        retry_struct_location=bool(version and needs_location_backfill(db,version[0]))
+                    retry_text=False
+                    if path.suffix.lower() in (".txt",".md",".log") and registered.get(key)==digest:
+                        from src.engine.extractors.structured_source import needs_text_encoding_backfill
+                        from src.application.services.literal_source_index import needs_text_line_index_backfill
+                        version=db.execute("SELECT file_version_id FROM file_versions WHERE source_path=? AND sha256=? ORDER BY rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        retry_text=bool(version and (needs_text_encoding_backfill(db,version[0]) or needs_text_line_index_backfill(db,version[0])))
+                    retry_excel_notes=False
+                    if path.suffix.lower() in (".xlsx",".xlsm") and registered.get(key)==digest:
+                        from src.engine.extractors.excel_note_source import needs_backfill
+                        prior=db.execute("SELECT er.status,er.diagnostics_json FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id WHERE fv.source_path=? AND fv.sha256=? ORDER BY er.rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        retry_excel_notes=bool(prior and prior[0] in ("SUCCESS","PARTIAL") and needs_backfill(json.loads(prior[1] or "{}")))
+                    retry_pdf_clip=False
+                    retry_pdf_viewport=False
+                    if path.suffix.lower()==".pdf" and registered.get(key)==digest:
+                        from src.engine.extractors.pdf_source_text_operands import needs_pdf_clip_backfill
+                        version=db.execute("SELECT file_version_id FROM file_versions WHERE source_path=? AND sha256=? ORDER BY rowid DESC LIMIT 1",(key,digest)).fetchone()
+                        retry_pdf_clip=bool(version and needs_pdf_clip_backfill(db,version[0]))
+                        from src.engine.extractors.pdf_viewport_evidence import needs_viewport_backfill
+                        retry_pdf_viewport=bool(version and needs_viewport_backfill(db,version[0]))
                     retry_extract = (key, digest) in failed_extractions
-                    if registered.get(key) != digest or retry_native or retry_xer_raw or retry_dgn_raw or retry_doc_main or retry_ppt_raw or retry_ocr or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
+                    if registered.get(key) != digest or retry_native or retry_xer_raw or retry_dgn_raw or retry_doc_main or retry_ppt_raw or retry_ocr or retry_delimited or retry_xml_encoding or retry_struct_location or retry_text or retry_pdf_clip or retry_pdf_viewport or retry_excel_notes or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
                         if stopped():
                             break
                         self.manager.submit(IngestFileJob(
                             "scan_" + uuid.uuid4().hex, self.project_id, key,
                             str(path.relative_to(self.root)), force=retry_extract, authorized_root=str(self.root)))
+                        ongoing.add(key)  # no fact-only backfill until the queued ingest resolves current source
                         count += 1
                     self._seen[key] = signature
                     self._digests[key] = digest
@@ -266,9 +305,11 @@ class ProjectIntake:
         # lack the new deterministic fact pass. Reuse its current extraction
         # rows and persistent job queue; never re-ingest just for facts.
         fact_count = 0
+        recovery_count = 0
         if not stopped():
             from src.application.jobs.build_facts_job import BuildFactsJob
             pending, accepted, failed = set(), set(), set()
+            statement_backfill=set()
             for payload,status in db.execute("""
                 SELECT payload_json,status FROM job_queue WHERE project_id=?
                 AND type_name='EXTRACT' AND status IN ('PENDING','RUNNING')
@@ -294,8 +335,13 @@ class ProjectIntake:
                             ext=db.execute("SELECT file_ext FROM file_versions WHERE file_version_id=?",(version,)).fetchone()
                             latest=db.execute("SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version,)).fetchone()
                             receipt=payload.get("source_written_quantity_coverage") or {}
-                            if ext and (ext[0].lower()!=".pdf" or latest and receipt.get("source_run_id")==latest[0]):
-                                accepted.add(version)
+                            statement_receipt=payload.get("document_statement_coverage") or {}
+                            if ext:
+                                kind=ext[0].lower()
+                                if kind==".pdf" and latest and receipt.get("source_run_id")==latest[0]:statement_backfill.add(version)
+                                if kind==".docx" and latest and (receipt.get("source_run_id")==latest[0] or receipt.get("status")=="OUTSIDE_NATIVE_PDF_SCOPE" and db.execute("SELECT count(*) FROM extraction_runs WHERE file_version_id=?",(version,)).fetchone()[0]==1):statement_backfill.add(version)
+                                if kind not in (".pdf",".docx") or latest and payload.get("document_statement_observations_v1") and statement_receipt.get("source_run_id")==latest[0] and ((kind==".pdf" and receipt.get("source_run_id")==latest[0] and statement_receipt.get("status")=="EXACT_NATIVE_SOURCE_GROUP_OBSERVATIONS_REVIEW_ONLY") or (kind==".docx" and statement_receipt.get("status")=="EXACT_NATIVE_WORD_GROUP_OBSERVATIONS_REVIEW_ONLY")):
+                                    accepted.add(version)
                     elif status in ("FAILED","CANCELLED"):
                         failed.add(version)
                 except (TypeError,ValueError,KeyError,AttributeError):
@@ -308,14 +354,106 @@ class ProjectIntake:
                 AND (SELECT status FROM extraction_runs WHERE file_version_id=fv.file_version_id
                      ORDER BY rowid DESC LIMIT 1) IN ('SUCCESS','PARTIAL')
                 """,(self.project_id,)):
-                if (stopped() or inventory.get(str(Path(path)))!=digest
+                if (stopped() or str(Path(path)) in ongoing or inventory.get(str(Path(path)))!=digest
                         or version in pending or version in accepted
                         or (version in failed and not manual)):
                     continue
+                if Path(path).suffix.lower()==".pdf":
+                    from src.application.services.source_recovery import pending_native_continuation
+                    try:source_pending=pending_native_continuation(db,version)
+                    except (ValueError,OSError,RuntimeError,TypeError,KeyError):
+                        continue  # exact source/receipt unavailable; no premature fact backfill
+                    if source_pending:
+                        active=db.execute("""SELECT 1 FROM job_queue WHERE project_id=? AND type_name='ANALYZE_DOC'
+                            AND status IN ('PENDING','RUNNING','DEFERRED') AND json_extract(payload_json,'$.file_version_id')=? LIMIT 1""",(self.project_id,version)).fetchone()
+                        if not active:
+                            from src.application.jobs.analyze_doc_job import AnalyzeDocJob
+                            did=db.execute("SELECT doc_id FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?",(self.project_id,path,digest)).fetchone()
+                            if did:self.manager.submit(AnalyzeDocJob("recover_resume_"+uuid.uuid4().hex[:8],self.project_id,did[0],file_version_id=version))
+                        pending.add(version)
+                        continue
                 self.manager.submit(BuildFactsJob("assert_backfill_"+uuid.uuid4().hex,
-                    self.project_id,"source_assertion",version))
+                    self.project_id,"source_assertion",version,statement_only=version in statement_backfill,
+                    source_run_id=db.execute("SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version,)).fetchone()[0]))
                 pending.add(version)
                 fact_count+=1
-        return {"queued": count, "fact_builds_queued":fact_count,"missing": sorted(missing), "blocked": blocked,
+            register_pending=set();register_accepted=set();register_failed=set()
+            for payload,status,result in db.execute("""SELECT payload_json,status,result_json FROM job_queue
+                    WHERE project_id=? AND type_name='BUILD_FACTS' ORDER BY rowid""",(self.project_id,)):
+                try:
+                    data=json.loads(payload or "{}")
+                    if data.get("builder_type")!="register":continue
+                    version=data["snapshot_id"]
+                    if status in ("PENDING","RUNNING"):register_pending.add(version)
+                    elif status=="COMPLETED":
+                        value=json.loads(result or "{}");report=value.get("register_source_review") or {}
+                        live=db.execute("SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version,)).fetchone()
+                        if value.get("register_builder_v2") and live and report.get("source",{}).get("extraction_run_id")==live[0]:register_accepted.add(version)
+                    elif status in ("FAILED","CANCELLED"):register_failed.add(version)
+                except (TypeError,ValueError,KeyError,AttributeError):continue
+            for path,digest,version in db.execute("""SELECT DISTINCT d.abs_path,d.file_hash,fv.file_version_id
+                FROM documents d JOIN file_versions fv ON fv.source_path=d.abs_path AND fv.sha256=d.file_hash
+                JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
+                WHERE d.project_id=? AND fv.file_ext IN ('.xlsx','.xlsm') AND
+                  (SELECT status FROM extraction_runs WHERE file_version_id=fv.file_version_id ORDER BY rowid DESC LIMIT 1) IN ('SUCCESS','PARTIAL')""",(self.project_id,)):
+                if stopped() or str(Path(path)) in ongoing or inventory.get(str(Path(path)))!=digest:continue
+                from src.application.services.source_recovery import prepare_legacy_workbook_recovery
+                did=db.execute("SELECT doc_id FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?",(self.project_id,path,digest)).fetchone()
+                try:decision=prepare_legacy_workbook_recovery(db,self.manager,version,did[0] if did else None)
+                except (ValueError,OSError,RuntimeError,TypeError,KeyError):
+                    continue  # source custody/assessment unavailable, no premature fact job
+                if decision.get("handled"):
+                    if decision.get("queued"):
+                        if decision.get("pending"):recovery_count+=1
+                        else:fact_count+=1
+                    continue
+                if version in pending or version in register_pending or version in register_accepted or (version in register_failed and not manual):continue
+                self.manager.submit(BuildFactsJob("register_backfill_"+uuid.uuid4().hex,self.project_id,"register",version,source_run_id=db.execute("SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version,)).fetchone()[0]))
+                register_pending.add(version);fact_count+=1
+            # Native MSPDI typed source facts were not historically wired to
+            # the XER-only fact stage. One current exact fact-only backfill.
+            ms_pending=set();ms_accepted=set();ms_failed=set()
+            for payload,status,result in db.execute("""SELECT payload_json,status,result_json FROM job_queue
+                    WHERE project_id=? AND type_name='BUILD_FACTS' ORDER BY rowid""",(self.project_id,)):
+                try:
+                    data=json.loads(payload or "{}")
+                    if data.get("builder_type")!="schedule":continue
+                    version=data["snapshot_id"]
+                    if status in ("PENDING","RUNNING"):ms_pending.add(version)
+                    elif status=="COMPLETED":
+                        value=json.loads(result or "{}");report=value.get("native_mspdi_source_review") or {}
+                        live=db.execute("SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version,)).fetchone()
+                        if value.get("native_mspdi_fact_stage_v1") and live and report.get("extraction_run_id")==live[0]:ms_accepted.add(version)
+                    elif status in ("FAILED","CANCELLED"):ms_failed.add(version)
+                except (TypeError,ValueError,KeyError,AttributeError):continue
+            for path,digest,version in db.execute("""SELECT DISTINCT d.abs_path,d.file_hash,fv.file_version_id
+                FROM documents d JOIN file_versions fv ON fv.source_path=d.abs_path AND fv.sha256=d.file_hash
+                JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
+                JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
+                WHERE d.project_id=? AND fv.file_ext='.xml' AND er.status IN ('SUCCESS','PARTIAL')
+                AND json_valid(er.diagnostics_json) AND json_extract(er.diagnostics_json,'$.schedule_format')='MSPDI'
+                AND json_extract(er.diagnostics_json,'$.source_kind')='MSPDI_SOURCE'
+                AND json_extract(er.diagnostics_json,'$.schedule_status')='REVIEW_ONLY'""",(self.project_id,)):
+                if (stopped() or str(Path(path)) in ongoing or inventory.get(str(Path(path)))!=digest or version in pending or version in ms_pending or version in ms_accepted
+                    or (version in ms_failed and not manual)):continue
+                self.manager.submit(BuildFactsJob("mspdi_fact_backfill_"+uuid.uuid4().hex,self.project_id,"schedule",version,source_run_id=db.execute("SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version,)).fetchone()[0]))
+                ms_pending.add(version);fact_count+=1
+            # One common on-reopen disposition catches missing/stale current
+            # fact stages (including historical BIM/P6) without repeating
+            # exact current completed or failed terminal jobs. Existing
+            # source-specific upgrades above remain authoritative.
+            from src.application.services.project_readiness import read_intake_readiness
+            for source in read_intake_readiness(db,self.project_id,inventory,enumerated=False).sources:
+                if stopped():break
+                if str(Path(source.path)) in ongoing:continue
+                if source.fact_stage_status!="MISSING_OR_STALE" or not source.source_binding or not source.fact_builder:continue
+                version,_,run_id=source.source_binding
+                active=db.execute("""SELECT 1 FROM job_queue WHERE project_id=? AND type_name='BUILD_FACTS'
+                    AND status IN ('PENDING','RUNNING','DEFERRED') AND json_extract(payload_json,'$.snapshot_id')=?
+                    AND (json_extract(payload_json,'$.source_run_id') IS NULL OR json_extract(payload_json,'$.source_run_id')=?) LIMIT 1""",(self.project_id,version,run_id)).fetchone()
+                if active:continue
+                self.manager.submit(BuildFactsJob("current_fact_backfill_"+uuid.uuid4().hex,self.project_id,source.fact_builder,version,source_run_id=run_id))
+                fact_count+=1
+        return {"queued": count, "fact_builds_queued":fact_count,"source_recoveries_queued":recovery_count,"missing": sorted(missing), "blocked": blocked,
                 "inventory": inventory, "enumerated": not walk_failed and not stopped(),
                 "failed": sorted(k for k, v in last.items() if v == "FAILED")}

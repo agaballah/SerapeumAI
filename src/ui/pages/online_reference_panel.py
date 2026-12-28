@@ -51,6 +51,15 @@ def open_online_reference_panel(parent,controller):
             display(out)
         except Exception as exc:
             messagebox.showwarning("Discovery held",str(exc),parent=dlg)
+    def acquire():
+        from src.reference_service.approved_reference_catalog import acquire_official,DOI,PROVENANCE
+        try:
+            active();q=query.get().strip()
+            out=acquire_official(db,global_db,project,q)
+            if out["state"]=="HOLD_OFFLINE" and messagebox.askyesno("Retrieve authorized official source",f"Retrieve only public DOI {DOI} from NIST? No project content sent.\n\n"+PROVENANCE["rights_scope"]+"\n\n"+PROVENANCE["applicability"],parent=dlg):
+                active();out=acquire_official(db,global_db,project,q,confirmed_online=True,confirmed_share=True)
+            display(out)
+        except Exception as exc: messagebox.showwarning("Official source held",str(exc),parent=dlg)
     def previous():
         try:
             active()
@@ -61,5 +70,6 @@ def open_online_reference_panel(parent,controller):
             messagebox.showwarning("Discovery held",str(exc),parent=dlg)
     ctk.CTkButton(actions,text="Search local only",command=search).pack(side="left",padx=6,pady=5)
     ctk.CTkButton(actions,text="Discover online",command=lambda:search(True)).pack(side="left",padx=6,pady=5)
+    ctk.CTkButton(actions,text="Get approved official DOI",command=acquire).pack(side="left",padx=6,pady=5)
     ctk.CTkButton(actions,text="Last discovery",command=previous).pack(side="left",padx=6,pady=5)
-    display({"state":"OFFLINE DEFAULT","message":"Search selected local references, or explicitly confirm a public query. Nothing is imported or approved here."})
+    display({"state":"OFFLINE DEFAULT","message":"Search selected local references, or explicitly confirm a public query. Approved exact official DOI sources may be imported only after separate confirmation."})

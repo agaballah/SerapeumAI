@@ -7,6 +7,9 @@ def classify_scope(filename):
     stem=str(filename).casefold()
     if any(word in stem for word in ("quotation","quote","price","invoice","عرض سعر")):
         return "USER_PRIVATE_REUSABLE"
+    from src.reference_service.approved_reference_catalog import known_name
+    if known_name(filename):
+        return "GENERAL_REFERENCE"
     if any(word in stem for word in ("code","standard","manual","practice","ethics","كود","مواصفة")):
         return "GENERAL_REFERENCE"
     return "PROJECT_ONLY"

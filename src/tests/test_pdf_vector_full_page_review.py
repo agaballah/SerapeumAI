@@ -53,7 +53,7 @@ def test_vector_review_retrievable_current_pdf_only_and_fails_closed(tmp_path,mo
         return "REVIEW ONLY 182",{"status":"OCR_UNVERIFIED","words":[{"text":"REVIEW ONLY 182","bbox_px":[10,20,200,40],"block":1,"paragraph":1,"line":1,"word":1}]}
     monkeypatch.setattr(local_ocr,"recognize_evidence",candidate)
     monkeypatch.setattr(independent_ocr,"source_candidate_enabled",lambda:False)
-    with patch("src.infra.config.pdf_backend.application_pdf_backend",return_value="pdfium"):
+    with patch("src.infra.config.pdf_backend.application_pdf_backend",return_value="pdfium"), patch("src.infra.services.document_reader_process.should_use_worker",return_value=False):
         db=run_ingest(tmp_path,[p],deferred_count=1)
     try:
         ctl=SimpleNamespace(active_project_id="offline",db=db,orchestrator=None,job_manager=None,project_root=tmp_path)

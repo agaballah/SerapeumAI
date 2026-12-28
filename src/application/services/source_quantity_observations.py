@@ -7,7 +7,7 @@ from decimal import Decimal
 from src.domain.facts.models import Fact,FactInput,FactStatus,ValueType
 from src.engine.extractors.pdfium_vector_evidence import canonical
 from src.engine.extractors.pdf_written_observation import IMPERIAL_DIMENSION,_imperial_value
-from src.application.services.pdfium_raw_text_review import read_page
+from src.application.services.pdfium_raw_text_review import read_page,read_fact_native_page
 from src.application.services.file_inspector_presentation import verified_inspector_archive
 from src.infra.persistence.original_archive import current_mounted_source_matches
 from src.infra.services.document_reader_process import execute_document_review
@@ -23,10 +23,10 @@ def tokens(text):
     found=[]
     for m in IMPERIAL_DIMENSION.finditer(text):
         n=_imperial_value(m)
-        if n:found.append({"start":m.start(),"end":m.end(),"literal":m.group(),"number":n[0],"unit":"in","numeric_basis":"EXACT_IMPERIAL_LITERAL_IN_INCHES","rational":n[1]})
+        if n and not re.search(r"#\s*$",text[:m.start()]):found.append({"start":m.start(),"end":m.end(),"literal":m.group(),"number":n[0],"unit":"in","numeric_basis":"EXACT_IMPERIAL_LITERAL_IN_INCHES","rational":n[1]})
     for m in NUMBER.finditer(text):
         if any(m.start()<q["end"] and m.end()>q["start"] for q in found):continue
-        if re.search(r"\d\s*[-–—/:]\s*$",text[max(0,m.start()-20):m.start()]):continue
+        if re.search(r"(?:#|\d\s*[-–—/:])\s*$",text[max(0,m.start()-20):m.start()]):continue
         try:n=Decimal(m["number"].replace(",",""))
         except ArithmeticError:continue
         if n.is_finite():found.append({"start":m.start(),"end":m.end(),"literal":m.group(),"number":format(n,"f"),"unit":m["unit"],"numeric_basis":"AS_WRITTEN_NO_CONVERSION"})
@@ -47,10 +47,17 @@ def _lines(chars):
 def native_occurrences(receipt,quality):
     if receipt.get("status")!="NATIVE_TEXT_CAPTURED":return [],{"status":"HOLD","reason":receipt.get("reason","NO_NATIVE_RECEIPT"),"held_lines":0}
     if quality=="NATIVE_FONT_MAPPING_UNVERIFIED":return [],{"status":"HOLD","reason":"NATIVE_FONT_MAPPING_UNVERIFIED","held_lines":0}
+    from src.engine.extractors.pdfium_text_evidence import mode_evidence,PAINT_MODES,GENERATED_MODE
+    try:mode=mode_evidence(receipt.get("manifest") or {},receipt["characters"])
+    except ValueError:return [],{"status":"HOLD","reason":"NATIVE_RENDER_MODE_RECEIPT_INVALID","held_lines":0}
+    if mode.get("status")!="RENDER_COMMAND_SCOPE_CAPTURED":
+        return [],{"status":"HOLD","reason":"NATIVE_RENDER_MODE_REINSPECTION_REQUIRED","held_lines":0}
+    nonpaint={i for a,b,m,obj in mode["spans"] if m not in PAINT_MODES and m!=GENERATED_MODE for i in range(a,b)}
     rows=[];held=0;m=receipt["manifest"]
     for line in _lines(receipt["characters"]):
         text="".join(c.get("text") or "" for c in line)
         if not text.strip():continue
+        if any(c["char_index"] in nonpaint for c in line):held+=1;continue
         if len(text)>MAX_CONTEXT or not all(_clean_glyph(c) for c in line):held+=1;continue
         idx=[]
         for c in line:idx.extend([c["char_index"]]*len(c.get("text") or ""))
@@ -66,12 +73,15 @@ def _source(db,vid):
     row=dict(row);archive=verified_inspector_archive(db,row)
     if not current_mounted_source_matches(db.root_dir,row["source_path"],row["sha256"]):raise ValueError("Current source changed.")
     return row,archive
-def _fact(db,row,page,manifest,q):
+def _fact(db,row,page,manifest,q,recovery=None):
     data={k:q[k] for k in ("literal","number","unit","numeric_basis","context","context_kind")}
     if "rational" in q:data["rational"]=q["rational"]
     data.update(authority="SOURCE_OBSERVATION_REVIEW_ONLY",extraction_status=row["status"])
     loc={"source_file":row["source_path"],"source_type":row["file_ext"],"page":page,"bbox":q["bbox"],"context_char_range":q["context_char_range"],"source_char_range":q["source_char_range"],"manifest_sha256":manifest,"context":q["context"],"literal":q["literal"]}
-    fid="fact_written_quantity_"+hashlib.sha256(canonical([db.project_id,row["file_version_id"],page,manifest,q["source_char_range"],data]).encode()).hexdigest()
+    if recovery:loc["native_recovery"]=recovery
+    ident=[db.project_id,row["file_version_id"],page,manifest,q["source_char_range"],data]
+    if recovery:ident.append(recovery)
+    fid="fact_written_quantity_"+hashlib.sha256(canonical(ident).encode()).hexdigest()
     return Fact(fid,db.project_id,FACT_TYPE,"authored_quantity_occurrence",fid,{"file_version_id":row["file_version_id"]},{"authority":"SOURCE_OBSERVATION_REVIEW_ONLY","no_subject_inference":True},ValueType.JSON,data,q["unit"],FactStatus.CANDIDATE,1.0,METHOD,[FactInput(row["file_version_id"],loc,"deterministic")],db._ts(),db._ts())
 def build(db,project_id,vid):
     if db.project_id!=project_id:raise ValueError("Project mismatch")
@@ -80,10 +90,10 @@ def build(db,project_id,vid):
     facts=[];coverage=[]
     for pg,raw in db.execute("SELECT page_no,metadata_json FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",(vid,)):
         if len(facts)>=MAX_OBSERVATIONS:coverage.append({"page":pg,"status":"HOLD","reason":"OBSERVATION_BUDGET"});continue
-        receipt=read_page(db,vid,pg);obs,report=native_occurrences(receipt,json.loads(raw or "{}").get("evidence_quality"))
+        receipt=read_fact_native_page(db,vid,pg);obs,report=native_occurrences(receipt,json.loads(raw or "{}").get("evidence_quality"))
         if len(facts)+len(obs)>MAX_OBSERVATIONS:coverage.append({"page":pg,"status":"HOLD","reason":"OBSERVATION_BUDGET"});continue
-        if obs:facts.extend(_fact(db,row,pg,receipt["manifest"]["chunk_set_sha256"],q) for q in obs)
-        coverage.append({"page":pg,"count":len(obs),**report})
+        if obs:facts.extend(_fact(db,row,pg,receipt["manifest"]["chunk_set_sha256"],q,receipt.get("native_recovery")) for q in obs)
+        coverage.append({"page":pg,"count":len(obs),**report,**({"native_recovery":receipt["native_recovery"]} if receipt.get("native_recovery") else {})})
     fresh,_=_source(db,vid)
     if fresh["run_id"]!=row["run_id"] or fresh["status"]!=row["status"]:raise ValueError("Source extraction changed.")
     return facts,{"status":"SOURCE_OBSERVATIONS_REVIEW_ONLY","extraction_status":row["status"],"source_run_id":row["run_id"],"pages":coverage,"count":len(facts),"authority":"NO_SUBJECT_OR_ENGINEERING_ADOPTION"}
@@ -92,15 +102,16 @@ def review_fact(db,fact,result):
         if fact["status"]!="CANDIDATE" or fact["method_id"]!=METHOD:raise ValueError("Current review candidate required.")
         fi=db.execute("SELECT file_version_id,location_json,input_kind FROM fact_inputs WHERE fact_id=?",(fact["fact_id"],)).fetchall()
         if len(fi)!=1 or fi[0][2]!="deterministic":raise ValueError("Exact source occurrence required.")
-        vid=fi[0][0];loc=json.loads(fi[0][1]);row,archive=_source(db,vid);page=loc["page"];receipt=read_page(db,vid,page)
+        vid=fi[0][0];loc=json.loads(fi[0][1]);row,archive=_source(db,vid);page=loc["page"];receipt=read_fact_native_page(db,vid,page)
         if receipt.get("status")!="NATIVE_TEXT_CAPTURED":raise ValueError("Native receipt unavailable.")
-        fresh,_,_=execute_document_review(archive,row["sha256"],{"kind":"pdf_source_manifests","page":page})
+        kind="pdf_render_command_manifest" if receipt.get("native_recovery") else "pdf_source_manifests"
+        fresh,_,_=execute_document_review(archive,row["sha256"],{"kind":kind,"page":page})
         stable=lambda m:{k:v for k,v in m.items() if k not in ("run_id","first_ordinal")}
-        if stable(receipt["manifest"])!=stable(fresh["text_manifest"]):raise ValueError("Independent original native receipt differs.")
+        if stable(receipt["manifest"])!=stable(fresh["manifest"] if receipt.get("native_recovery") else fresh["text_manifest"]):raise ValueError("Independent original native receipt differs.")
         meta=json.loads(db.execute("SELECT metadata_json FROM pdf_pages WHERE file_version_id=? AND page_no=?",(vid,page)).fetchone()[0])
         candidates,_=native_occurrences(receipt,meta.get("evidence_quality"));q=[q for q in candidates if q["source_char_range"]==loc["source_char_range"]]
         if len(q)!=1:raise ValueError("Native authored occurrence unavailable.")
-        expected=_fact(db,row,page,receipt["manifest"]["chunk_set_sha256"],q[0])
+        expected=_fact(db,row,page,receipt["manifest"]["chunk_set_sha256"],q[0],receipt.get("native_recovery"))
         if expected.fact_id!=fact["fact_id"] or canonical(expected.value)!=canonical(json.loads(fact["value_json"])) or canonical(expected.inputs[0].location)!=canonical(loc):raise ValueError("Source observation changed.")
         result.update(status="REVIEW_ONLY",reason="EXACT_NATIVE_QUANTITY_OCCURRENCE",unique_matching_hashes=1,matches=[{"relation":"NATIVE_WRITTEN_OCCURRENCE","file_version_id":vid,"source_path":row["source_path"],"page_no":page,"location_label":f"Page {page} | native chars {loc['source_char_range']}","literal":q[0]["context"],"bbox":q[0]["bbox"],"context_char_range":q[0]["context_char_range"]}])
     except (ValueError,OSError,KeyError,TypeError,RuntimeError,ArithmeticError,AttributeError,IndexError):result["reason"]="WRITTEN_QUANTITY_SOURCE_OR_CANDIDATE_CHANGED"

@@ -75,8 +75,15 @@ def test_real_worker_persists_and_searches_without_model(tmp_path):
             assert "Awaiting verified local model" in pending[2]
             assert json.loads(pending[3])["file_version_id"]==digest
             assert any("45 square meters" in r["text"] for r in db.search_doc_blocks("generator"))
+            # EV540 retired regex semantic auto-validation; retain exact
+            # raw source retrieval and structural facts, and hold an
+            # unqualified written quantity rather than asserting its area.
             facts=FactQueryAPI(db).fact_list("document.area_approx","offline",digest)["facts"]
-            assert [f["value"]["area"] for f in facts]==[45.0]
+            assert facts==[]
+            result=json.loads(db.execute("SELECT result_json FROM job_queue WHERE type_name='BUILD_FACTS' AND status='COMPLETED'").fetchone()[0])
+            assert result["source_written_quantity_coverage"]["pages"][0]["status"]=="HOLD"
+            assert result["document_statement_coverage"]["pages"][0]["status"]=="HOLD"
+            assert result["fact_stage_binding"]["file_version_id"]==digest
             assert file.read_bytes()==(tmp_path/".serapeum"/db.execute("SELECT archive_relpath FROM file_versions").fetchone()[0]).read_bytes()
             manager.stop()
             assert completed(db,1)

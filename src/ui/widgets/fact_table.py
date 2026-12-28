@@ -532,7 +532,7 @@ class FactTable(ctk.CTkFrame):
         self._render_conflict_ui(row)
 
         status = row["status_code"]
-        if row.get("fact_type") in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.raster_visual_region","project.observation.mpp_native_schedule","project.observation.pdf_drawing_region","project.observation.pdf_visual_region","project.observation.drawing_note_reconciliation","project.observation.drawing_sheet_register","project.observation.drawing_view_register","project.observation.drawing_schedule_reconciliation","project.observation.written_drawing_dimension","project.observation.written_quantity_occurrence","project.observation.native_statement"):
+        if row.get("fact_type") in ("project.assertion.bid_current","project.assertion.bid_prior","project.observation.raster_dimension","project.observation.raster_visual_region","project.observation.mpp_native_schedule","project.observation.pdf_drawing_region","project.observation.pdf_visual_region","project.observation.drawing_note_reconciliation","project.observation.drawing_sheet_register","project.observation.drawing_view_register","project.observation.drawing_schedule_reconciliation","project.observation.ruled_table_source","project.observation.written_drawing_dimension","project.observation.written_quantity_occurrence","project.observation.native_statement","project.observation.cobie_component_type_reference","project.observation.ifc_distribution_system_source"):
             self.btn_approve.configure(state="disabled")
             self.btn_detail_approve.configure(state="disabled")
             self.btn_reject.configure(state="normal" if status=="CANDIDATE" else "disabled")
@@ -607,9 +607,10 @@ class FactTable(ctk.CTkFrame):
             # Existing generic conflicts retain the original per-fact display.
             numeric = target_conflict.get("fact_type") == "project.assertion.numeric"
             bid = target_conflict.get("fact_type") == "project.assertion.bid_current"
+            component = target_conflict.get("fact_type") == "project.observation.cobie_component_type_reference"
             key=lambda v:_json.dumps(v.get("value"),sort_keys=True) if bid else v.get("value")
             grouped = {}
-            if numeric or bid:
+            if numeric or bid or component:
                 for v in values:
                     grouped.setdefault(key(v), []).append(v)
                 choices = [group[0] for group in grouped.values()]
@@ -618,7 +619,7 @@ class FactTable(ctk.CTkFrame):
             val_a = choices[0] if len(choices) > 0 else {}
             val_b = choices[1] if len(choices) > 1 else {}
             def sources(v):
-                if not (numeric or bid):
+                if not (numeric or bid or component):
                     return f"{v.get('source',v.get('method_id','unknown'))} (confidence: {v.get('confidence','n/a')})"
                 import ntpath
                 labels=[]
@@ -677,6 +678,10 @@ class FactTable(ctk.CTkFrame):
                 if extras:
                     self.lbl_conflict_value_b.configure(text=f"Value B: {val_b.get('value', '—')}\n{extras}")
                 self.lbl_conflict_status.configure(text=f"Conflict Status: {resolution}; {len(values)} observations — review all sources.")
+            if component:
+                self.btn_conflict_accept_a.configure(state="disabled")
+                self.btn_conflict_accept_b.configure(state="disabled")
+                self.lbl_conflict_status.configure(text="Different authored component type references — source clarification required.")
             if bid:
                 self.btn_conflict_accept_a.configure(state="disabled")
                 self.btn_conflict_accept_b.configure(state="disabled")

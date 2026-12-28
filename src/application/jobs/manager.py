@@ -104,6 +104,9 @@ class JobManager:
         self._thread: Optional[threading.Thread] = None
         self.poll_interval = 1.0  # Seconds
 
+    def is_model_ready(self):
+        return self._model_ready.is_set()
+
     def set_model_ready(self, ready: bool):
         if ready:
             self._model_ready.set()

@@ -174,7 +174,13 @@ def test_native_mspdi_revision_and_record_lineage(tmp_path):
         revise(db,path,text)
         c=SimpleNamespace(active_project_id="offline",db=db,orchestrator=AgentOrchestrator(db=db,llm=None,rag=RAGService(db,None),global_db=None),job_manager=None)
         check=run_mounted_chat_query(c,"Review the current programme")["engineering_work_run"]
-        assert check["state"]=="PROPOSED" and check["result"]["comparison_scope"]=="CURRENT_MSPDI_SOURCE",check
+        assert check["state"]=="PROPOSED" and check["result"]["comparison_scope"]=="CURRENT_NATIVE_RELATION_PRESENCE",check
+        # The incumbent EV342+ source-only route deliberately records
+        # incomplete dependency endpoints without implying professional assessment.
+        native=check["result"]["native_relation_presence"]
+        assert native["task_count"]==1 and native["relationship_count"]==1
+        assert native["professional_assessment"]=="NOT_ESTABLISHED" and not native["can_govern_truth"]
+        assert not saved_review_currentness(db,None,"offline",check["run_id"])["can_approve"]
         assert {i["kind"] for i in check["result"]["issues"]}>={"FLOAT_UNKNOWN","RELATION_UNRESOLVED","CALENDAR_UNRESOLVED"}
         assert saved_review_currentness(db,None,"offline",check["run_id"])["can_export"]
         q="Compare latest and prior programme revisions of Programme.xml."

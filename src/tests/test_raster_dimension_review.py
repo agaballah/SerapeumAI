@@ -20,7 +20,7 @@ def test_engineer_selected_raster_chain_crop_and_negative_controls(tmp_path,monk
     monkeypatch.setattr("src.engine.extractors.local_ocr.recognize_evidence",lambda *a:("12.0",{"status":"OCR_UNVERIFIED","width":400,"height":220,"coordinate_space":"rendered_image_pixels_top_left","words":[]}))
     monkeypatch.setattr("src.engine.extractors.local_ocr.recognize_image_candidates",lambda *a:None)
     monkeypatch.setattr("src.engine.extractors.localized_ocr.needs_review",lambda *a:False)
-    monkeypatch.setattr("src.engine.extractors.independent_ocr.independent_image_candidate",lambda *a:None)
+    monkeypatch.setattr("src.engine.extractors.independent_ocr.independent_image_candidate",lambda *a,**k:None)
     monkeypatch.setattr("src.engine.extractors.numeric_glyph_table_review.source_numeric_glyph_candidate",lambda *a:None)
     with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path.parent/"global-test.sqlite3")),patch("socket.socket.connect",side_effect=AssertionError("No network")):
         db,m,s=mount(tmp_path)

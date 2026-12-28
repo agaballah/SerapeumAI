@@ -73,3 +73,18 @@ def test_independent_candidate_bad_render_does_not_change_primary(tmp_path,monke
     monkeypatch.setattr(independent_ocr,'independent_image_candidate',lambda im:{'status':'UNVERIFIED','width':im.width,'height':im.height,'rgb_pixel_sha256':'wrong'})
     rows=_pages(UniversalPdfExtractor(page_backend='pdfium').extract(str(p)))
     assert rows[2][1]=='PRIMARY' and rows[2][2]['ocr_candidates']['passes'][0]['status']=='UNAVAILABLE'
+
+
+def test_primary_scanned_pdf_frame_available_without_independent_engine(tmp_path,monkeypatch):
+    p=_fixture(tmp_path);sha=hashlib.sha256(p.read_bytes()).hexdigest()
+    monkeypatch.setattr(independent_ocr,"source_candidate_enabled",lambda:False)
+    monkeypatch.setattr(local_ocr,"recognize_evidence",lambda im,lang:("PRINTED 200",{"status":"OCR_UNVERIFIED","words":[],"width":im.width,"height":im.height}))
+    monkeypatch.setattr("src.engine.extractors.localized_ocr.needs_review",lambda *a:False)
+    rows=_pages(UniversalPdfExtractor(page_backend="pdfium").extract(str(p),{"source_sha256":sha}))
+    assert "pdf_independent_ocr_render" not in rows[0][2]
+    for page,text,meta in rows[1:]:
+        frame=meta["pdf_independent_ocr_render"]
+        assert frame["source_sha256"]==sha and frame["physical_page_no"]==page
+        assert frame["width"]==meta["ocr_regions"]["width"]
+        assert "PRINTED 200" in text
+        assert not any(q.get("strategy")=="INDEPENDENT_RAPIDOCR" for q in (meta.get("ocr_candidates") or {}).get("passes",[]))

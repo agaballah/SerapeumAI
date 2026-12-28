@@ -50,7 +50,7 @@ class EngineeringRequest:
         self.stage="RECEIVED"
         self.terminal=False
         self.control=_CONTROL.get()
-        self.data={"contract_version":2,"journey":journey,"intent":intent,"deliverable":deliverable,
+        self.data={"contract_version":3,"journey":journey,"intent":intent,"deliverable":deliverable,
                    "context":None,"method":None,"evidence_plan":[],"attempts":[],"checks":[],
                    "transitions":[{"stage":self.stage,"at":db._ts()}],
                    "classification":"UNRESOLVED","can_govern_truth":False}
@@ -154,6 +154,12 @@ class EngineeringRequest:
             values["method_selection_authority"]={k:selected[k] for k in ("internal_template_sha256","selection_state","selected_sources")}
         if stage in ("METHOD_SELECTED","EVIDENCE_BOUND","EXECUTING","CHECKED"):
             self._check_method_snapshot()
+        if stage=="METHOD_SELECTED":
+            from src.application.services.procedure_catalog import executable_method
+            try:contract=executable_method(self.data["journey"],self.data["intent"],values.get("method"),self.data["context"],self.allowed_tools,self.max_calls)
+            except (ValueError,TypeError,KeyError) as exc:self._invalidate(str(exc))
+            values["method_qualification"]="BOUNDED_EXECUTABLE_METHOD_REVIEW_ONLY" if contract is not None else "OTHER_SOURCE_REVIEW_NO_MINIMUM_METHOD_CLAIM"
+            if contract is not None:values["executable_procedure"]=contract
         if stage=="EVIDENCE_BOUND":
             selection=(self.data.get("task_interpretation") or {}).get("selection",{})
             selected_version=selection.get("file_version_id")
@@ -193,6 +199,10 @@ class EngineeringRequest:
             attempt["status"]="REJECTED_SCOPE"
             self._save()
             raise ValueError("Tool is outside the selected engineering method")
+        from src.application.services.procedure_catalog import verify_executable_method
+        try:verify_executable_method(self.data)
+        except ValueError:
+            attempt["status"]="REJECTED_SCOPE";self._save();raise
         self._save()
         request=ToolInvocationRequest(request_id=req_id,tool_id=tool_id,arguments=args,correlation_id=self.run_id,
                                       requested_by="engineering_request",consent_granted=False)
@@ -214,6 +224,9 @@ class EngineeringRequest:
         if state=="PROPOSED":
             self._check_method_snapshot()
             self._verify_execution_basis()
+            from src.application.services.procedure_catalog import verify_executable_method
+            try:verify_executable_method(self.data,terminal=True)
+            except (ValueError,TypeError,KeyError) as exc:self._invalidate(str(exc))
         return self._finish(state,payload,classification=classification,holds=holds)
 
     def _finish(self,state,payload,*,classification,holds):

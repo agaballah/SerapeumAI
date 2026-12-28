@@ -41,16 +41,20 @@ def test_existing_successful_xer_without_raw_rows_requalifies_once(tmp_path):
     from src.tests.test_model_independent_sync import until,completed
     from unittest.mock import patch
     project=tmp_path/"legacy";project.mkdir();p=project/"schedule.xer";p.write_text(source(),encoding="latin-1")
-    real=P6Extractor.extract
-    def old(self,*args,**kwargs):
-        result=real(self,*args,**kwargs)
+    from src.infra.services.document_reader_process import execute_reader
+    real=execute_reader
+    def old(route,*args,**kwargs):
+        # Simulate the historical persisted response at the mounted return
+        # boundary; a class monkeypatch cannot cross the protected subprocess.
+        result=real(route,*args,**kwargs)
+        if route!="p6":return result
         result.records=[r for r in result.records if r["type"]!="p6_raw_row"]
         result.metadata={}
         return result
     with patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")):
         db,m,scanner=mount(project)
         try:
-            with patch.object(P6Extractor,"extract",old):
+            with patch("src.infra.services.document_reader_process.execute_reader",side_effect=old):
                 assert scanner.scan()["queued"]==1
                 until(lambda:db.execute("SELECT 1 FROM extraction_runs WHERE status='SUCCESS'").fetchone() and completed(db,0))
                 assert db.execute("SELECT COUNT(*) FROM p6_raw_rows").fetchone()[0]==0

@@ -167,6 +167,63 @@ def test_independent_table_cell_receipt_never_promotes_candidate():
     bad=copy.deepcopy(receipt);bad["independent_cell_review"]["rows"][0]["lines"][0]["bbox"][0]-=1
     with raises(ValueError,match="outside exact source cell"):validate_table_receipt(bad,op,sha)
 
+def test_faint_neutral_rule_geometry_preserves_source_and_rejects_color_only():
+    from PIL import Image
+    a=np.full((160,600,3),255,dtype=np.uint8)
+    for y in (8,56,104,152):
+        for x in range(8,592,5):
+            a[y:y+2,x:x+5]=220
+            a[y+1,x:x+2]=255
+            a[y,x+2:x+5]=255
+    for x in (8,200,400,590):
+        a[8:154,x:x+2]=0
+    gray=np.asarray(Image.fromarray(a).convert("L"))
+    original=a.copy()
+    g=discover_selected_grid(gray,scan_rules=True,faint_scan_rgb=a)
+    assert len(g["rows"])==3 and all(len(r["cells"])==3 for r in g["rows"])
+    assert np.array_equal(a,original) and g["faint_rule_evidence"]["source_rgb_sha256"]==hashlib.sha256(original.tobytes()).hexdigest()
+    bad=a.copy()
+    # A red revision stroke is not a neutral source rule.
+    bad[56:58,11:590]=[180,0,0]
+    bg=np.asarray(Image.fromarray(bad).convert("L"))
+    altered=discover_selected_grid(bg,scan_rules=True,faint_scan_rgb=bad)
+    assert len(altered["rows"])<len(g["rows"]) and altered["faint_rule_evidence"]["chromatic_pixels_excluded_from_grid"]>0
+    assert any(r["status"]=="CHROMATIC_SOURCE_MARK_REVIEW_REQUIRED" and not r["cells"] for r in altered["rows"])
+    with raises(ValueError,match="Exact corresponding RGB"):discover_selected_grid(gray,scan_rules=True,faint_scan_rgb=bad)
+
+def test_native_rgb_rotation_receipt_rejects_wrong_source_frame():
+    from PIL import Image
+    from copy import deepcopy
+    from src.engine.extractors.pdf_ruled_table import validate_table_receipt,_rotated_source_box
+    a=table()
+    rgb=np.asarray(Image.fromarray(a).convert("RGB"))
+    h,w=a.shape
+    sha=hashlib.sha256(a.tobytes()).hexdigest(); rgbsha=hashlib.sha256(rgb.tobytes()).hexdigest()
+    # Original image is rotated 270 degrees by PDF page metadata.
+    iw,ih=h,w
+    op={"page":1,"region":[0,0,iw/2,ih/2],"language":"eng"}
+    g=discover_selected_grid(a,scan_rules=True,faint_scan_rgb=rgb)
+    receipt={"schema":"pdf-selected-ruled-table/v1","source_sha256":sha,"physical_page":1,
+             "region_user_points":op["region"],"display_crop_points":[0,0,ih/2,iw/2],
+             "source_page_bbox":op["region"],"language":"eng","pixels_per_display_point":4.0,
+             "source_pixels_sha256":sha,"analysis_pixels_sha256":sha,"deskew":None,
+             "native_text_manifest":{"source_sha256":sha,"page_no":1,"characters":0,"rotation":270},
+             "native_scan_image_frame":{"schema":"pdf-single-native-rgb-image/v1",
+                 "image_width":iw,"image_height":ih,"image_bounds_user_points":op["region"],
+                 "original_image_rgb_sha256":rgbsha,"source_crop_pixels":[0,0,iw,ih],
+                 "source_crop_pixels_sha256":sha,"source_crop_rgb_sha256":rgbsha,
+                 "source_pixel_origin":"TOP_LEFT","native_image_only":True,"display_rotation":270,
+                 "rotated_source_crop_pixels":[0,0,w,h],"no_resampling":True,"gray_projection":"PIL_RGB_TO_L"},
+             "status":"TABLE_OCR_HELD","ocr_hold":"Synthetic test","native":None,"ocr":None,
+             "grid":g,"can_govern_truth":False}
+    assert _rotated_source_box([10,20,30,40],100,200,270)==[20,70,40,90]
+    assert _rotated_source_box([10,20,30,40],100,200,90)==[160,10,180,30]
+    validate_table_receipt(receipt,op,sha)
+    for key,val in (("display_rotation",90),("rotated_source_crop_pixels",[1,0,w,h]),
+                    ("source_crop_rgb_sha256","0"*64)):
+        bad=deepcopy(receipt);bad["native_scan_image_frame"][key]=val
+        with raises(ValueError,match="RGB"):validate_table_receipt(bad,op,sha)
+
 if __name__=="__main__":
-    for test in (test_merged_rows_and_aligned_glyphs,test_changed_pixels_and_ocr_disagreement_never_authority,test_exact_native_descender_baseline_and_map_hold,test_scan_deskew_invertible_source_shifts,test_scan_two_axis_grid_preserves_every_pixel_and_row,test_native_scan_receipt_rejects_wrong_crop_and_authority,test_independent_table_cell_receipt_never_promotes_candidate):
+    for test in (test_merged_rows_and_aligned_glyphs,test_changed_pixels_and_ocr_disagreement_never_authority,test_exact_native_descender_baseline_and_map_hold,test_scan_deskew_invertible_source_shifts,test_scan_two_axis_grid_preserves_every_pixel_and_row,test_native_scan_receipt_rejects_wrong_crop_and_authority,test_independent_table_cell_receipt_never_promotes_candidate,test_faint_neutral_rule_geometry_preserves_source_and_rejects_color_only,test_native_rgb_rotation_receipt_rejects_wrong_source_frame):
         test(); print(test.__name__,"PASS")
