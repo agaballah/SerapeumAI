@@ -137,12 +137,21 @@ def test_current_source_pins_reconcile_previous_qualified_receipts():
     controlled=lock("packaging/distribution-ifc-source-win-py312.lock")
     for scope,actual in (("build",build),("ifc",incumbent)):
         expected={norm(k):(v["version"],v["sha256"]) for k,v in previous["hash_locked_inputs"][scope].items()}
+        if scope=="build":
+            # EV533 previously source-qualified this exact PDF report dependency.
+            # Preserve the historical receipt and explicitly reconcile that single admitted delta.
+            from scripts.verify_fpdf_distribution_inputs import WHEEL
+            assert "fpdf2" not in expected
+            expected["fpdf2"]=("2.9.0",WHEEL)
         assert actual==expected
     assert controlled=={**{k:v for k,v in incumbent.items() if k!="ifcopenshell"},"pyparsing":build["pyparsing"]}
     base=read("docs/internal/SERAPEUMAI_CANDIDATE_SOURCE_BUNDLE_MANIFEST.json")["archives"]
     final=read("docs/internal/SERAPEUMAI_EV149_SOURCE_BUNDLE_MANIFEST.json")["archives"]
     ifc=read("packaging/ifc-controlled-source-inputs.json")["archives"]
-    assert {r["path"]:r for r in base}=={r["path"]:r for r in final if not r["path"].startswith("ifc/")}
+    from scripts.verify_fpdf_distribution_inputs import SOURCE
+    previous_base={r["path"]:r for r in final if not r["path"].startswith("ifc/")}
+    assert SOURCE["path"] not in previous_base
+    assert {r["path"]:r for r in base}=={**previous_base,SOURCE["path"]:SOURCE}
     assert {r["path"]:r["sha256"] for r in final if r["path"].startswith("ifc/")}=={"ifc/"+r["filename"]:r["sha256"] for r in ifc.values()}
     native=read("docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json")["native_files"]
     assert {k:v["sha256"] for k,v in native.items()}=={k:v for k,v in OCR_PINS.items() if not k.startswith("tessdata/")}

@@ -1,6 +1,7 @@
 {
-  "scope": "RVT 0.29.0 official Windows wheel CycloneDX registry dependency intersection with exact sdist Cargo.lock; no claim beyond reported dependencies",
-  "cargo_lock_sha256": "dc7c185d7f9dae080ca6f47a7c16e8686d8552de00d3e0c813deb5b8a02d0f7e",
+  "scope": "RVT 0.31.0 exact Windows wheel CycloneDX registry population and exact publisher v0.31.0 tag Cargo.lock; all 66 source hashes match. Official sdist Cargo.lock omits getrandom 0.4.3, exact tag lock includes it and wheel SBOM/prior exact source agree. Preserve exact tag lock in corresponding-source bundle. 64 unchanged prior receipts; cfb 0.17.0 and memchr 2.8.4 exact source/notice delta. No claim beyond reported dependencies or final installed distribution.",
+  "cargo_lock_sha256": "6d0f4ea431c8e30ab57fbf079783f6ddd5434516dc33b23b189294203ca981c1",
+  "publisher_commit": "be6af8fad605eea4e04e30733472478fb6a93eed",
   "sources": [
     {
       "name": "adler2",
@@ -38,6 +39,31 @@
       "url": "https://static.crates.io/crates/anstream/anstream-1.0.0.crate",
       "sha256": "824a212faf96e9acacdbd09febd34438f8f711fb84e09a8916013cd7815ca28d",
       "bytes": 28916,
+      "status": "SOURCE_HASH_MATCH",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "notices": [
+        {
+          "path": "LICENSE-APACHE",
+          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+          "bytes": 11358
+        },
+        {
+          "path": "LICENSE-MIT",
+          "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6",
+          "bytes": 1062
+        }
+      ]
+    },
+    {
+      "name": "anstyle",
+      "version": "1.0.14",
+      "url": "https://static.crates.io/crates/anstyle/anstyle-1.0.14.crate",
+      "sha256": "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000",
+      "bytes": 17787,
       "status": "SOURCE_HASH_MATCH",
       "licenses": [
         {
@@ -113,31 +139,6 @@
       "url": "https://static.crates.io/crates/anstyle-wincon/anstyle-wincon-3.0.11.crate",
       "sha256": "291e6a250ff86cd4a820112fb8898808a366d8f9f58ce16d1f538353ad55747d",
       "bytes": 12638,
-      "status": "SOURCE_HASH_MATCH",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "notices": [
-        {
-          "path": "LICENSE-APACHE",
-          "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
-          "bytes": 11358
-        },
-        {
-          "path": "LICENSE-MIT",
-          "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6",
-          "bytes": 1062
-        }
-      ]
-    },
-    {
-      "name": "anstyle",
-      "version": "1.0.14",
-      "url": "https://static.crates.io/crates/anstyle/anstyle-1.0.14.crate",
-      "sha256": "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000",
-      "bytes": 17787,
       "status": "SOURCE_HASH_MATCH",
       "licenses": [
         {
@@ -234,10 +235,10 @@
     },
     {
       "name": "cfb",
-      "version": "0.16.0",
-      "url": "https://static.crates.io/crates/cfb/cfb-0.16.0.crate",
-      "sha256": "fef29b910ef2b9dbecc60168d1568d643c633b0518af970c17e83bd5f6e2c94f",
-      "bytes": 110063,
+      "version": "0.17.0",
+      "url": "https://static.crates.io/crates/cfb/cfb-0.17.0.crate",
+      "sha256": "e248fafff4fe4ec504973c4f6789f29f1b5d5131f2999949abba8e661275d197",
+      "bytes": 118709,
       "status": "SOURCE_HASH_MATCH",
       "licenses": [
         {
@@ -247,10 +248,11 @@
       "notices": [
         {
           "path": "LICENSE",
-          "sha256": "ebaac853b53fec0ed475796f533ce676912a4df9ad9d8a621fa76d5060591e10",
-          "bytes": 1074
+          "bytes": 1074,
+          "sha256": "ebaac853b53fec0ed475796f533ce676912a4df9ad9d8a621fa76d5060591e10"
         }
-      ]
+      ],
+      "crate_declared_license": "MIT"
     },
     {
       "name": "cfg-if",
@@ -819,10 +821,10 @@
     },
     {
       "name": "memchr",
-      "version": "2.8.3",
-      "url": "https://static.crates.io/crates/memchr/memchr-2.8.3.crate",
-      "sha256": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
-      "bytes": 99165,
+      "version": "2.8.4",
+      "url": "https://static.crates.io/crates/memchr/memchr-2.8.4.crate",
+      "sha256": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
+      "bytes": 99413,
       "status": "SOURCE_HASH_MATCH",
       "licenses": [
         {
@@ -832,20 +834,21 @@
       "notices": [
         {
           "path": "COPYING",
-          "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f",
-          "bytes": 126
+          "bytes": 126,
+          "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
         },
         {
           "path": "LICENSE-MIT",
-          "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f",
-          "bytes": 1081
+          "bytes": 1081,
+          "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
         },
         {
           "path": "UNLICENSE",
-          "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c",
-          "bytes": 1211
+          "bytes": 1211,
+          "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
         }
-      ]
+      ],
+      "crate_declared_license": "Unlicense OR MIT"
     },
     {
       "name": "miniz_oxide",
@@ -983,6 +986,41 @@
       ]
     },
     {
+      "name": "pyo3",
+      "version": "0.29.3",
+      "url": "https://static.crates.io/crates/pyo3/pyo3-0.29.3.crate",
+      "sha256": "700d18fa267b73b9b521fd7e13580e2f446916f176cacee1ab63fcc8191f1655",
+      "bytes": 1261077,
+      "status": "SOURCE_HASH_MATCH",
+      "licenses": [
+        {
+          "expression": "MIT OR Apache-2.0"
+        }
+      ],
+      "notices": [
+        {
+          "path": "LICENSE-APACHE",
+          "sha256": "32c76dbe0e73d79100d5ece77c158399f2e2541bc5c78548a4ba45c1cb53c5c9",
+          "bytes": 9807
+        },
+        {
+          "path": "LICENSE-MIT",
+          "sha256": "afcbe3b2e6b37172b5a9ca869ee4c0b8cdc09316e5d4384864154482c33e5af6",
+          "bytes": 1107
+        },
+        {
+          "path": "pyo3-runtime/LICENSE-APACHE",
+          "sha256": "32c76dbe0e73d79100d5ece77c158399f2e2541bc5c78548a4ba45c1cb53c5c9",
+          "bytes": 9807
+        },
+        {
+          "path": "pyo3-runtime/LICENSE-MIT",
+          "sha256": "afcbe3b2e6b37172b5a9ca869ee4c0b8cdc09316e5d4384864154482c33e5af6",
+          "bytes": 1107
+        }
+      ]
+    },
+    {
       "name": "pyo3-build-config",
       "version": "0.29.3",
       "url": "https://static.crates.io/crates/pyo3-build-config/pyo3-build-config-0.29.3.crate",
@@ -1033,31 +1071,6 @@
       ]
     },
     {
-      "name": "pyo3-macros-backend",
-      "version": "0.29.3",
-      "url": "https://static.crates.io/crates/pyo3-macros-backend/pyo3-macros-backend-0.29.3.crate",
-      "sha256": "6143877a16e82b5a727b7127ff4cd86858a24a28d745d72f43e6f227c7b1bdb3",
-      "bytes": 95162,
-      "status": "SOURCE_HASH_MATCH",
-      "licenses": [
-        {
-          "expression": "MIT OR Apache-2.0"
-        }
-      ],
-      "notices": [
-        {
-          "path": "LICENSE-APACHE",
-          "sha256": "32c76dbe0e73d79100d5ece77c158399f2e2541bc5c78548a4ba45c1cb53c5c9",
-          "bytes": 9807
-        },
-        {
-          "path": "LICENSE-MIT",
-          "sha256": "afcbe3b2e6b37172b5a9ca869ee4c0b8cdc09316e5d4384864154482c33e5af6",
-          "bytes": 1107
-        }
-      ]
-    },
-    {
       "name": "pyo3-macros",
       "version": "0.29.3",
       "url": "https://static.crates.io/crates/pyo3-macros/pyo3-macros-0.29.3.crate",
@@ -1083,11 +1096,11 @@
       ]
     },
     {
-      "name": "pyo3",
+      "name": "pyo3-macros-backend",
       "version": "0.29.3",
-      "url": "https://static.crates.io/crates/pyo3/pyo3-0.29.3.crate",
-      "sha256": "700d18fa267b73b9b521fd7e13580e2f446916f176cacee1ab63fcc8191f1655",
-      "bytes": 1261077,
+      "url": "https://static.crates.io/crates/pyo3-macros-backend/pyo3-macros-backend-0.29.3.crate",
+      "sha256": "6143877a16e82b5a727b7127ff4cd86858a24a28d745d72f43e6f227c7b1bdb3",
+      "bytes": 95162,
       "status": "SOURCE_HASH_MATCH",
       "licenses": [
         {
@@ -1102,16 +1115,6 @@
         },
         {
           "path": "LICENSE-MIT",
-          "sha256": "afcbe3b2e6b37172b5a9ca869ee4c0b8cdc09316e5d4384864154482c33e5af6",
-          "bytes": 1107
-        },
-        {
-          "path": "pyo3-runtime/LICENSE-APACHE",
-          "sha256": "32c76dbe0e73d79100d5ece77c158399f2e2541bc5c78548a4ba45c1cb53c5c9",
-          "bytes": 9807
-        },
-        {
-          "path": "pyo3-runtime/LICENSE-MIT",
           "sha256": "afcbe3b2e6b37172b5a9ca869ee4c0b8cdc09316e5d4384864154482c33e5af6",
           "bytes": 1107
         }
@@ -1398,11 +1401,11 @@
       ]
     },
     {
-      "name": "thiserror-impl",
+      "name": "thiserror",
       "version": "2.0.21",
-      "url": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.21.crate",
-      "sha256": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524",
-      "bytes": 21637,
+      "url": "https://static.crates.io/crates/thiserror/thiserror-2.0.21.crate",
+      "sha256": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e",
+      "bytes": 29021,
       "status": "SOURCE_HASH_MATCH",
       "licenses": [
         {
@@ -1423,11 +1426,11 @@
       ]
     },
     {
-      "name": "thiserror",
+      "name": "thiserror-impl",
       "version": "2.0.21",
-      "url": "https://static.crates.io/crates/thiserror/thiserror-2.0.21.crate",
-      "sha256": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e",
-      "bytes": 29021,
+      "url": "https://static.crates.io/crates/thiserror-impl/thiserror-impl-2.0.21.crate",
+      "sha256": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524",
+      "bytes": 21637,
       "status": "SOURCE_HASH_MATCH",
       "licenses": [
         {

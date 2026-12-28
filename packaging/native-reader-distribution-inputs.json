@@ -1,21 +1,29 @@
 {
   "scope": "Pinned inputs for source-only staging of existing qualified RVT/RFA and MPP readers; not redistribution clearance",
   "rvt": {
-    "version": "0.29.0",
-    "publisher_commit": "4980cbefe7a3bc7ed8bae4dd03c7e6aef3cf3a99",
-    "license": "Apache-2.0; exact wheel SBOM and Cargo notices retained",
+    "version": "0.31.0",
+    "publisher_commit": "be6af8fad605eea4e04e30733472478fb6a93eed",
+    "license": "Apache-2.0; exact Windows wheel CycloneDX and tagged Cargo.lock 66 registry source checksums, prior 64 unchanged and 2 new notice receipts; source-stage candidate, installed qualification pending",
     "wheel": {
-      "filename": "rvt-0.29.0-cp38-abi3-win_amd64.whl",
-      "url": "https://files.pythonhosted.org/packages/fd/fb/b63819657adb1958de26539ca650d14bb9be453959dfe5d93d26fad2d5f0/rvt-0.29.0-cp38-abi3-win_amd64.whl",
-      "sha256": "a3c37515d362c61cad225ae013802ae0a2f4e3773a07164f218c9af432ab3b3a",
-      "bytes": 7414870
+      "filename": "rvt-0.31.0-cp38-abi3-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/89/64/3b875e544d17ba9fa5dabca33642d8547daf89768b825fd03857fa166af2/rvt-0.31.0-cp38-abi3-win_amd64.whl",
+      "sha256": "1542594c96bea502b694ab06e154a47df0d1abf1de6f27f8ab455d8a112312d1",
+      "bytes": 10139408
     },
     "source": {
-      "filename": "rvt-0.29.0.tar.gz",
-      "url": "https://files.pythonhosted.org/packages/6f/b3/df5042a490384f1440577457bed586c0abe26c5fd42882c3f0a02ba78db2/rvt-0.29.0.tar.gz",
-      "sha256": "b5fe33d457d03247e7d88a97175af41604c30b26aa587c152d4dc595b62b8b33",
-      "bytes": 1755473
-    }
+      "url": "https://files.pythonhosted.org/packages/a0/4a/abd7a2c4d3c39b51cdaea330ab14a4fecb83a7ccb28cb4d62c7cf69c3a0c/rvt-0.31.0.tar.gz",
+      "sha256": "e9d14e0847e6facfc58cdfa90f060a644480eafeb18923c054d0d106bd2d8bf4",
+      "bytes": 1988687,
+      "filename": "rvt-0.31.0.tar.gz"
+    },
+    "publisher_tag_lock": {
+      "filename": "rvt-0.31.0-tag-Cargo.lock",
+      "url": "https://raw.githubusercontent.com/DrunkOnJava/rvt-rs/be6af8fad605eea4e04e30733472478fb6a93eed/Cargo.lock",
+      "sha256": "6d0f4ea431c8e30ab57fbf079783f6ddd5434516dc33b23b189294203ca981c1",
+      "bytes": 49947
+    },
+    "crate_count": 66,
+    "qualification": "EV558 source-host candidate; no Windows executable or installer qualification; old 0.29 source preserved in prior commit."
   },
   "mpp": {
     "mpxj_version": "16.11.0",

@@ -17,6 +17,7 @@ import subprocess
 import sys
 import urllib.request
 import zipfile
+import tomllib
 
 from stage_ezdgn_crate_notices import stage as stage_crates
 
@@ -73,6 +74,35 @@ def manifest(path):
     return [{"path":p.relative_to(path).as_posix(),"sha256":digest(p),"bytes":p.stat().st_size}
             for p in sorted(path.rglob("*")) if p.is_file()]
 
+def verify_rvt_candidate_sources(wheel, tag_lock, receipt, version, expected_count):
+    """Require exact official Windows wheel SBOM, tagged lock and admitted notice source identities."""
+    data=json.loads(receipt.read_text(encoding="utf-8"))
+    if digest(tag_lock)!=data["cargo_lock_sha256"]:
+        raise ValueError("RVT tagged Cargo lock differs from source receipt")
+    lock=tomllib.loads(tag_lock.read_text(encoding="utf-8"))
+    lock_sources={(x["name"],x["version"]):x.get("checksum") for x in lock["package"] if x.get("source","").startswith("registry+")}
+    prefix=f"rvt-{version}.dist-info/"
+    with zipfile.ZipFile(wheel) as z:
+        sboms=[n for n in z.namelist() if n.startswith(prefix+"sboms/") and n.endswith(".cyclonedx.json")]
+        if len(sboms)!=1 or not {prefix+"licenses/LICENSE",prefix+"licenses/NOTICE"}<=set(z.namelist()):
+            raise ValueError("RVT exact wheel SBOM/license/notice absent")
+        sbom=json.loads(z.read(sboms[0]))
+    items={}
+    for component in sbom["components"]:
+        if not component.get("bom-ref","").startswith("registry+"):continue
+        key=(component["name"],component["version"])
+        if key in items:raise ValueError("Duplicate RVT registry component")
+        hashes=[h["content"] for h in component.get("hashes",[]) if h.get("alg")=="SHA-256"]
+        if len(hashes)!=1 or lock_sources.get(key)!=hashes[0] or not component.get("licenses"):
+            raise ValueError("RVT wheel component/tagged-lock source mismatch")
+        items[key]=(hashes[0],component["licenses"])
+    rows=data["sources"]
+    expected={(x["name"],x["version"]):(x["sha256"],x["licenses"]) for x in rows}
+    if len(rows)!=expected_count or len(expected)!=expected_count or items!=expected or any(not x.get("notices") or x.get("status")!="SOURCE_HASH_MATCH" for x in rows):
+        raise ValueError("RVT wheel SBOM/notice population differs")
+    return len(items)
+
+
 def stage(destination,source_bundle,receipt,cache):
     if os.name!="nt":raise RuntimeError("This staging recipe is for Windows AMD64")
     destination=destination.resolve();cache=cache.resolve()
@@ -83,9 +113,11 @@ def stage(destination,source_bundle,receipt,cache):
     for p in (rvt_dest,mpp_dest,source_bundle,receipt):
         if p.exists():raise ValueError("Refuse to overwrite staging output: "+str(p))
     destination.mkdir(parents=True,exist_ok=True)
-    inputs=[r["wheel"],r["source"],m["release"],m["sparsebitset_license"],m["apache_license"],m["jdk"],m["jdk_source"]]
+    inputs=[r["wheel"],r["source"],r["publisher_tag_lock"],m["release"],m["sparsebitset_license"],m["apache_license"],m["jdk"],m["jdk_source"]]
     inputs+=[a for row in m["maven_artifacts"] for a in row["artifacts"].values()]
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:list(pool.map(lambda row:fetch(row,cache),inputs))
+    crate_receipt=ROOT/"packaging/rvt-crate-source-receipt.json"
+    verify_rvt_candidate_sources(cache/r["wheel"]["filename"],cache/r["publisher_tag_lock"]["filename"],crate_receipt,r["version"],r["crate_count"])
     # Isolate the RVT builder from application or GUI fixture dependencies.
     venv=cache/"rvt-venv"
     if venv.exists():raise ValueError("Use a fresh build-only cache")
@@ -100,7 +132,7 @@ def stage(destination,source_bundle,receipt,cache):
     run([py,"-m","pip","install","--only-binary=:all:","--require-hashes","-r",lock])
     run([py,"-m","pip","install","--no-index","--no-deps",cache/r["wheel"]["filename"]])
     run([py,"-m","pip","check"])
-    run([py,"-c","import rvt; assert rvt.__version__=='0.29.0'"])
+    run([py,"-c",f"import rvt; assert rvt.__version__=={r['version']!r}"])
     run([py,"-m","PyInstaller","--noconfirm","--onedir","--collect-all","rvt","--copy-metadata","rvt",
          "--name","serapeum-rvt-reader","--distpath",destination,"--workpath",cache/"rvt-build",
          "--specpath",cache/"rvt-spec",ROOT/"scripts/native_readers/rvt_reader.py"],cwd=ROOT)
@@ -108,12 +140,11 @@ def stage(destination,source_bundle,receipt,cache):
     notices=rvt_dest/"notices"
     with zipfile.ZipFile(cache/r["wheel"]["filename"]) as z:
         for n in z.namelist():
-            if n.startswith("rvt-0.29.0.dist-info/licenses/") or n.startswith("rvt-0.29.0.dist-info/sboms/"):
+            if n.startswith(f"rvt-{r['version']}.dist-info/licenses/") or n.startswith(f"rvt-{r['version']}.dist-info/sboms/"):
                 write_member(z,n,notices)
-    crate_receipt=ROOT/"packaging/rvt-crate-source-receipt.json"
     crate_cache=cache/"rvt-crates"
     crate_result=stage_crates(crate_receipt,crate_cache,notices/"cargo",download_missing=True)
-    if crate_result["crate_count"]!=66:raise ValueError("RVT Cargo notices incomplete")
+    if crate_result["crate_count"]!=r["crate_count"]:raise ValueError("RVT Cargo notices incomplete")
     shutil.copyfile(Path(sys.base_prefix)/"LICENSE.txt",notices/"Python-LICENSE.txt")
     # Explicit builder notices (including PyInstaller bootloader exception).
     for dist in (venv/"Lib/site-packages").glob("*.dist-info"):
@@ -167,7 +198,11 @@ def stage(destination,source_bundle,receipt,cache):
         out.write(crate_receipt,"rvt-crate-source-receipt.json")
         out.write(lock,"rvt-builder.lock")
         out.write(cache/r["source"]["filename"],"rvt/"+r["source"]["filename"])
-        for p in sorted(crate_cache.glob("*.crate")):out.write(p,"rvt/crates/"+p.name)
+        out.write(cache/r["publisher_tag_lock"]["filename"],"rvt/"+r["publisher_tag_lock"]["filename"])
+        for row in sorted(json.loads(crate_receipt.read_text(encoding="utf-8"))["sources"],key=lambda x:(x["name"],x["version"])):
+            p=crate_cache/f"{row['name']}-{row['version']}.crate"
+            if p.stat().st_size!=row["bytes"] or digest(p)!=row["sha256"]:raise ValueError("RVT corresponding crate source changed")
+            out.write(p,"rvt/crates/"+p.name)
         for row in m["maven_artifacts"]:
             for suffix in (".pom","-sources.jar"):
                 f=row["artifacts"][suffix]["filename"];out.write(cache/f,"mpp/maven/"+f)
