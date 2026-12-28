@@ -21,6 +21,8 @@ SPACE_TAKEOFF="SELECTED_IFC_SPACE_PROFILE_TAKEOFF"
 SPACE_RULE=re.compile(r"(?:prepare|create|review)\s+(?:an?\s+)?(?:complete|whole)\s+(?:IFC\s+)?space\s+(?:profile\s+)?area\s+takeoff\s+(?:from|in)\s+(?:the\s+)?(?:selected|attached)\s+files[.?!]?$",re.I)
 DISTRIBUTION_RULE=re.compile(r"(?:prepare|create|review)\s+(?:an?\s+)?(?:HVAC|distribution)\s+(?:equipment and relationship register|equipment schedule)(?:\s+from\s+(?:the\s+)?(?:attached|selected)\s+(?:IFC model|model|file))?[.?!]?$",re.I)
 SHX_SOURCE="SELECTED_PRIMARY_SHX_SOURCE"
+PICTURE_CUSTODY_REVIEW="SELECTED_OFFICE_PICTURE_CUSTODY"
+PICTURE_CUSTODY_RULE=re.compile(r"(?:review|show|list)\s+(?:the\s+)?(?:original\s+)?embedded picture custody[.?!]?$",re.I)
 WORKBOOK_DEFINITION_REVIEW="SELECTED_WORKBOOK_DEFINITION_SOURCE"
 WORKBOOK_DEFINITION_RULE=re.compile(r"(?:review|show|list)\s+(?:the\s+)?workbook definition source[.?!]?$",re.I)
 WORKBOOK_FORMULA_RULE=re.compile(r'(?:review|show)\s+(?:the\s+)?workbook formula source on sheet "([^"\r\n]{1,128})" cell ([A-Z]{1,3}[1-9][0-9]{0,6})[.?!]?$',re.I)
@@ -191,6 +193,18 @@ def select(db,g,pid,root,q,paths,llm):
         if not rr.get("receipt_id"):return hold("No qualified native source marker recovery; displayed values and missing content remain unverified.",rows)
         r=_mapped(q,q,"RAW_SOURCE_RECOVERY",{"file_version_id":rows[0]["file_version_id"],"page":0,"raw_text_request":True,"receipt_id":rr["receipt_id"],"new_receipt":rr.get("new_receipt",False)})
         r.update(basis="APPROVED_SOURCE_RECOVERY_DISPOSITION",scenario_id=RECOVERED_SHEET,model_selection={"skill":rr.get("selected_skill"),"source":"S1" if rr.get("selected_skill") else "NONE"})
+        return _selection(r,rows)
+    if PICTURE_CUSTODY_RULE.fullmatch(plain):
+        if len(rows)!=1 or rows[0]["file_ext"].lower() not in (".docx",".pptx",".xlsx",".xlsm"):return hold("Select one current native Office source.",rows)
+        from src.application.services.source_recovery import assess,query_recovery,OFFICE_PICTURE_CUSTODY
+        vid=rows[0]["file_version_id"]
+        try:
+            plan,_=assess(db,vid);eligible=any(OFFICE_PICTURE_CUSTODY in e["eligible_skills"] for e in plan["entries"])
+            rr=query_recovery(db,vid,1,llm,q) if eligible else None
+        except (ValueError,OSError,KeyError,TypeError,RuntimeError) as e:return hold(str(e),rows)
+        if rr and rr["status"]!="RAW_RECOVERY_REVIEW_ONLY":return hold("Native Office picture recovery held: "+rr["status"],rows)
+        r=_mapped(q,q,"RAW_SOURCE_REVIEW",{"file_version_id":vid,"recovery_receipt_id":rr.get("receipt_id") if rr else None,"new_receipt":rr.get("new_receipt",False) if rr else False})
+        r.update(basis="APPROVED_OFFICE_PICTURE_CUSTODY",scenario_id=PICTURE_CUSTODY_REVIEW,model_selection={"skill":rr.get("selected_skill") if rr else None,"source":"S1"})
         return _selection(r,rows)
     fm=WORKBOOK_FORMULA_RULE.fullmatch(plain)
     if fm or WORKBOOK_DEFINITION_RULE.fullmatch(plain):

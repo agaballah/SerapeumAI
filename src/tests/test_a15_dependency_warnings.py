@@ -97,18 +97,12 @@ class TestDocumentsPageStatusLabels:
         # Verify the status logic is present in _build_document_rows
         import inspect
         src = inspect.getsource(DocumentsPage._build_document_rows)
-        assert "get_dependency_info_for_extension" in src, (
-            "_build_document_rows must call DependencyHealthChecker "
-            "to classify file status."
-        )
-        assert "Blocked" in src or "blocked" in src, (
-            "_build_document_rows must display a blocked-status label "
-            "for files with missing dependencies."
-        )
-        assert "Ingested" in src, (
-            "_build_document_rows must retain the 'Ingested' label for "
-            "files without missing dependencies."
-        )
+        # Current document-list labels use actual persisted extraction state;
+        # optional runtime health must not replace successful source custody.
+        assert "native_reader_status" in src and "schedule_status" in src
+        assert "Archived only - native reader hold" in src
+        assert "Partial - review required" in src
+        assert "Extracted" in src
 
     def test_sql_query_includes_file_ext(self):
         """The file list query must fetch file_ext so status can be classified."""

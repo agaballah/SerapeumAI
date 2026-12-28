@@ -15,7 +15,7 @@ MAX_PIXEL_BYTES=3*MAX_RASTER_PIXELS
 
 
 def validate_operation(route,op):
-    if route not in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation"):
+    if route not in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation","office_picture_operation"):
         if op is not None:raise ValueError("Unexpected review operation")
         return
     if route=="ifc_material_operation":
@@ -47,6 +47,9 @@ def validate_operation(route,op):
             if (handle is None)==(layer is None) or (handle is not None and (not isinstance(handle,str) or not re.fullmatch(r"[0-9A-Fa-f]{1,32}",handle))) or (layer is not None and (not isinstance(layer,str) or not 1<=len(layer)<=255)):
                 raise ValueError("Select an exact CAD layer or handle")
         if set(op)!=fields:raise ValueError("Unexpected CAD review arguments")
+        return
+    if route=="office_picture_operation":
+        if op!={"kind":"office_picture_custody"}:raise ValueError("Invalid native Office picture operation")
         return
     if route=="workbook_operation":
         if not isinstance(op,dict) or op.get("kind") not in ("workbook_cells","workbook_preflight","workbook_sheets","workbook_rows","workbook_native_definition_inventory"):raise ValueError("Invalid workbook operation")
@@ -386,6 +389,10 @@ def review_source(route,path,context):
         elif kind in ("cad_inventory","cad_layer"):
             from src.application.services.cad_parallel_review import native_cad_inventory
             payload=native_cad_inventory(path,op)
+        elif kind=="office_picture_custody":
+            from src.engine.extractors.document_preflight import validate_office_package
+            from src.engine.extractors.office_picture_source import capture
+            validate_office_package(path);r,rows=capture(path,sha);payload={"receipt":r,"records":rows,"can_govern_truth":False}
         elif kind=="workbook_native_definition_inventory":
             from src.engine.extractors.document_preflight import validate_office_package
             from src.engine.extractors.workbook_native_definitions import capture

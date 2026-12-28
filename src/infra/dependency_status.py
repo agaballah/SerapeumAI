@@ -39,9 +39,12 @@ class DependencyHealthChecker:
             "install_command": "pip install ifcopenshell",
             "severity": "critical",
         },
+        "native_dwg": {"required_for": [".dwg"], "install_command": "App-owned native DWG reader", "severity": "critical"},
+        "native_rvt": {"required_for": [".rvt", ".rfa"], "install_command": "App-owned native Revit reader", "severity": "critical"},
+        "ezdgn": {"required_for": [".dgn"], "install_command": "App-owned native DGN reader", "severity": "critical"},
         "mpxj": {
             "required_for": [".mpp"],
-            "install_command": "pip install mpxj jpype1",
+            "install_command": "Install the approved app-owned Java schedule reader",
             "severity": "critical",
         },
         "xlrd": {
@@ -79,6 +82,39 @@ class DependencyHealthChecker:
     @classmethod
     def _check_one(cls, name: str, meta: Dict[str, str]) -> DependencyStatus:
         """Check a single dependency."""
+        # The MPP route launches the app-owned Java helper, not py-mpxj.
+        # An optional visual consultant is deliberately disabled in frozen builds.
+        import sys
+        if name in ("mpxj", "rapidocr", "tesseract", "native_dwg", "native_rvt") or (name=="ifcopenshell" and getattr(sys,"frozen",False)):
+            installed = False
+            try:
+                if name == "mpxj":
+                    from src.engine.extractors.mpxj_wrapper import helper_paths, VERSION
+                    installed = helper_paths() is not None
+                    version = VERSION
+                elif name in ("native_dwg","native_rvt"):
+                    from src.engine.extractors.native_reader import available
+                    installed=available(".dwg" if name=="native_dwg" else ".rvt")
+                    version="app-owned native helper"
+                elif name=="ifcopenshell":
+                    from pathlib import Path
+                    base=(Path(sys.executable).resolve().parent/"native_readers"/"ifc").resolve()
+                    installed=base.is_relative_to(Path(sys.executable).resolve().parent) and all(p.is_file() and p.resolve().is_relative_to(base) for p in (base/"python.exe",base/"read_ifc.py"))
+                    version="app-owned IFC sidecar"
+                elif name == "rapidocr":
+                    from src.engine.extractors.independent_ocr import source_candidate_enabled, asset_paths
+                    import os
+                    installed = source_candidate_enabled() and bool(asset_paths(os.environ["SERAPEUM_RAPID_OCR_SOURCE_ASSETS"]))
+                    version = "source review only"
+                else:
+                    from src.engine.extractors.local_ocr import _ocr_runtime
+                    installed = bool(_ocr_runtime())
+                    version = "local OCR runtime"
+            except Exception:
+                installed = False
+            return DependencyStatus(name=name, status="installed" if installed else "missing",
+                                    version=version if installed else "", required_for=meta.get("required_for", []),
+                                    install_command=meta.get("install_command", ""), severity=meta.get("severity", "info"))
         # Try importing the Python package
         try:
             mod = __import__(name)
@@ -158,7 +194,7 @@ class DependencyHealthChecker:
     def get_dependency_info_for_extension(cls, ext: str) -> Optional[Dict[str, str]]:
         """Return missing dependency info for a specific file extension, or None if available."""
         ext_lower = ext.lower() if ext else ""
-        for dep in cls.check_all():
+        for dep in sorted(cls.check_all(), key=lambda d: {"critical":0,"warning":1,"info":2}.get(d.severity,3)):
             if ext_lower in dep.required_for and dep.status == "missing":
                 return {
                     "dependency": dep.name,

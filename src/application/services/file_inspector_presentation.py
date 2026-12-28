@@ -287,17 +287,20 @@ def _build_consolidated_review(document: Dict[str, Any], file_version: Dict[str,
     # Dependency-aware status
     file_ext = str(file_version.get("file_ext") or "").lower()
     dep_info = DependencyHealthChecker.get_dependency_info_for_extension(file_ext)
-    if dep_info:
-        lines.append(f"⚠  Extraction blocked: required dependency '{dep_info['dependency']}' is missing.")
+    if dep_info and dep_info.get("severity") == "critical":
+        prefix = "Required source runtime unavailable for fresh extraction" if runs else "Extraction blocked"
+        lines.append(f"⚠  {prefix}: required dependency '{dep_info['dependency']}' is missing.")
         lines.append(f"   Install with: {dep_info['install_command']}")
-    elif runs:
+    elif dep_info:
+        lines.append(f"Optional source helper unavailable: {dep_info['dependency']} (affected review scope held).")
+    if runs:
         latest = runs[0]
         run_status = latest.get('status', 'UNKNOWN')
         if run_status == 'FAILED':
             lines.append(f"Extraction failed: {run_status}")
         else:
             lines.append(f"Latest extraction run: {run_status} using {latest.get('extractor_id') or latest.get('extractor_name') or 'extractor'}")
-    else:
+    elif not (dep_info and dep_info.get("severity") == "critical"):
         lines.append("Extraction run: pending")
     if blocks:
         lines.append(f"Structured deterministic blocks: {len(blocks)}")
@@ -798,13 +801,19 @@ def build_versioned_inspector_payload(db,version,page_no=None):
     if quality=="CURRENT_REGISTERED" and archive is not None and run.get("status") in ("SUCCESS","PARTIAL"):
         from src.application.services.source_recovery import read_current_coverage
         try:
-            cov=read_current_coverage(db,vid);contract=cov.get("capability_contract")
-            summaries.append("Source capability assessment: "+cov["status"]+"; observed scope only, no independent accuracy.")
+            cov=read_current_coverage(db,vid);contract=cov.get("current_capability_contract") or cov.get("capability_contract")
+            summaries.append("Recorded source capability assessment: "+cov["status"]+"; current observed scope below, no independent accuracy.")
             if contract:
                 for c in contract["capabilities"]:
                     count=(f" ({c['observed']}/{c['expected']})" if type(c['expected']) is int else f" ({c['observed']} observed)" if type(c['observed']) is int else "")
                     summaries.append(f"  {c['required_authored_information']}: {c['state']}{count}")
                 summaries.append("Eligible raw recovery skills: "+(", ".join(contract["eligible_approved_skills"]) or "none established; explicit holds remain"))
+                routing=cov.get("recovery_routing",{})
+                summaries.append("Current approved native recovery: "+(", ".join(routing.get("current_automatic_literal_skills",[])) or "none established"))
+                summaries.append("Current eligible review-only recovery: "+(", ".join(routing.get("eligible_review_only_skills",[])) or "none established"))
+                if routing.get("primary_reader_retry_eligible"):summaries.append("Primary reader requalification available (not a model skill).")
+                for scope in routing.get("scope_dispositions",[]):
+                    summaries.append(f"  Recovery scope {scope['scope']}: {scope['disposition']}")
         except (ValueError,OSError,KeyError,TypeError,RuntimeError) as exc:
             summaries.append("Current source capability assessment HOLD: "+str(exc)[:160])
     for key in ("coverage_holds","ocr_holds","ocr_unverified_pages","unsupported_format","native_reader_status","schedule_status","scope_suggestion","storage_scope","scope_decision"):
@@ -859,7 +868,8 @@ def build_versioned_inspector_payload(db,version,page_no=None):
         summaries.append("Original workbook source definitions: "+str(definition_info.get("counts",{}))+"; "+str(definition_info.get("status"))+"; authored formula descriptors, not computed values.")
         raw.append("Select this source and request Review workbook definition source, or Review workbook formula source on sheet \"Sheet name\" cell A1. Shared follower expressions are derived, not authored.")
     picture_info=info.get("office_picture_source")
-    if isinstance(picture_info,dict) and (picture_info.get("declared_media") or picture_info.get("hold_count")):
+    recovered_picture_scope=(ext in (".docx",".pptx",".xlsx",".xlsm","docx","pptx","xlsx","xlsm") and quality=="CURRENT_REGISTERED" and archive is not None and db.execute("SELECT 1 FROM source_recovery_receipts WHERE file_version_id=? AND extraction_run_id=? AND status='OFFICE_RAW_PICTURE_MANIFEST' LIMIT 1",(vid,run.get("run_id"))).fetchone())
+    if recovered_picture_scope or (isinstance(picture_info,dict) and (picture_info.get("declared_media") or picture_info.get("hold_count"))):
         from src.application.services.office_picture_source_review import read_pictures
         checked=read_pictures(db,version,run,archive,info)
         summaries.append("Original Office picture/media custody: "+checked["status"]+"; source review only, no visual interpretation.")

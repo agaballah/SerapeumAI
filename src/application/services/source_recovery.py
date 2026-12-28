@@ -17,7 +17,8 @@ PDF_EMBEDDED_FONT="PDF_EMBEDDED_FONT_CANDIDATES"
 PDF_NATIVE_BUDGET="PDF_NATIVE_PAGE_BUDGET_RECOVERY"
 PDF_TAGGED_CELL="PDF_TAGGED_NATIVE_CELL_TEXT"
 WORKBOOK_NATIVE_DEFINITIONS="WORKBOOK_NATIVE_DEFINITION_SOURCE_RECOVERY"
-NATIVE_CONTINUATION_SKILLS=frozenset((PDF_NATIVE_BUDGET,PDF_TAGGED_CELL,WORKBOOK_NATIVE_DEFINITIONS))
+OFFICE_PICTURE_CUSTODY="OFFICE_NATIVE_PICTURE_CUSTODY_RECOVERY"
+NATIVE_CONTINUATION_SKILLS=frozenset((PDF_NATIVE_BUDGET,PDF_TAGGED_CELL,WORKBOOK_NATIVE_DEFINITIONS,OFFICE_PICTURE_CUSTODY))
 DGN_DIMENSION_MARKERS="DGN_DIMENSION_SOURCE_MARKERS"
 MAX_AUTO_PAGES=4
 MAX_NATIVE_AUTO_SOURCE_PAGES=32
@@ -149,10 +150,52 @@ def _workbook_assessment(db,ident,meta,page=None):
 # Format/content-specific adapters implement the same explicit source contract.
 # Unregistered routes retain original extraction and an explicit scoped hold;
 # no unsupported recovery call or inference of full source coverage.
-ASSESSORS={".pdf":_pdf_assessment,".dgn":_dgn_assessment,".xlsx":_workbook_assessment,".xlsm":_workbook_assessment}
+def _office_assessment(db,ident,meta,page=None):
+    ext=ident["file_ext"]
+    entries=_workbook_assessment(db,ident,meta,0) if ext in (".xlsx",".xlsm") else [{"page":0,"state":"UNASSESSED_FORMAT_SOURCE_CONTRACT","reasons":["No approved automatic recovery contract for this source format."],"input_sha256":digest(ident),"eligible_skills":[]}]
+    # Scope 1 is a package-level native resource, NOT physical page 1.
+    if not isinstance(meta.get("office_picture_source"),dict):
+        import zipfile
+        from src.engine.extractors.document_preflight import MAX_PACKAGE_BYTES,MAX_MEMBERS
+        _,archive,_=_source(db,ident["file_version_id"])
+        if Path(archive).stat().st_size>MAX_PACKAGE_BYTES:raise ValueError("Office package exceeds recovery inspection budget")
+        with zipfile.ZipFile(archive) as z:
+            if len(z.infolist())>MAX_MEMBERS:raise ValueError("Office package member count exceeds recovery inspection budget")
+            media=sorted((i.filename,i.file_size) for i in z.infolist() if i.filename.startswith(("xl/media/","ppt/media/","word/media/")) and not i.is_dir())
+        if media:
+            entries.append({"page":1,"scope_label":"Native Office embedded picture custody (package scope, not page 1)","state":"EXPLICIT_NATIVE_OFFICE_PICTURE_GAP","reasons":["DECLARED_NATIVE_MEDIA_MISSING_PRIMARY_CUSTODY"],"composition":"native_office_package","input_sha256":digest([ident,"OFFICE_PICTURE_SCOPE_V1",media]),"eligible_skills":[OFFICE_PICTURE_CUSTODY]})
+    if page is None:return entries
+    found=[e for e in entries if e["page"]==page]
+    if not found:raise ValueError("No eligible Office recovery scope.")
+    return found
+
+ASSESSORS={".pdf":_pdf_assessment,".dgn":_dgn_assessment,".xlsx":_office_assessment,".xlsm":_office_assessment,".docx":_office_assessment,".pptx":_office_assessment}
 SKILLS={PDF_TAGGED_CELL:{"description":"Join exact existing authored tagged table cell/MCID hierarchy to protected current original top-level native character IDs and explicit generated whitespace. Preserve nontext, ambiguous, control-code and nested source holds; no semantic interpretation or guessed values.","operation":"pdf_tagged_native_cell_text"},PDF_NATIVE_BUDGET:{"description":"Recover exact authored native characters and coordinates from a protected original page whose primary native manifest explicitly hit storage budget. Preserve original hold, immutable selected-page receipt, remaining unknown scope; no OCR, engineering meaning or certification.","operation":"pdf_native_page_characters"},DGN_DIMENSION_MARKERS:{"description":"Reopen exact native DGN source and qualify literal escaped ASCII marker occurrences in type-33 dimension records; preserve byte offsets and unknown displayed value, no inferred dimension.","operation":"dgn_existing_native_reader"},PDF_EMBEDDED_FONT:{"description":"Recover review-only literal glyph alternatives from the exact embedded font map and original encoded operands; preserve ambiguous/unmapped codes and no visible-text or engineering approval.","operation":"pdf_embedded_font_candidates"},PDF_VISUAL_TEXT:{"description":"Read literal visible source text from exact original PDF page via protected OCR, retaining all candidate lines and coordinates. Not verified text or engineering meaning.","operation":"pdf_sheet_ocr"}}
 
 SKILLS[WORKBOOK_NATIVE_DEFINITIONS]={"description":"Recover exact original workbook names/sheet identities/data validations/physical formula descriptors and saved values from a legacy current source that lacks native definition custody. Preserve shared follower absent expressions, unverified expanded/cache projections, no formula evaluation, no external fetching.","operation":"workbook_native_definition_inventory"}
+
+SKILLS[OFFICE_PICTURE_CUSTODY]={"description":"Recover exact native Office picture occurrence, relationship and archived media identities. No image decoding, text recognition, macro execution, or interpretation.","operation":"office_picture_custody"}
+
+def routing_projection(plan,meta,db=None):
+    """Executable eligibility is the current assessor result, never a guessed full pass."""
+    from src.engine.extractors.native_reader import retry_needed
+    from src.engine.extractors.mpxj_wrapper import retry_mpp
+    ident=plan["source"];ext=ident["file_ext"]
+    eligible=sorted({k for e in plan["entries"] for k in e["eligible_skills"]})
+    retry=retry_needed(ext,meta) if ext in (".dwg",".rvt",".rfa") else retry_mpp(meta) if ext==".mpp" else False
+    done=_current_plan_dispositions(plan,_rows(db,ident)) if db is not None else {}
+    scopes=[]
+    for e in plan["entries"]:
+        if not e["eligible_skills"]:continue
+        d=done.get(e["page"])
+        scopes.append({"scope":e.get("scope_label") or e["page"],"skills":e["eligible_skills"],"disposition":d["status"] if d else "NOT_YET_DISPOSED","receipt_id":d["receipt_id"] if d else None})
+    native=[k for k in eligible if k in NATIVE_CONTINUATION_SKILLS]
+    review=[k for k in eligible if k not in NATIVE_CONTINUATION_SKILLS]
+    return {"current_automatic_literal_skills":native,"eligible_review_only_skills":review,"scope_dispositions":scopes,
+            "primary_reader_retry_eligible":bool(retry),
+            "unresolved_source_capabilities":[{"capability":c["capability"],"required":c["required_authored_information"],"state":c["state"]} for c in plan["capability_contract"]["capabilities"] if c["state"] in ("EXPLICIT_SOURCE_GAP","SOURCE_SCOPE_HOLD","REQUIRED_SCOPE_UNKNOWN_NOT_ABSENT","OBSERVED_COUNT_MISMATCH_HOLD","SOURCE_MANIFEST_OR_CHUNK_HOLD")],
+            "default_unresolved_disposition":"HOLD_NO_UNQUALIFIED_LITERAL_RECOVERY",
+            "can_govern_truth":False}
 
 def assess(db,vid,page=None):
     ident,archive,meta=_source(db,vid)
@@ -166,6 +209,7 @@ def assess(db,vid,page=None):
     if page is None:
         from src.application.services.source_capability_coverage import inspect_source
         plan["capability_contract"]=inspect_source(db,ident,meta,entries=entries)
+        plan["recovery_routing"]=routing_projection(plan,meta,db)
     return plan,archive
 
 def _append(db,plan,kind,state,page,body,input_sha,*,native_budget_limit=None,embedded_review_limit=False):
@@ -190,9 +234,9 @@ def _append(db,plan,kind,state,page,body,input_sha,*,native_budget_limit=None,em
             if used[0]>=32 or used[1]+size>24*1024*1024:raise ValueError("EMBEDDED_RASTER_REVIEW_STORAGE_LIMIT_HOLD")
         if native_budget_limit is not None and not db.execute("SELECT 1 FROM source_recovery_receipts WHERE receipt_id=?",(rid,)).fetchone():
             existing=db.execute("""SELECT COALESCE(SUM(length(CAST(payload_json AS BLOB))),0) FROM source_recovery_receipts
-                WHERE project_id=? AND file_version_id=? AND extraction_run_id=? AND (status='EXACT_NATIVE_PAGE_BUDGET_RECOVERED'
-                OR (status='RAW_RECOVERY_REVIEW_ONLY' AND json_extract(payload_json,'$.body.selected_skill') IN (?,?)))""",
-                (ident["project_id"],ident["file_version_id"],ident["extraction_run_id"],PDF_NATIVE_BUDGET,PDF_TAGGED_CELL)).fetchone()[0]
+                WHERE project_id=? AND file_version_id=? AND extraction_run_id=? AND (status IN ('EXACT_NATIVE_PAGE_BUDGET_RECOVERED','OFFICE_RAW_PICTURE_PACKET','OFFICE_RAW_PICTURE_MANIFEST')
+                OR (status='RAW_RECOVERY_REVIEW_ONLY' AND json_extract(payload_json,'$.body.selected_skill') IN (?,?,?)))""",
+                (ident["project_id"],ident["file_version_id"],ident["extraction_run_id"],PDF_NATIVE_BUDGET,PDF_TAGGED_CELL,OFFICE_PICTURE_CUSTODY)).fetchone()[0]
             if existing+size>native_budget_limit:raise ValueError("AUTOMATIC_NATIVE_STORAGE_LIMIT_HOLD")
         db.execute("""INSERT OR IGNORE INTO source_recovery_receipts(receipt_id,project_id,file_version_id,
             extraction_run_id,source_sha256,page_no,kind,input_sha256,status,payload_json,payload_sha256,created_at)
@@ -300,6 +344,11 @@ def fact_stage(db,vid):
 
 def _verify_budget_link(db,ident,row,rows):
     body=row["payload"]["body"]
+    if body.get("selected_skill")==OFFICE_PICTURE_CUSTODY and row["status"]=="RAW_RECOVERY_REVIEW_ONLY":
+        from src.application.services.office_picture_source_review import old_receipts
+        saved=old_receipts(db,ident);result=body["result"]
+        if not saved or saved[2]!=result.get("picture_manifest_receipt_id") or digest(saved[1])!=result.get("record_set_sha256") or saved[0]["counts"]!=result.get("counts"):raise ValueError("Linked Office picture source receipt differs")
+        return
     if body.get("selected_skill")==WORKBOOK_NATIVE_DEFINITIONS and row["status"]=="RAW_RECOVERY_REVIEW_ONLY":
         from src.application.services.workbook_definition_review import _old_receipts
         current=_old_receipts(db,ident);result=body["result"]
@@ -326,7 +375,7 @@ def _select(llm,entry,ident,request):
     # Strict token only. Coordinates, literal values, paths and operations
     # remain deterministic and cannot be supplied or changed by the model.
     schema={"type":"object","properties":{"skill":{"type":"string","enum":choices+["CLARIFY"]},"source":{"type":"string","enum":["S1","NONE"]}},"required":["skill","source"],"additionalProperties":False}
-    msg={"request":request,"eligible_source":{"name":Path(ident["source_path"]).name,"page":entry["page"],"gaps":entry["reasons"]},
+    msg={"request":request,"eligible_source":{"name":Path(ident["source_path"]).name,"page":None if entry.get("scope_label") else entry["page"],"scope_label":entry.get("scope_label"),"gaps":entry["reasons"]},
          "skill_choices":{k:SKILLS[k]["description"] for k in choices},"authority":"RAW_SOURCE_REVIEW_ONLY"}
     try:result=llm.chat_json(system="Select an eligible approved raw source recovery skill or CLARIFY/NONE. Do not generate data, coordinates, facts or commands.",user=json.dumps(msg,ensure_ascii=False),schema=schema,enforce_transport_schema=True,task_type="universal",temperature=0,max_tokens=80)
     except Exception:return None
@@ -345,7 +394,12 @@ def _recover(db,plan,archive,entry,llm,request,*,automatic=False):
         from src.engine.extractors.local_ocr import requested_languages
         try:
             # Source identity and operation are fixed by approved registry.
-            if selected==WORKBOOK_NATIVE_DEFINITIONS:
+            if selected==OFFICE_PICTURE_CUSTODY:
+                from src.application.services.office_picture_source_review import recover_custody
+                receipt,records,rid=recover_custody(db,ident,archive)
+                result={"status":"OFFICE_NATIVE_PICTURE_RECOVERY_REVIEW_ONLY","picture_manifest_receipt_id":rid,"record_set_sha256":digest(records),"counts":receipt["counts"],"source_status":receipt["status"],"can_govern_truth":False}
+                state="RAW_RECOVERY_REVIEW_ONLY"
+            elif selected==WORKBOOK_NATIVE_DEFINITIONS:
                 from src.application.services.workbook_definition_review import read_current
                 capture=read_current(db,ident["file_version_id"])
                 result={"status":"NATIVE_WORKBOOK_DEFINITION_RECOVERY_REVIEW_ONLY","native_definition_receipt_id":capture["reinspection_receipt_id"],
@@ -487,12 +541,12 @@ def query_recovery(db,vid,page,llm,request):
         record_intake_assessment(db,vid,False,query_scoped=True)
     latest=[r for r in _rows(db,plan["source"]) if r["kind"]=="ASSESSMENT"]
     if latest and latest[-1]["status"]=="SOURCE_CUSTODY_MISMATCH_HOLD":raise ValueError("Source custody mismatch; raw recovery held.")
-    if WORKBOOK_NATIVE_DEFINITIONS in entry["eligible_skills"] or PDF_NATIVE_BUDGET in entry["eligible_skills"]:
+    if OFFICE_PICTURE_CUSTODY in entry["eligible_skills"] or WORKBOOK_NATIVE_DEFINITIONS in entry["eligible_skills"] or PDF_NATIVE_BUDGET in entry["eligible_skills"]:
         rows=_rows(db,plan["source"]);done=_current_plan_dispositions(plan,rows).get(entry["page"])
         if done and done["status"]=="RAW_RECOVERY_REVIEW_ONLY":
             body=done["payload"]["body"];selected=body.get("selected_skill")
             _verify_budget_link(db,plan["source"],done,rows)
-            reusable=selected==WORKBOOK_NATIVE_DEFINITIONS
+            reusable=selected in (OFFICE_PICTURE_CUSTODY,WORKBOOK_NATIVE_DEFINITIONS)
             if selected==PDF_NATIVE_BUDGET:
                 from src.engine.extractors.pdfium_text_evidence import mode_evidence
                 raw=next(r for r in rows if r["receipt_id"]==body["result"]["raw_receipt_id"])
@@ -548,14 +602,16 @@ def queue_affected_native_rebuild(controller,vid):
 def prepare_legacy_workbook_recovery(db,manager,vid,doc_id):
     """Current original source-only requalification on ordinary project open."""
     ident,_,meta=_source(db,vid)
-    if ident["file_ext"] not in (".xlsx",".xlsm") or meta.get("workbook_native_definitions"):return {"handled":False}
-    plan,_=assess(db,vid);entries=plan["entries"];entry=entries[0]
-    rows=_rows(db,ident);prior=[r for r in rows if r["kind"]=="ASSESSMENT"];done=_current_plan_dispositions(plan,rows).get(0)
-    if not entry["eligible_skills"]:
-        record_intake_assessment(db,vid,False)
-        return {"handled":True,"pending":False,"queued":False}
+    if ident["file_ext"] not in (".xlsx",".xlsm",".docx",".pptx"):return {"handled":False}
+    legacy_workbook=ident["file_ext"] in (".xlsx",".xlsm") and not meta.get("workbook_native_definitions")
+    if not legacy_workbook and meta.get("office_picture_source"):return {"handled":False}
+    plan,_=assess(db,vid);entries=[e for e in plan["entries"] if e["eligible_skills"]]
+    rows=_rows(db,ident);done=_current_plan_dispositions(plan,rows)
+    if not entries:
+        if legacy_workbook:record_intake_assessment(db,vid,False)
+        return {"handled":legacy_workbook,"pending":False,"queued":False}
     ready=bool(getattr(manager,"is_model_ready",lambda:False)())
-    terminal=done and done["status"] not in (PENDING_NATIVE,"MODEL_UNAVAILABLE_HOLD")
+    terminal=all(e["page"] in done and done[e["page"]]["status"] not in (PENDING_NATIVE,"MODEL_UNAVAILABLE_HOLD") for e in entries)
     if terminal:
         # Whole exact packet may already have been recovered by normal chat.
         # Only stale dependent fact stage gets queued; no source reinspection.
@@ -631,14 +687,15 @@ def read_native_reinspection(db,vid,receipt_id):
 
 def read_current_coverage(db,vid):
     """Version-bound stored assessment for engineer review; not independent accuracy."""
-    ident,_,_=_source(db,vid)
+    ident,_,meta=_source(db,vid)
     prior=[r for r in _rows(db,ident) if r["kind"]=="ASSESSMENT"]
     if not prior:return {"status":"SOURCE_CAPABILITY_ASSESSMENT_NOT_RECORDED","can_govern_truth":False}
     contract=prior[-1]["payload"]["body"].get("capability_contract")
     if not contract:return {"status":"OLDER_ASSESSMENT_CAPABILITY_CONTRACT_NOT_RECORDED","can_govern_truth":False}
     if contract["source"]!=ident or contract["contract_sha256"]!=digest({k:v for k,v in contract.items() if k!="contract_sha256"}):
         raise ValueError("Stored capability contract identity differs.")
-    return {"status":prior[-1]["status"],"receipt_id":prior[-1]["receipt_id"],"capability_contract":contract,"can_govern_truth":False}
+    live,_=assess(db,vid)
+    return {"status":prior[-1]["status"],"receipt_id":prior[-1]["receipt_id"],"capability_contract":contract,"current_capability_contract":live["capability_contract"],"recovery_routing":live["recovery_routing"],"can_govern_truth":False}
 
 # Explicit optional review of image-source OCR, separate from base extraction
 # and from automatic recovery/fact disposition. Frozen product remains held.

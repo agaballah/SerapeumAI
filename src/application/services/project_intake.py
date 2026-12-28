@@ -394,7 +394,7 @@ class ProjectIntake:
             for path,digest,version in db.execute("""SELECT DISTINCT d.abs_path,d.file_hash,fv.file_version_id
                 FROM documents d JOIN file_versions fv ON fv.source_path=d.abs_path AND fv.sha256=d.file_hash
                 JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
-                WHERE d.project_id=? AND fv.file_ext IN ('.xlsx','.xlsm') AND
+                WHERE d.project_id=? AND fv.file_ext IN ('.xlsx','.xlsm','.docx','.pptx') AND
                   (SELECT status FROM extraction_runs WHERE file_version_id=fv.file_version_id ORDER BY rowid DESC LIMIT 1) IN ('SUCCESS','PARTIAL')""",(self.project_id,)):
                 if stopped() or str(Path(path)) in ongoing or inventory.get(str(Path(path)))!=digest:continue
                 from src.application.services.source_recovery import prepare_legacy_workbook_recovery
@@ -407,6 +407,7 @@ class ProjectIntake:
                         if decision.get("pending"):recovery_count+=1
                         else:fact_count+=1
                     continue
+                if Path(path).suffix.lower() not in (".xlsx",".xlsm"):continue
                 if version in pending or version in register_pending or version in register_accepted or (version in register_failed and not manual):continue
                 self.manager.submit(BuildFactsJob("register_backfill_"+uuid.uuid4().hex,self.project_id,"register",version,source_run_id=db.execute("SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version,)).fetchone()[0]))
                 register_pending.add(version);fact_count+=1

@@ -7,7 +7,22 @@ from src.infra.persistence.original_archive import sha256_file
 def read_pictures(db,version,run,archive,info):
     def hold(reason):return {"status":"HOLD","reason":reason,"records":[]}
     receipt=info.get("office_picture_source")
-    if archive is None or run.get("status") not in ("SUCCESS","PARTIAL") or not isinstance(receipt,dict):
+    if archive is None or run.get("status") not in ("SUCCESS","PARTIAL"):
+        return hold("SOURCE_PICTURE_RECEIPT_UNAVAILABLE")
+    if not isinstance(receipt,dict):
+        try:
+            from src.application.services.source_recovery import _source,assess,_rows,_current_plan_dispositions,_verify_budget_link,OFFICE_PICTURE_CUSTODY
+            ident,_,_=_source(db,version["file_version_id"])
+            saved=old_receipts(db,ident)
+            if saved:
+                m,records,rid=saved
+                plan,_=assess(db,version["file_version_id"],1);rows=_rows(db,ident)
+                done=_current_plan_dispositions(plan,rows).get(1)
+                # Interrupted packet write is not approved completed recovery.
+                if not done or done["status"]!="RAW_RECOVERY_REVIEW_ONLY" or done["payload"]["body"].get("selected_skill")!=OFFICE_PICTURE_CUSTODY:return hold("SOURCE_PICTURE_RECOVERY_DISPOSITION_PENDING")
+                _verify_budget_link(db,ident,done,rows)
+                return {"status":m["status"],"records":records,"held_parts":m["held_parts"],"source_recovery_receipt_id":rid,"can_govern_truth":False}
+        except (ValueError,KeyError,TypeError,OSError):return hold("SOURCE_PICTURE_RECOVERY_REFUSED")
         return hold("SOURCE_PICTURE_RECEIPT_UNAVAILABLE")
     if receipt.get("source_sha256")!=version.get("sha256"):return hold("SOURCE_PICTURE_IDENTITY_MISMATCH")
     try:
@@ -52,3 +67,47 @@ def selected_picture_bytes(db,project_id,project_root,inventory,source_path,sour
     if hashlib.sha256(b).hexdigest()!=evidence["sha256"]:raise ValueError("Selected picture digest mismatch")
     # Raw binary source only. A future review worker must decode/render under its own limits.
     return {"picture":pick,"media":evidence,"bytes":b,"source_sha256":source_sha,"can_govern_truth":False}
+
+# Separate immutable recovery packets, never replacements for primary records.
+PACKET="OFFICE_RAW_PICTURE_PACKET"
+MANIFEST="OFFICE_RAW_PICTURE_MANIFEST"
+def old_receipts(db,ident):
+    from src.application.services.source_recovery import _rows,digest
+    from src.engine.extractors.office_picture_source import validate_capture
+    rows=_rows(db,ident);manifests=[r for r in rows if r["status"]==MANIFEST]
+    if not manifests:return None
+    if len(manifests)!=1:raise ValueError("Ambiguous Office picture manifest")
+    m=manifests[0];body=m["payload"]["body"];ids=body["packet_ids"]
+    if not isinstance(ids,list) or len(ids)>16 or len(ids)!=len(set(ids)):raise ValueError("Invalid picture packet sequence")
+    byid={r["receipt_id"]:r for r in rows if r["status"]==PACKET};records=[]
+    for i,rid in enumerate(ids):
+        r=byid.get(rid)
+        if not r or r["payload"]["body"].get("index")!=i:raise ValueError("Missing Office picture packet")
+        records.extend(r["payload"]["body"]["records"])
+    if digest(records)!=body["record_set_sha256"]:raise ValueError("Office picture packet digest mismatch")
+    validate_capture(body["receipt"],records,ident["source_sha256"])
+    return body["receipt"],records,m["receipt_id"]
+
+def recover_custody(db,ident,archive):
+    from src.application.services.source_recovery import _append,digest,MAX_NATIVE_AUTO_BYTES
+    from src.engine.extractors.pdfium_vector_evidence import canonical
+    from src.infra.services.document_reader_process import execute_document_review
+    existing=old_receipts(db,ident)
+    if existing:return existing
+    payload,*_=execute_document_review(archive,ident["source_sha256"],{"kind":"office_picture_custody"},suffix=ident["file_ext"],timeout=60)
+    receipt,records=payload["receipt"],payload["records"]
+    plan={"source":ident,"assessment_sha256":digest([ident,MANIFEST])}
+    batches=[];batch=[];size=0
+    for r in records:
+        n=len(canonical(r).encode())+1
+        if batch and size+n>2*1024*1024:batches.append(batch);batch=[];size=0
+        batch.append(r);size+=n
+    if batch:batches.append(batch)
+    if len(batches)>16:raise ValueError("Office picture packet budget")
+    h=digest(records);ids=[]
+    for i,b in enumerate(batches):
+        ids.append(_append(db,plan,"DISPOSITION",PACKET,1,{"index":i,"records":b},digest([ident,PACKET,i,h]),native_budget_limit=MAX_NATIVE_AUTO_BYTES))
+    rid=_append(db,plan,"DISPOSITION",MANIFEST,1,{"receipt":receipt,"packet_ids":ids,"record_set_sha256":h},digest([ident,MANIFEST,h]),native_budget_limit=MAX_NATIVE_AUTO_BYTES)
+    saved=old_receipts(db,ident)
+    if saved!=(receipt,records,rid):raise ValueError("Office picture immutable receipt differs")
+    return saved

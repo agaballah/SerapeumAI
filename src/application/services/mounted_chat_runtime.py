@@ -417,7 +417,7 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
             if project and db:try_record_event(db,project,"chat",result.get("mode","refused"),request_id=request_id,value=time.monotonic()-started,unit="seconds")
             return {**result,"trial_request_id":request_id}
         if selected_paths:
-            from src.application.services.selected_source_workflow import select,RELATED,SHEET,RECOVERED_SHEET,NATIVE_REINSPECTION,SHX_SOURCE,RASTER_REVIEW,EMBEDDED_RASTER_REVIEW,RENDER_COMMAND_REVIEW,WORKBOOK_DEFINITION_REVIEW,DISTRIBUTION,SPACE_TAKEOFF,MATERIAL_ASSIGNMENT,XER_INVENTORY
+            from src.application.services.selected_source_workflow import select,RELATED,SHEET,RECOVERED_SHEET,NATIVE_REINSPECTION,SHX_SOURCE,RASTER_REVIEW,EMBEDDED_RASTER_REVIEW,RENDER_COMMAND_REVIEW,WORKBOOK_DEFINITION_REVIEW,PICTURE_CUSTODY_REVIEW,DISTRIBUTION,SPACE_TAKEOFF,MATERIAL_ASSIGNMENT,XER_INVENTORY
             from src.application.services.task_interpretation import interpretation_context
             from src.application.services.engineering_request import engineering_control,EngineeringWorkCancelled
             receipt=select(db,getattr(controller,"global_db",None),project,getattr(controller,"project_root",None),query,selected_paths,getattr(getattr(controller,"orchestrator",None),"llm",None))
@@ -447,6 +447,14 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
                         elif receipt.get("scenario_id")==DISTRIBUTION:
                             from src.application.services.ifc_distribution_review import run
                             result=run(db,getattr(controller,"global_db",None),project,receipt["canonical_request"],receipt["selection"]["file_version_id"])
+                        elif receipt.get("scenario_id")==PICTURE_CUSTODY_REVIEW:
+                            from src.application.services.source_recovery import _source,queue_affected_native_rebuild
+                            from src.application.services.office_picture_source_review import read_pictures
+                            selection=receipt["selection"];vid=selection["file_version_id"]
+                            ident,archive,meta=_source(db,vid)
+                            v=read_pictures(db,{"file_version_id":vid,"sha256":ident["source_sha256"]},{"status":ident["extraction_status"],"run_id":ident["extraction_run_id"]},archive,meta)
+                            queued=bool(selection.get("new_receipt") and queue_affected_native_rebuild(controller,vid))
+                            result={"answer":f"Native embedded picture custody: {v['status']}; {sum(x['kind']=='PICTURE' for x in v['records'])} occurrences and {sum(x['kind']=='MEDIA' for x in v['records'])} archived media identities. Visual content and engineering meaning remain unverified.","mode":"refused" if v["status"]=="HOLD" else "answered","supporting_only":True,"citations":[{"source_path":ident["source_path"],"file_version_id":vid,"location":"Native Office embedded picture custody"}],"office_picture_custody":v,"can_govern_truth":False,"affected_native_fact_rebuild_queued":queued}
                         elif receipt.get("scenario_id")==WORKBOOK_DEFINITION_REVIEW:
                             from src.application.services.workbook_definition_review import view
                             selection=receipt["selection"]

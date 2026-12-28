@@ -273,7 +273,7 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=None,re
     """
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
-    is_operation=route in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation")
+    is_operation=route in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation","office_picture_operation")
     if is_operation:
         if source_suffix not in ROUTES[route]:raise ValueError("Unsupported operation source format")
     elif not should_use_worker(route,source) or source_suffix is not None:raise ValueError("Reader route is not in the worker allowlist")
@@ -504,6 +504,10 @@ def _validate_review_operation(work,req,result):
             if not isinstance(row,dict) or row.get("story_index")!=i or row.get("can_govern_project_fact") is not False or row.get("physical_page_assignment")!="NOT_INFERRED":
                 raise ValueError("Invalid legacy DOC header story identity")
         validate_main_story_receipt(payload)
+    if op["kind"]=="office_picture_custody":
+        from src.engine.extractors.office_picture_source import validate_capture
+        if pixels is not None or path.exists() or set(payload)!={"receipt","records","can_govern_truth"} or payload["can_govern_truth"] is not False:raise ValueError("Invalid native Office picture payload")
+        validate_capture(payload["receipt"],payload["records"],req["context"]["source_sha256"])
     if op["kind"]=="workbook_native_definition_inventory":
         from src.engine.extractors.workbook_native_definitions import validate
         if pixels is not None or path.exists() or set(payload)!={"receipt","records","can_govern_truth"} or payload["can_govern_truth"] is not False:raise ValueError("Invalid native workbook definition review payload")
@@ -571,7 +575,7 @@ _REVIEW_CACHE_COUNT=32
 
 def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=60):
     """Only fixed operation arguments travel to the child; no DB or live path."""
-    route="pdf_operation" if suffix==".pdf" else "workbook_operation" if suffix==".xlsx" else "cad_operation" if suffix==".dxf" else "doc_operation" if suffix==".doc" else "ifc_material_operation" if suffix==".ifc" else "raster_operation"
+    route="office_picture_operation" if operation["kind"]=="office_picture_custody" and suffix in (".docx",".pptx",".xlsx",".xlsm") else "pdf_operation" if suffix==".pdf" else "workbook_operation" if suffix==".xlsx" else "cad_operation" if suffix==".dxf" else "doc_operation" if suffix==".doc" else "ifc_material_operation" if suffix==".ifc" else "raster_operation"
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
     key=(str(Path(source).resolve()),source_sha,encode(operation)) if operation["kind"] in ("pdf_scale","pdf_measurement_frame","pdf_vector_manifest","pdf_source_manifests","pdf_written","pdf_words","pdf_reference_text","pdf_native_text_set","workbook_preflight","workbook_sheets","workbook_rows","workbook_cells","cad_inventory","cad_rectangle","cad_layer","cad_note","doc_fields","ifc_component_types") else None

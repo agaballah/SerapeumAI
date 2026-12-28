@@ -148,3 +148,34 @@ def append_picture_source(result,path,context):
     start=max((r["data"]["ordinal"] for r in result.records if r["type"]=="native_reader_record"),default=-1)+1
     result.records.extend({"type":"native_reader_record","data":{"run_id":context["run_id"],"ordinal":start+i,
         "native_or_derivative_id":r["id"],"record_type":RECORD_TYPE,"raw":r,"derivative_sha256":context["source_sha256"]}} for i,r in enumerate(records))
+
+
+def validate_capture(receipt,records,source_sha):
+    """Validate bounded protected packet, not interpreted image content."""
+    import re
+    from collections import Counter
+    def safe(part):return isinstance(part,str) and 0<len(part)<=4096 and not part.startswith("/") and all(x not in ("",".","..") for x in part.split("/")) and not any(c in part for c in ("\\",":","\x00"))
+    def is_sha(v):return isinstance(v,str) and re.fullmatch("[0-9a-f]{64}",v) is not None
+    if not isinstance(receipt,dict) or receipt.get("schema")!=SCHEMA or receipt.get("source_sha256")!=source_sha or receipt.get("status") not in ("HOLD_PARTIAL","NATIVE_PICTURE_CUSTODY_RETAINED","NO_PICTURE_MEDIA"):
+        raise ValueError("Native picture source identity invalid")
+    if not isinstance(records,list) or len(records)>MAX_RECORDS or len(json.dumps(records,ensure_ascii=False).encode())>MAX_OUTPUT+MAX_RECORDS*2:raise ValueError("Native picture packet exceeds budget")
+    holds=receipt.get("held_parts");hc=receipt.get("hold_count")
+    if type(hc) is not int or hc<0 or not isinstance(holds,list) or len(holds)!=min(hc,MAX_RECORDS) or any(not isinstance(h,dict) or not isinstance(h.get("reason"),str) for h in holds):raise ValueError("Native picture hold count invalid")
+    if (hc>0)!=(receipt["status"]=="HOLD_PARTIAL"):raise ValueError("Native picture disposition invalid")
+    ids=set();media={};counts=Counter()
+    for row in records:
+        if not isinstance(row,dict) or row.get("schema")!=SCHEMA or row.get("source_sha256")!=source_sha or row.get("can_govern_truth") is not False or not isinstance(row.get("id"),str) or row["id"] in ids or len(json.dumps(row,ensure_ascii=False).encode())>MAX_RECORD_BYTES:raise ValueError("Native picture record invalid")
+        ids.add(row["id"]);kind=row.get("kind");counts[kind]+=1
+        if kind=="MEDIA":
+            part=row.get("part")
+            if not safe(part) or row["id"]!="media:"+part or part in media or type(row.get("size")) is not int or row["size"]<0 or not is_sha(row.get("sha256")) or not str(row.get("content_type")).startswith("image/") or row.get("representation")!="ARCHIVED_BYTES_ONLY":raise ValueError("Native medium identity invalid")
+            media[part]=row
+        elif kind=="PICTURE":
+            if not safe(row.get("part")) or not is_sha(row.get("part_sha256")) or not isinstance(row.get("path"),list) or any(type(i) is not int or i<0 for i in row["path"]) or not isinstance(row.get("rid"),str) or row.get("status") not in ("ARCHIVED_LITERAL_REFERENCE","HOLD_UNRESOLVED_OR_LINKED_REFERENCE","HOLD_ALTERNATE_BRANCH_SELECTION"):raise ValueError("Native picture occurrence invalid")
+        elif kind!="UNMAPPED_RELATIONSHIP" or row.get("status")!="HOLD_NO_DRAWINGML_BLIP":raise ValueError("Unknown native picture record")
+    if receipt.get("counts")!={k:counts[k] for k in ("MEDIA","PICTURE","UNMAPPED_RELATIONSHIP")} or type(receipt.get("declared_media")) is not int or receipt["declared_media"]<len(media) or type(receipt.get("media_bytes_hashed")) is not int or not sum(x["size"] for x in media.values())<=receipt["media_bytes_hashed"]<=MAX_MEDIA:raise ValueError("Native picture inventory mismatch")
+    for row in records:
+        if row["kind"]=="PICTURE" and row["status"]=="ARCHIVED_LITERAL_REFERENCE":
+            rel=row.get("relationship")
+            if row.get("media_part") not in media or not isinstance(rel,dict) or rel.get("resolved_part")!=row["media_part"] or rel.get("owner_part")!=row["part"] or (rel.get("attributes") or {}).get("Id")!=row["rid"]:raise ValueError("Native picture relationship mismatch")
+    return receipt
