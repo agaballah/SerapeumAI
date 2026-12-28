@@ -99,7 +99,99 @@ def run_sidecar(target, version, fixture, out):
     assert result["metadata"]["ifc_reader_version"] == version, result["metadata"]
     return result["records"]
 
-def verify(records, expected):
+# Frozen independent whole-source scope for this exact publisher original.
+# 2,540 historical projection rows remain mandatory; the explicit STEP graph
+# was added by later accepted source development and is not a regression.
+LEGACY_TYPES = {"ifc_element_metadata": 2430, "ifc_connection": 82,
+                "ifc_entity_count": 21, "ifc_spatial": 6, "ifc_project": 1}
+DUPLEX_GRAPH = {"chunks": 152, "entities": 38898, "references": 62059,
+                "attributes": 92757}
+DUPLEX_TOTAL = sum(LEGACY_TYPES.values()) + DUPLEX_GRAPH["chunks"]
+
+
+def _typed_refs(value):
+    if isinstance(value, list):
+        for child in value:
+            yield from _typed_refs(child)
+    elif isinstance(value, dict):
+        if set(value) == {"step_ref"}:
+            yield value["step_ref"]
+        else:
+            for child in value.values():
+                yield from _typed_refs(child)
+
+
+def graph_oracle(source):
+    """Independent one-line lexical oracle for this exact publisher original.
+
+    No production STEP scanner, graph builder, geometry or IFC package.
+    All literal entity IDs, type names, source byte spans, statement bytes,
+    ordered references and authored top-level argument counts are enumerated.
+    Quoted strings, binary literals and comments cannot produce references.
+    """
+    assert hashlib.sha256(source).hexdigest() == FIXTURE_SHA
+    pattern = rb"(?m)^[ \t]*(#(\d+)\s*=\s*([A-Z0-9_]+)\([^\r\n]*\);)[ \t]*\r?$"
+    seen = set()
+    result = []
+    for m in re.finditer(pattern, source):
+        ident = int(m.group(2))
+        assert ident not in seen
+        seen.add(ident)
+        raw = m.group(1)
+        args = raw[raw.find(b"(")+1:-2]
+        clean = re.sub(rb"'(?:''|[^'])*'|\"[^\"]*\"|/\*.*?\*/", b"X", args)
+        refs = [int(n) for n in re.findall(rb"#(\d+)", clean)]
+        depth = 0
+        count = 1 if clean.strip() else 0
+        for c in clean:
+            if c == 40:
+                depth += 1
+            elif c == 41:
+                depth -= 1
+                assert depth >= 0
+            elif c == 44 and depth == 0:
+                count += 1
+        assert depth == 0
+        result.append((ident, m.group(3).decode().casefold(), m.start(1),
+                       m.end(1), raw.decode("utf-8"), refs, count))
+    assert len(result) == DUPLEX_GRAPH["entities"]
+    assert sum(len(r[5]) for r in result) == DUPLEX_GRAPH["references"]
+    assert sum(r[6] for r in result) == DUPLEX_GRAPH["attributes"]
+    return result
+
+
+def verify_graph(records, source):
+    oracle = graph_oracle(source)
+    chunks = [r for r in records if r["type"] == "ifc_source_graph_chunk"]
+    assert len(chunks) == DUPLEX_GRAPH["chunks"]
+    index = 0
+    for i, row in enumerate(chunks):
+        data = row["data"]
+        raw = data["raw"]
+        encoded = json.dumps(raw, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                             allow_nan=False).encode("utf-8")
+        assert len(encoded) <= 1024 * 1024
+        assert hashlib.sha256(encoded).hexdigest() == data["chunk_sha256"]
+        assert raw["schema"] == "ifc-authored-step-graph/v1"
+        assert raw["source_sha256"] == FIXTURE_SHA
+        assert raw["chunk"] == i and raw["use"] == "LITERAL_SOURCE_REVIEW_ONLY"
+        assert row["provenance"] == {"entity": "IFC_STEP_SOURCE_GRAPH"}
+        for node in raw["records"]:
+            assert index < len(oracle)
+            fields = (node["step_id"], node["entity_type"].casefold(), node["byte_start"],
+                      node["byte_end"], node["statement"], node["references"],
+                      len(node["attributes"]))
+            assert fields == oracle[index], (index, node["step_id"])
+            assert node["encoding"] == "utf-8"
+            assert list(_typed_refs(node["attributes"])) == node["references"]
+            names = [a["name"] for a in node["attributes"]]
+            assert all(isinstance(n, str) and n for n in names) and len(names) == len(set(names))
+            index += 1
+    assert index == len(oracle)
+    return dict(DUPLEX_GRAPH)
+
+
+def verify(records, expected, source):
     seen = {}
     for row in records:
         if row["type"] != "ifc_element_metadata":
@@ -111,7 +203,9 @@ def verify(records, expected):
         pair = d["EntityType"].upper(), d["SpatialContainerId"]
         assert seen.setdefault(key, pair) == pair
     assert seen == expected
-    assert len(records) == 2540
+    assert Counter(r["type"] for r in records if r["type"] != "ifc_source_graph_chunk") == LEGACY_TYPES
+    assert len(records) == DUPLEX_TOTAL
+    return verify_graph(records, source)
 
 def main():
     parser = argparse.ArgumentParser()
@@ -129,16 +223,17 @@ def main():
         candidate = provision(work, "0.9.0.post1")
         report["removed_dlls"] = remove_candidate_plugins(candidate, work / "held-plugins")
         records = []
+        graph = []
         for target, version in ((baseline, "0.8.5"), (candidate, "0.9.0.post1")):
             data = run_sidecar(target, version, fixture, work / f"{version}.json")
-            verify(data, expected)
+            graph.append(verify(data, expected, fixture.read_bytes()))
             records.append(Counter(json.dumps(row, sort_keys=True, ensure_ascii=False) for row in data))
         assert records[0] == records[1], {
             "baseline_only": sum((records[0] - records[1]).values()),
             "candidate_only": sum((records[1] - records[0]).values()),
         }
         assert digest(fixture) == FIXTURE_SHA
-        report.update(status="passed", records=2540, exact_ids=94, storeys=4,
+        report.update(status="passed", records=DUPLEX_TOTAL, legacy_records=sum(LEGACY_TYPES.values()), graph=graph, exact_ids=94, storeys=4,
                       fixture_sha256=FIXTURE_SHA, wheel_sha256={k: v[1] for k,v in WHEELS.items()})
         print(json.dumps(report, indent=2))
     except Exception as exc:

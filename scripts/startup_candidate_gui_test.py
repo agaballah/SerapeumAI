@@ -20,6 +20,9 @@ from pywinauto.mouse import click
 from rapidocr_onnxruntime import RapidOCR
 import numpy as np
 
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from scripts.delivery_gui_source_contract import verify_written_scope,verify_schedule_source_candidates,expected_fixed_jobs,verify_fixed_job_population
+
 root = Path(sys.argv[1]).resolve()
 evidence = Path(sys.argv[2]).resolve()
 evidence.mkdir(parents=True, exist_ok=True)
@@ -671,7 +674,10 @@ def inspect_synced(db):
             version=conn.execute("SELECT archive_relpath FROM file_versions WHERE sha256=?", (digest,)).fetchone()
             assert version and hashlib.sha256((db.parent/version[0]).read_bytes()).hexdigest()==digest
             status=conn.execute("SELECT status,diagnostics_json FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(digest,)).fetchone()
-            assert status and status[0]==("PARTIAL" if extension==".png" and not (rich_office_ocr or installed_png_ocr) else "SUCCESS"),status
+            expected_status="PARTIAL" if extension==".pptx" or (extension==".png" and not (rich_office_ocr or installed_png_ocr)) else "SUCCESS"
+            assert status and status[0]==expected_status,status
+            if extension==".pptx":
+                assert any("layout inheritance" in x for x in json.loads(status[1])["coverage_holds"])
             if extension==".png" and not (rich_office_ocr or installed_png_ocr):
                 assert json.loads(status[1])["ocr_holds"]
             if extension==".png" and installed_png_ocr and not rich_office_ocr:
@@ -741,10 +747,7 @@ def inspect_synced(db):
                   ON b.doc_id=doc_blocks_fts.doc_id AND b.block_id=doc_blocks_fts.block_id
                   WHERE doc_blocks_fts MATCH 'generator'""").fetchall()
         assert len(hits)>=1 and any('45 square meters' in x[0] for x in hits)
-        facts=conn.execute("""SELECT f.value_json, i.location_json FROM facts f JOIN fact_inputs i
-                ON i.fact_id=f.fact_id WHERE f.fact_type='document.area_approx'
-                AND i.file_version_id=?""",(pdf_digest,)).fetchall()
-        assert len(facts)==1 and json.loads(facts[0][0])['area']==45.0,facts
+        verify_written_scope(conn,pdf_digest,json.loads(pages[0][1])["pdf_page_backend"])
         assert hashlib.sha256(pdf_source.read_bytes()).hexdigest()==pdf_digest
         return len(jobs)
 
@@ -976,8 +979,8 @@ def inspect_schedule_gui_db(db):
             relations=[json.loads(r[2]) for r in all_rows if r[0]=="relation"]
             assert len(tasks)==16 and len(relations)==8
             assert conn.execute("SELECT COUNT(*) FROM p6_activities").fetchone()[0]==0
-            assert conn.execute("SELECT COUNT(*) FROM fact_inputs WHERE file_version_id=?",(row[0],)).fetchone()[0]==0
-            receipts[name]={"source":expected,"derivative":info.get("derivative_sha256"),"count":len(all_rows),"version":row[0],
+            candidate_count=verify_schedule_source_candidates(conn,row[0],info["source_kind"],all_rows)
+            receipts[name]={"source":expected,"derivative":info.get("derivative_sha256"),"count":len(all_rows),"candidate_count":candidate_count,"version":row[0],
                 "record_sha":hashlib.sha256(json.dumps(all_rows).encode()).hexdigest()}
     return receipts
 
@@ -2668,10 +2671,18 @@ else:
             # A mixed PDF adds ingest/extract/link/document-build/deferred-analysis.
             # Keep the fixed baseline to reject duplicate jobs and retain the same
             # exact archive/OCR assertions before and after independent restoration.
-            expected_jobs = (27 + (len(native_names) * 3 if native_fixtures else 0)
-                             + (len(schedule_names) * 3 if schedule_fixtures else 0)
-                             + (5 if rich_mixed_pdf else 0))
+            expected_jobs=expected_fixed_jobs(len(native_names) if native_fixtures else 0,
+                                               [Path(x).suffix for x in schedule_names] if schedule_fixtures else [],
+                                               rich_mixed_pdf)
             assert before_jobs == expected_jobs, (before_jobs, expected_jobs)
+            expected_sources=["fixture.txt","Technical-Scope.pdf","fixture.docx","fixture.pptx","fixture.xlsx","fixture.png","automatic.txt","automatic.txt"]
+            if native_fixtures:expected_sources.extend(native_names)
+            if schedule_fixtures:expected_sources.extend(schedule_names)
+            if rich_mixed_pdf:expected_sources.append("Native-and-raster.pdf")
+            with closing(sqlite3.connect(first.as_uri()+"?mode=ro",uri=True)) as conn:
+                assert verify_fixed_job_population(conn,expected_sources)==expected_jobs
+            with closing(sqlite3.connect(saved.as_uri()+"?mode=ro",uri=True)) as conn:
+                assert verify_fixed_job_population(conn,expected_sources)==expected_jobs
             if rich_mixed_pdf:
                 assert inspect_synced(saved) == expected_jobs
         # Windows can briefly retain handles after process exit. Every SQLite

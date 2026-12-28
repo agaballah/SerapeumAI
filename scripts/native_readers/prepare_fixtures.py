@@ -7,6 +7,9 @@ from probe import CAD_COMMIT,CAD_HASHES,RVT_COMMIT,RVT_HASH,IFC_HASH,download
 
 kind=sys.argv[1]
 root=Path(sys.argv[2])
+if kind not in {"dwg","rvt"} or sys.argv[3:] not in ([],["--delivery-minimum"]):
+    raise ValueError("Unsupported native fixture scope")
+delivery_minimum="--delivery-minimum" in sys.argv[3:]
 root.mkdir(parents=True,exist_ok=True)
 if kind=="dwg":
     for name,digest in CAD_HASHES.items():
@@ -36,4 +39,5 @@ if kind=="dwg":
 else:
     download(base+quote("Revit/Families/Columns/Column_Sqaure.rfa",safe="/"),root/"Column_Sqaure.rfa","0660610efb4b6c8dd8717be4c4c1b6f74f044643c7d427590e6c122a02720bf9")
     download(base+quote("Revit/Families/Doors/I_Single-Flush.rfa",safe="/"),root/"I_Single-Flush.rfa","66ae731f85416ba0544038d9e442aaf399ff99ae8e1f4388be980b6636549d1f")
-    download(base+"Revit/Revit_IFC5_Einhoven.rvt",root/"Revit_IFC5_Einhoven.rvt","d3a0c6d37d3f47a1726bc5aa7fe3880ed3c13bbe819b5e64680f6710b15aa948")
+    if not delivery_minimum:
+        download(base+"Revit/Revit_IFC5_Einhoven.rvt",root/"Revit_IFC5_Einhoven.rvt","d3a0c6d37d3f47a1726bc5aa7fe3880ed3c13bbe819b5e64680f6710b15aa948")

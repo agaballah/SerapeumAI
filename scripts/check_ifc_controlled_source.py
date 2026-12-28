@@ -7,8 +7,12 @@ from pathlib import Path
 import subprocess
 import sys
 
-from check_ifc_sidecar_candidate import download, FIXTURE, FIXTURE_SHA, gold, run_sidecar, verify
-from check_ifc_full_schema_candidate import SCHEMAS, STEP, SOURCE_BLOB
+try:
+    from .check_ifc_sidecar_candidate import download, FIXTURE, FIXTURE_SHA, gold, run_sidecar, verify, DUPLEX_TOTAL, LEGACY_TYPES
+    from .check_ifc_full_schema_candidate import SCHEMAS, STEP, SOURCE_BLOB
+except ImportError:
+    from check_ifc_sidecar_candidate import download, FIXTURE, FIXTURE_SHA, gold, run_sidecar, verify, DUPLEX_TOTAL, LEGACY_TYPES
+    from check_ifc_full_schema_candidate import SCHEMAS, STEP, SOURCE_BLOB
 
 def verify_literal_evidence(records, source):
     # Independent single-line publisher-file oracle, rather than calling
@@ -78,13 +82,15 @@ print(json.dumps({'version':ifcopenshell.version,'schemas':schemas,'publisher_ex
     report=json.loads(result.strip().splitlines()[-1])
     actual=[]
     literal_evidence=[]
+    graph=[]
     for target,version,label in ((baseline,"0.8.5","baseline"),(candidate,report["version"],"source-build")):
         records=run_sidecar(target,version,fixture,work/f"{label}.json")
-        verify(records,oracle)
+        graph.append(verify(records,oracle,fixture.read_bytes()))
         literal_evidence.append(verify_literal_evidence(records,fixture.read_bytes()))
         actual.append(Counter(json.dumps(x,sort_keys=True,ensure_ascii=False) for x in records))
     assert actual[0]==actual[1],{"baseline_only":sum((actual[0]-actual[1]).values()),"source_only":sum((actual[1]-actual[0]).values())}
-    report.update(status="PASS",records=2540,independent_ids=94,literal_evidence_matches=literal_evidence,scope="source-built raw IFC parity only; not product installation or legal clearance",fixture_sha256=FIXTURE_SHA)
+    assert literal_evidence == [396,396], literal_evidence
+    report.update(status="PASS",records=DUPLEX_TOTAL,legacy_records=sum(LEGACY_TYPES.values()),source_graph=graph,independent_ids=94,literal_evidence_matches=literal_evidence,scope="source-built raw IFC parity only; not product installation or legal clearance",fixture_sha256=FIXTURE_SHA)
     (work/"report.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report))
 if __name__=="__main__":

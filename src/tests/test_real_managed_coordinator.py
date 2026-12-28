@@ -28,12 +28,36 @@ def test_real_selected_managed_cpu_runtime(tmp_path,monkeypatch):
     monkeypatch.setattr(managed,"_SESSION",holder)
     before=psutil.virtual_memory().available/1024**3
     print("Selected profile pre-start available GiB",round(before,2),flush=True)
+    # Source-host validation uses the release PDFium and exact staged OCR
+    # runtime, but does not change the packaged worker's AppContainer policy.
+    # A source-only subprocess PATH addition is confined to this witness and
+    # admitted only after every actual pinned OCR native/language byte matches.
+    from src.infra.services.document_reader_runtime import OCR_PINS
+    from src.infra.services import document_reader_process as reader_process
+    staged_ocr=os.environ.get("SERAPEUM_SELECTED_OCR_ROOT")
+    if required_live:assert staged_ocr, "Strict live engineering witness requires the exact staged OCR runtime."
+    ocr_root=Path(staged_ocr).resolve() if staged_ocr else None
+    if ocr_root:
+        for relative,digest in OCR_PINS.items():
+            member=ocr_root/relative
+            assert member.is_file() and not member.is_symlink() and member.resolve().is_relative_to(ocr_root)
+            assert managed._sha(member)==digest, relative
+        monkeypatch.setenv("TESSDATA_PREFIX",str(ocr_root/"tessdata"))
+    original_reader_env=reader_process.reader_environment
+    def exact_source_reader_env(executable,workspace):
+        env=original_reader_env(executable,workspace)
+        if ocr_root:
+            env["PATH"]=str(ocr_root)+os.pathsep+env["PATH"]
+        return env
     original=socket.socket.connect
     def local_only(sock,addr):
         assert addr[0]=="127.0.0.1", "Outbound connection forbidden"
         return original(sock,addr)
     try:
-        with patch.object(socket.socket,"connect",local_only):
+        with patch.object(socket.socket,"connect",local_only), \
+             patch.object(reader_process,"reader_environment",side_effect=exact_source_reader_env), \
+             patch("src.infra.config.pdf_backend.application_pdf_backend",return_value="pdfium"), \
+             patch("src.infra.persistence.global_db_initializer.global_db_path",return_value=str(tmp_path/"global.sqlite3")):
             holder.start(timeout=120)
             if not holder.ready and "Not enough available RAM" in holder.reason:
                 assert not holder.process and not holder.token
@@ -100,7 +124,7 @@ def _real_recovery(tmp_path,source_path,LLMService,run_mounted_chat_query):
             end=time.monotonic()+120
             while time.monotonic()<end:
                 jobs=[tuple(r) for r in db.execute("SELECT type_name,status,error_text FROM job_queue")]
-                if len(jobs)>=4 and not any(r[1] in ("PENDING","RUNNING") for r in jobs):break
+                if len(jobs)>=3 and db.execute("SELECT COUNT(*) FROM extraction_runs WHERE status IN ('SUCCESS','PARTIAL')").fetchone()[0]==1 and not any(r[1] in ("PENDING","RUNNING") for r in jobs):break
                 time.sleep(.2)
             else:pytest.fail("Actual protected legacy source intake did not finish")
             assert not any(r[1]=="FAILED" for r in jobs),jobs

@@ -13,6 +13,10 @@ SCHEMAS={"IFC2X3","IFC4","IFC4X1","IFC4X2","IFC4X3_TC1","IFC4X3_ADD1","IFC4X3","
 REVISION="e1c61d7328bcc5b98282c68d2b0492b5fa415ac1"
 FIXTURE_SHA="b347a2c8aa8fff6db896a4417a9c50c22ac0ccd7c5cfc22b99b8d29336c606ed"
 FAMILIES={"ifc","boost","eigen","zstd","mvd","simple_spf"}
+try:
+    from .check_ifc_sidecar_candidate import DUPLEX_TOTAL, DUPLEX_GRAPH
+except ImportError:
+    from check_ifc_sidecar_candidate import DUPLEX_TOTAL, DUPLEX_GRAPH
 
 
 def sha(path):
@@ -40,7 +44,8 @@ def checked_files(root):
 
 def verify_parity(parity):
     proof=json.loads(parity.read_text(encoding="utf-8-sig"))
-    if (proof.get("status")!="PASS" or proof.get("records")!=2540 or proof.get("independent_ids")!=94
+    if (proof.get("status")!="PASS" or proof.get("records")!=DUPLEX_TOTAL or proof.get("legacy_records")!=2540
+        or proof.get("source_graph")!=[DUPLEX_GRAPH,DUPLEX_GRAPH] or proof.get("literal_evidence_matches")!=[396,396] or proof.get("independent_ids")!=94
         or proof.get("publisher_example")!="PASS" or proof.get("fixture_sha256")!=FIXTURE_SHA
         or set(proof.get("schemas",{}))!=SCHEMAS or any(v!=[1.0,2.0,3.0] for v in proof["schemas"].values())
         or not isinstance(proof.get("version"),str) or not proof["version"]):

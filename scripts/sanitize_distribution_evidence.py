@@ -9,6 +9,10 @@ from pathlib import Path, PurePosixPath
 MAX_BYTES=25*1024*1024
 SUFFIXES={".json",".txt",".png",".csv",".md",".log",".yml",".yaml",".rst",".html",".xml"}
 NAMES=("license","licence","copying","notice","copyright","authors","readme")
+# Complete source graph packets retain literal original STEP statements. The
+# distribution artifact may contain independent summary/receipt only, never
+# the whole authored source corpus or raw reader output.
+RAW_SOURCE_OUTPUTS={"installed-ifc-raw.json","source-build.json","baseline.json"}
 
 def safe_name(name):
     p=PurePosixPath(name)
@@ -18,7 +22,7 @@ def safe_name(name):
 
 def eligible(path,size):
     n=path.name.casefold()
-    return not any(part.startswith(".") for part in path.parts) and size<=MAX_BYTES and (path.suffix.casefold() in SUFFIXES or n.startswith(NAMES)) and not any(
+    return n not in RAW_SOURCE_OUTPUTS and not any(part.startswith(".") for part in path.parts) and size<=MAX_BYTES and (path.suffix.casefold() in SUFFIXES or n.startswith(NAMES)) and not any(
         n.endswith(ext) for ext in (".exe",".dll",".pyd",".gguf",".zip",".whl",".7z",".tar",".gz",".zst",".crate")
     )
 

@@ -1,7 +1,7 @@
 """Compare actual mounted/restored family metadata to independent original OLE streams.
 
 Independent olefile + zlib + direct little-endian fields/ElementTree;
-2020 source table layout only, 2024 table explicitly decoder review only.
+2020 and exact pinned 2024 source table layouts independently checked.
 No physical element counts, geometry or certified material quantities inferred.
 """
 import argparse,hashlib,json,sqlite3,struct,zlib
@@ -16,14 +16,16 @@ PINS={"Column_Sqaure.rfa":"0660610efb4b6c8dd8717be4c4c1b6f74f044643c7d427590e6c1
 A="{http://www.w3.org/2005/Atom}";P="{urn:schemas-autodesk-com:partatom}"
 def sha(b):return hashlib.sha256(b).hexdigest()
 def main():
-    cli=argparse.ArgumentParser();cli.add_argument("--corpus",type=Path,required=True);cli.add_argument("--work",type=Path,required=True);cli.add_argument("--output",type=Path,required=True);args=cli.parse_args()
+    cli=argparse.ArgumentParser();cli.add_argument("--corpus",type=Path,required=True);cli.add_argument("--work",type=Path,required=True);cli.add_argument("--output",type=Path,required=True);cli.add_argument("--existing-operation",action="store_true",help="Reverify exact existing mounted/restored records, never claim a new mount");args=cli.parse_args()
     args.work.mkdir(parents=True,exist_ok=True)
     results=[];operations=[]
+    existing=json.loads((args.work/"operation-results.json").read_text()) if args.existing_operation else None
+    if existing is not None:assert len(existing)==len(PINS) and {x["expected_sha256"] for x in existing}==set(PINS.values())
     for name,digest in PINS.items():
         source=args.corpus/name;assert sha(source.read_bytes())==digest
-        result=one({"file":name,"sha256":digest,"bytes":source.stat().st_size},args.corpus,args.work)
+        result=next(x for x in existing if x["expected_sha256"]==digest) if existing is not None else one({"file":name,"sha256":digest,"bytes":source.stat().st_size},args.corpus,args.work)
         operations.append(result)
-        (args.work/"operation-results.json").write_text(json.dumps(operations,indent=2)+"\n",encoding="utf-8")
+        if existing is None:(args.work/"operation-results.json").write_text(json.dumps(operations,indent=2)+"\n",encoding="utf-8")
         assert result.get("independent_restore_exact") and result.get("archive_exact") and result.get("required_data_presence"),result
         ext=source.suffix.lower()[1:]
         project=next(q for q in args.work.glob("project_"+digest[:12]+"_"+ext+"_*") if not q.name.endswith("__original"))
@@ -76,8 +78,24 @@ def main():
                 report.update(family_title=stored["family_title"],variants=len(expected),exact_variant_parameter_rows=sum(len(x[1]) for x in expected),
                               direct_table_fields_matched=len(rows),uninterpreted_trailing_bytes=len(gz.unused_data),family_stream_sha256=sha(raw))
             else:
-                assert summary["source_field_status"]=="DECODER_TABLE_REVIEW_ONLY"
+                # Exact pinned 2024 original: two native frames separated by
+                # 353 bytes of framing overhead, one CRC-checked gzip payload.
+                # Independent field offsets, not decoder output as its oracle.
+                assert len(stream)==125892 and stream[8:10]==b"\x1f\x8b"
+                gz=zlib.decompressobj(31)
+                data=gz.decompress(stream[8:64896]+stream[65249:])
+                assert gz.eof and len(data)==1057030 and len(gz.unused_data)==328
+                assert len(rows)==len(declared)==26425 and declared==[r["id_primary"] for r in rows]
+                assert 0<=len(data)-6-40*len(rows)<40
+                for i,r in enumerate(rows):
+                    offset=6+i*40
+                    assert r["offset"]==offset
+                    primary,secondary,owner=(int.from_bytes(data[offset+j:offset+j+4],"little",signed=True) for j in (0,20,28))
+                    assert (primary,secondary,None if owner in (-1,0) else owner)==(r["id_primary"],r["id_secondary"],r["owner_id"])
+                assert summary["source_field_status"]=="SOURCE_2024_FIELDS_MATCH"
+                assert summary["source_field_matches"]==len(rows)
+                report.update(direct_table_fields_matched=len(rows),uninterpreted_trailing_bytes=len(gz.unused_data))
             results.append(report)
-    (args.work/"operation-results.json").write_text(json.dumps(operations,indent=2)+"\n",encoding="utf-8")
+    if existing is None:(args.work/"operation-results.json").write_text(json.dumps(operations,indent=2)+"\n",encoding="utf-8")
     args.output.write_text(json.dumps({"scope":"Native family catalogue and internal element-table inventory only; no geometry/physical count claim","results":results},indent=2)+"\n",encoding="utf-8")
 if __name__=="__main__":main()

@@ -2,7 +2,7 @@ import json
 import hashlib
 from pathlib import Path
 import pytest
-from scripts.stage_controlled_ifc_package import stage,SCHEMAS,REVISION,FIXTURE_SHA,FAMILIES
+from scripts.stage_controlled_ifc_package import stage,SCHEMAS,REVISION,FIXTURE_SHA,FAMILIES,DUPLEX_TOTAL,DUPLEX_GRAPH
 
 def test_source_overlay_requires_full_parity_and_exact_bytes(tmp_path):
     root=tmp_path/"candidate";pkg=root/"ifcopenshell";pkg.mkdir(parents=True)
@@ -12,7 +12,7 @@ def test_source_overlay_requires_full_parity_and_exact_bytes(tmp_path):
     native=tmp_path/"native.json"
     native.write_text(json.dumps([{"path":"ifcopenshell/"+p.name,"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size} for p in (dll,pkg/"schema.dll")]))
     parity=tmp_path/"parity.json"
-    proof={"status":"PASS","records":2540,"independent_ids":94,"publisher_example":"PASS","fixture_sha256":FIXTURE_SHA,"schemas":{s:[1.0,2.0,3.0] for s in SCHEMAS},"version":"0.0.0"}
+    proof={"status":"PASS","records":DUPLEX_TOTAL,"legacy_records":2540,"source_graph":[DUPLEX_GRAPH,DUPLEX_GRAPH],"literal_evidence_matches":[396,396],"independent_ids":94,"publisher_example":"PASS","fixture_sha256":FIXTURE_SHA,"schemas":{s:[1.0,2.0,3.0] for s in SCHEMAS},"version":"0.0.0"}
     parity.write_text(json.dumps(proof))
     inputs=tmp_path/"inputs.json";inputs.write_text(json.dumps({"source_revision":REVISION,"archives":{k:{} for k in FAMILIES}}))
     notices=tmp_path/"notices"
@@ -22,7 +22,7 @@ def test_source_overlay_requires_full_parity_and_exact_bytes(tmp_path):
     proof["records"]=2539;parity.write_text(json.dumps(proof))
     with pytest.raises(ValueError,match="parity"):
         stage(root,parity,native,inputs,inputs,notices,packages,dest)
-    proof["records"]=2540;parity.write_text(json.dumps(proof))
+    proof["records"]=DUPLEX_TOTAL;parity.write_text(json.dumps(proof))
     dll.write_bytes(b"altered")
     with pytest.raises(ValueError,match="identity"):
         stage(root,parity,native,inputs,inputs,notices,packages,dest)
@@ -38,7 +38,7 @@ def test_source_overlay_requires_full_parity_and_exact_bytes(tmp_path):
 def test_only_disposable_engine_reader_guard_is_patched(tmp_path):
     from scripts.prepare_controlled_ifc_app import prepare
     parity=tmp_path/"parity.json"
-    proof={"status":"PASS","records":2540,"independent_ids":94,"publisher_example":"PASS","fixture_sha256":FIXTURE_SHA,"schemas":{s:[1.0,2.0,3.0] for s in SCHEMAS},"version":"0.0.0"}
+    proof={"status":"PASS","records":DUPLEX_TOTAL,"legacy_records":2540,"source_graph":[DUPLEX_GRAPH,DUPLEX_GRAPH],"literal_evidence_matches":[396,396],"independent_ids":94,"publisher_example":"PASS","fixture_sha256":FIXTURE_SHA,"schemas":{s:[1.0,2.0,3.0] for s in SCHEMAS},"version":"0.0.0"}
     parity.write_text(json.dumps(proof))
     engine=tmp_path/"reader.py"
     original=b'def read(meta):\n    return meta.get("ifc_reader_version") != "0.8.5"\n'

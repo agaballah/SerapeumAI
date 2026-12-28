@@ -49,6 +49,7 @@ Use the exact staged app-owned `managed_runtime` with selected Qwen3.5-9B GGUF S
 ```powershell
 $env:SERAPEUM_REQUIRE_LIVE_COORDINATOR='1'
 $env:SERAPEUM_SELECTED_RUNTIME_ROOT='<exact staged installation root>'
+$env:SERAPEUM_SELECTED_OCR_ROOT='<exact staged app-local optional_tools/tesseract directory>'
 $env:SERAPEUM_PUBLIC_MODEL_DOCX='<authorized original CE-QUAL-W2 DOCX SHA 8bcbc9c9c282cb7467935f8095d4ec1bde5a26e7eb46569dd6f4b7f8edabc121>'
 $env:SERAPEUM_LIVE_RECOVERY_PPTX='<authorized original MARAD PPTX SHA e967f6cf367f2f41c762555abd65f5bf5da6e0bce73d135425bddd4f096311b1>'
 $env:SERAPEUM_LIVE_BRUSHY_DIR='<authorized original Brushy plans/spec PDFs>'
