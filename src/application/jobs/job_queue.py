@@ -66,7 +66,7 @@ class SQLiteJobQueue:
                                     ("Awaiting verified local model runtime", job.job_id))
         self.db_manager.commit()
 
-    def pick_next(self, project_id: str, *, model_ready: bool = True) -> Optional[Job]:
+    def pick_next(self, project_id: str, *, model_ready: bool = True, managed_recovery: bool = False, managed_recovery_ready: bool = False) -> Optional[Job]:
         """
         Atomic pick of the next highest priority PENDING job.
         """
@@ -81,11 +81,17 @@ class SQLiteJobQueue:
         sql_find = """
         SELECT job_id, type_name, payload_json FROM job_queue
         WHERE project_id = ? AND (status = 'PENDING' OR
-            (status = 'DEFERRED' AND ? AND type_name IN ('ANALYZE_DOC','VISION_INDEX')))
-          AND (? OR type_name NOT IN ('ANALYZE_DOC','VISION_INDEX'))
-        ORDER BY priority DESC, created_at ASC LIMIT 1
+            (status = 'DEFERRED' AND ? AND type_name IN ('ANALYZE_DOC','VISION_INDEX')) OR
+            (status = 'DEFERRED' AND ? AND type_name='ANALYZE_DOC'
+             AND (? OR error_text='Awaiting verified local model runtime')
+             AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.source_recovery_only') ELSE 0 END=1))
+          AND (? OR type_name NOT IN ('ANALYZE_DOC','VISION_INDEX') OR
+            (? AND type_name='ANALYZE_DOC' AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.source_recovery_only') ELSE 0 END=1))
+        ORDER BY CASE WHEN ? AND type_name NOT IN ('ANALYZE_DOC','VISION_INDEX') THEN 0 ELSE 1 END,
+                 priority DESC, created_at ASC LIMIT 1
         """
-        row = self.db_manager.execute(sql_find, (project_id, model_ready, model_ready)).fetchone()
+        row = self.db_manager.execute(sql_find, (project_id, model_ready, managed_recovery, managed_recovery_ready,
+                    model_ready, managed_recovery, managed_recovery)).fetchone()
 
         if not row:
             return None
@@ -125,6 +131,28 @@ class SQLiteJobQueue:
             logger.error(f"Failed to deserialize job {job_id}: {e}")
             self.mark_failed(job_id, e)
             return None
+
+    def qualify_pending_source_recovery(self, project_id: str, version: str) -> bool:
+        """Re-purpose one existing *unstarted* current source recovery job.
+
+        Caller has verified pending eligible source disposition. Never modify
+        completed/historical/running jobs, nor automatically promote semantic
+        analysis. The existing persistent job identity is retained.
+        """
+        row=self.db_manager.execute("""SELECT job_id,status,payload_json FROM job_queue
+           WHERE project_id=? AND type_name='ANALYZE_DOC' AND status IN ('PENDING','DEFERRED','RUNNING')
+           AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.file_version_id') ELSE NULL END=?
+           ORDER BY CASE WHEN status='RUNNING' THEN 0 ELSE 1 END,created_at LIMIT 1""",(project_id,version)).fetchone()
+        if not row:return False
+        jid,status,payload=row
+        if status=='RUNNING':return True
+        data=json.loads(payload)
+        if not data.get("source_recovery_only"):
+            data["source_recovery_only"]=True
+            self.db_manager.execute("""UPDATE job_queue SET payload_json=?,error_text=?,updated_at=?
+                WHERE job_id=? AND status IN ('PENDING','DEFERRED')""",(json.dumps(data),"Awaiting verified local model runtime",datetime.utcnow(),jid))
+            self.db_manager.commit()
+        return True
 
     def mark_completed(self, job_id: str, result: dict):
         sql = """

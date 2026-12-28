@@ -74,12 +74,13 @@ class AnalyzeDocJob(Job):
         ).fetchone()
         if not current:
             raise CancellationError("Analysis revision is superseded or unbound; no model call made.")
-        expected = [(r[0]-1, r[1]) for r in db.execute(
-            "SELECT page_no,text_content FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",
-            (snapshot_id,)).fetchall()]
-        actual = [(r["page_index"], r["py_text"]) for r in db.list_pages(self.doc_id)]
-        if not self.source_recovery_only and (not expected or expected != actual):
-            raise CancellationError("Current page projection does not match the queued revision.")
+        if not self.source_recovery_only:
+            expected = [(r[0]-1, r[1]) for r in db.execute(
+                "SELECT page_no,text_content FROM pdf_pages WHERE file_version_id=? ORDER BY page_no",
+                (snapshot_id,)).fetchall()]
+            actual = [(r["page_index"], r["py_text"]) for r in db.list_pages(self.doc_id)]
+            if not expected or expected != actual:
+                raise CancellationError("Current page projection does not match the queued revision.")
         global_db = context.get("global_db")
 
         logger.info(f"Starting AnalyzeDocJob for doc_id={self.doc_id}")
@@ -95,8 +96,10 @@ class AnalyzeDocJob(Job):
         
         # Fail fast before page-by-page analysis if the local runtime is not ready.
         try:
-            runtime_service = LocalRuntimeSetupService(get_config())
-            runtime_service.verify_ready()
+            from src.infra.services.managed_runtime import session
+            if not (self.source_recovery_only and session() is not None):
+                runtime_service = LocalRuntimeSetupService(get_config())
+                runtime_service.verify_ready()
         except Exception as e:
             _hold_unavailable()
             raise RuntimeNotReady(f"Local runtime not ready before analysis: {e}") from e

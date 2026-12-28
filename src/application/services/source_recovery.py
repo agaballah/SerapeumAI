@@ -382,76 +382,83 @@ def _select(llm,entry,ident,request):
     if not isinstance(result,dict) or set(result)!={"skill","source"} or result.get("skill") not in choices or result.get("source")!="S1":return None
     return result["skill"]
 
-def _recover(db,plan,archive,entry,llm,request,*,automatic=False):
+_NOT_SELECTED=object()
+
+def _recover(db,plan,archive,entry,llm,request,*,automatic=False,preselected=_NOT_SELECTED):
     ident=plan["source"];n=entry["page"]
     if not entry["eligible_skills"]:return {"status":entry["state"],"receipt_id":None}
-    selected=_select(llm,entry,ident,request)
+    selected=_select(llm,entry,ident,request) if preselected is _NOT_SELECTED else preselected
     if not selected:
-        state="MODEL_UNAVAILABLE_HOLD" if llm is None else "MODEL_SELECTION_HELD"
+        from src.infra.services.managed_runtime import session
+        active=session()
+        unavailable=llm is None or (active is not None and not active.can_start_or_live())
+        state="MODEL_UNAVAILABLE_HOLD" if unavailable else "MODEL_SELECTION_HELD"
         body={"entry":entry,"selected_skill":None,"result":None}
     else:
         from src.infra.services.document_reader_process import execute_document_review
         from src.engine.extractors.local_ocr import requested_languages
         try:
-            # Source identity and operation are fixed by approved registry.
-            if selected==OFFICE_PICTURE_CUSTODY:
-                from src.application.services.office_picture_source_review import recover_custody
-                receipt,records,rid=recover_custody(db,ident,archive)
-                result={"status":"OFFICE_NATIVE_PICTURE_RECOVERY_REVIEW_ONLY","picture_manifest_receipt_id":rid,"record_set_sha256":digest(records),"counts":receipt["counts"],"source_status":receipt["status"],"can_govern_truth":False}
-                state="RAW_RECOVERY_REVIEW_ONLY"
-            elif selected==WORKBOOK_NATIVE_DEFINITIONS:
-                from src.application.services.workbook_definition_review import read_current
-                capture=read_current(db,ident["file_version_id"])
-                result={"status":"NATIVE_WORKBOOK_DEFINITION_RECOVERY_REVIEW_ONLY","native_definition_receipt_id":capture["reinspection_receipt_id"],
-                  "record_set_sha256":capture["receipt"]["record_set_sha256"],"counts":capture["receipt"]["counts"],"source_status":capture["receipt"]["status"],"can_govern_truth":False}
-                if not result["native_definition_receipt_id"]:raise ValueError("Expected legacy native definition recovery receipt absent")
-                state="RAW_RECOVERY_REVIEW_ONLY"
-            elif selected==DGN_DIMENSION_MARKERS:
-                from src.application.services.dgn_dimension_source_review import recover
-                _,_,meta=_source(db,ident["file_version_id"])
-                result=recover(db,ident,archive,meta.get("native_ezdgn") or {})
-                state="RAW_RECOVERY_REVIEW_ONLY" if result["marker_count"] else "RAW_RECOVERY_HELD"
-            elif selected==PDF_TAGGED_CELL:
-                from src.application.services.pdf_tagged_cell_text_review import recover
-                result=recover(db,ident,archive,n)
-                state="RAW_RECOVERY_REVIEW_ONLY"  # literal and explicit per-mark holds; no approval
-            elif selected==PDF_NATIVE_BUDGET:
-                from src.application.services.pdfium_raw_text_review import recover_budgeted_native_page
-                raw=recover_budgeted_native_page(db,ident["file_version_id"],n,automatic_budget_limit=MAX_NATIVE_AUTO_BYTES if automatic else None)
-                if not raw.get("source_recovery_receipt_id"):raise ValueError("Exact original budget recovery receipt required.")
-                result={"status":"EXACT_NATIVE_PAGE_BUDGET_RECOVERED_REVIEW_ONLY","raw_receipt_id":raw["source_recovery_receipt_id"],
-                        "manifest_sha256":raw["manifest"]["chunk_set_sha256"],"character_count":len(raw["characters"]),
-                        "source_sha256":ident["source_sha256"],"page":n,"lines":[],"can_govern_truth":False}
-                # Display only unchanged exact literal native line spans. The
-                # complete positions/character sequence are in raw_receipt.
-                line=[];first=None
-                for c in raw["characters"]:
-                    t=c.get("text") or ""
-                    if t in ("\r","\n"):
-                        if line:result["lines"].append({"literal":"".join(line),"source_char_start":first,"source_char_end_exclusive":c["char_index"],"authority":"SOURCE_REVIEW_ONLY"})
-                        line=[];first=None
-                    else:
-                        if first is None:first=c["char_index"]
-                        line.append(t)
-                if line:result["lines"].append({"literal":"".join(line),"source_char_start":first,"source_char_end_exclusive":len(raw["characters"]),"authority":"SOURCE_REVIEW_ONLY"})
-                state="RAW_RECOVERY_REVIEW_ONLY"
-            elif selected==PDF_EMBEDDED_FONT:
-                from src.application.services.pdf_authored_text_review import read_page,embedded_cmap_candidates
-                original=read_page(db,ident["file_version_id"],n)
-                stored=embedded_cmap_candidates(original)
-                fresh,_,_=execute_document_review(archive,ident["source_sha256"],{"kind":SKILLS[selected]["operation"],"page":n},timeout=45)
-                if fresh["candidate"]!=stored or fresh["operand_chunk_sha256"]!=original["manifest"]["chunk_set_sha256"]:
-                    raise ValueError("Exact authored font and operand candidate receipt differs from original.")
-                # Only complete singleton option spans can be displayed as
-                # candidate strings; ambiguous or unmapped alternatives remain.
-                spans=[{"literal":"".join(q[0] for q in row["glyph_unicode_options"]),"source_occurrence":{"scope":row["scope"],"operation_index":row["operation_index"],"operand_path":row["operand_path"]},"authority":"SOURCE_REVIEW_ONLY"} for row in stored["rows"] if row["glyph_unicode_options"] and all(len(q)==1 for q in row["glyph_unicode_options"])]
-                result={"status":"EMBEDDED_FONT_CANDIDATES_REVIEW_ONLY","lines":spans,"candidate":stored,"operand_chunk_sha256":fresh["operand_chunk_sha256"]}
-                state="RAW_RECOVERY_REVIEW_ONLY" if stored["unique_candidate_codes"] else "RAW_RECOVERY_HELD"
-            else:
-                result,_,_=execute_document_review(archive,ident["source_sha256"],
-                    {"kind":SKILLS[selected]["operation"],"page":n,"language":requested_languages()},timeout=45)
-                state="RAW_RECOVERY_REVIEW_ONLY" if result.get("status")=="OCR_REVIEW_ONLY" and result.get("lines") else "RAW_RECOVERY_HELD"
-            body={"entry":entry,"selected_skill":selected,"result":result}
+            from src.infra.services.managed_runtime import deterministic_phase
+            with deterministic_phase():
+                # Source identity and operation are fixed by approved registry.
+                if selected==OFFICE_PICTURE_CUSTODY:
+                    from src.application.services.office_picture_source_review import recover_custody
+                    receipt,records,rid=recover_custody(db,ident,archive)
+                    result={"status":"OFFICE_NATIVE_PICTURE_RECOVERY_REVIEW_ONLY","picture_manifest_receipt_id":rid,"record_set_sha256":digest(records),"counts":receipt["counts"],"source_status":receipt["status"],"can_govern_truth":False}
+                    state="RAW_RECOVERY_REVIEW_ONLY"
+                elif selected==WORKBOOK_NATIVE_DEFINITIONS:
+                    from src.application.services.workbook_definition_review import read_current
+                    capture=read_current(db,ident["file_version_id"])
+                    result={"status":"NATIVE_WORKBOOK_DEFINITION_RECOVERY_REVIEW_ONLY","native_definition_receipt_id":capture["reinspection_receipt_id"],
+                      "record_set_sha256":capture["receipt"]["record_set_sha256"],"counts":capture["receipt"]["counts"],"source_status":capture["receipt"]["status"],"can_govern_truth":False}
+                    if not result["native_definition_receipt_id"]:raise ValueError("Expected legacy native definition recovery receipt absent")
+                    state="RAW_RECOVERY_REVIEW_ONLY"
+                elif selected==DGN_DIMENSION_MARKERS:
+                    from src.application.services.dgn_dimension_source_review import recover
+                    _,_,meta=_source(db,ident["file_version_id"])
+                    result=recover(db,ident,archive,meta.get("native_ezdgn") or {})
+                    state="RAW_RECOVERY_REVIEW_ONLY" if result["marker_count"] else "RAW_RECOVERY_HELD"
+                elif selected==PDF_TAGGED_CELL:
+                    from src.application.services.pdf_tagged_cell_text_review import recover
+                    result=recover(db,ident,archive,n)
+                    state="RAW_RECOVERY_REVIEW_ONLY"  # literal and explicit per-mark holds; no approval
+                elif selected==PDF_NATIVE_BUDGET:
+                    from src.application.services.pdfium_raw_text_review import recover_budgeted_native_page
+                    raw=recover_budgeted_native_page(db,ident["file_version_id"],n,automatic_budget_limit=MAX_NATIVE_AUTO_BYTES if automatic else None)
+                    if not raw.get("source_recovery_receipt_id"):raise ValueError("Exact original budget recovery receipt required.")
+                    result={"status":"EXACT_NATIVE_PAGE_BUDGET_RECOVERED_REVIEW_ONLY","raw_receipt_id":raw["source_recovery_receipt_id"],
+                            "manifest_sha256":raw["manifest"]["chunk_set_sha256"],"character_count":len(raw["characters"]),
+                            "source_sha256":ident["source_sha256"],"page":n,"lines":[],"can_govern_truth":False}
+                    # Display only unchanged exact literal native line spans. The
+                    # complete positions/character sequence are in raw_receipt.
+                    line=[];first=None
+                    for c in raw["characters"]:
+                        t=c.get("text") or ""
+                        if t in ("\r","\n"):
+                            if line:result["lines"].append({"literal":"".join(line),"source_char_start":first,"source_char_end_exclusive":c["char_index"],"authority":"SOURCE_REVIEW_ONLY"})
+                            line=[];first=None
+                        else:
+                            if first is None:first=c["char_index"]
+                            line.append(t)
+                    if line:result["lines"].append({"literal":"".join(line),"source_char_start":first,"source_char_end_exclusive":len(raw["characters"]),"authority":"SOURCE_REVIEW_ONLY"})
+                    state="RAW_RECOVERY_REVIEW_ONLY"
+                elif selected==PDF_EMBEDDED_FONT:
+                    from src.application.services.pdf_authored_text_review import read_page,embedded_cmap_candidates
+                    original=read_page(db,ident["file_version_id"],n)
+                    stored=embedded_cmap_candidates(original)
+                    fresh,_,_=execute_document_review(archive,ident["source_sha256"],{"kind":SKILLS[selected]["operation"],"page":n},timeout=45)
+                    if fresh["candidate"]!=stored or fresh["operand_chunk_sha256"]!=original["manifest"]["chunk_set_sha256"]:
+                        raise ValueError("Exact authored font and operand candidate receipt differs from original.")
+                    # Only complete singleton option spans can be displayed as
+                    # candidate strings; ambiguous or unmapped alternatives remain.
+                    spans=[{"literal":"".join(q[0] for q in row["glyph_unicode_options"]),"source_occurrence":{"scope":row["scope"],"operation_index":row["operation_index"],"operand_path":row["operand_path"]},"authority":"SOURCE_REVIEW_ONLY"} for row in stored["rows"] if row["glyph_unicode_options"] and all(len(q)==1 for q in row["glyph_unicode_options"])]
+                    result={"status":"EMBEDDED_FONT_CANDIDATES_REVIEW_ONLY","lines":spans,"candidate":stored,"operand_chunk_sha256":fresh["operand_chunk_sha256"]}
+                    state="RAW_RECOVERY_REVIEW_ONLY" if stored["unique_candidate_codes"] else "RAW_RECOVERY_HELD"
+                else:
+                    result,_,_=execute_document_review(archive,ident["source_sha256"],
+                        {"kind":SKILLS[selected]["operation"],"page":n,"language":requested_languages()},timeout=45)
+                    state="RAW_RECOVERY_REVIEW_ONLY" if result.get("status")=="OCR_REVIEW_ONLY" and result.get("lines") else "RAW_RECOVERY_HELD"
+                body={"entry":entry,"selected_skill":selected,"result":result}
         except (ValueError,OSError,RuntimeError,TypeError,KeyError,ImportError) as exc:
             state="AUTOMATIC_NATIVE_STORAGE_LIMIT_HOLD" if str(exc)=="AUTOMATIC_NATIVE_STORAGE_LIMIT_HOLD" else "RAW_RECOVERY_HELD";body={"entry":entry,"selected_skill":selected,"result":None,"reason":str(exc)[:300]}
     # Recheck exact persisted page/raw input before publishing source evidence.
@@ -503,7 +510,27 @@ def automatic_recovery(db,vid,llm,*,cancel=None,continue_native=False):
         if prior and prior["status"]==state:return
         rid=_append(db,plan,"DISPOSITION",state,entry["page"],{"entry":entry,"reason":reason},entry["input_sha256"])
         out.append({"status":state,"receipt_id":rid})
-    for entry in sorted(plan["entries"],key=lambda e:not NATIVE_CONTINUATION_SKILLS.intersection(e["eligible_skills"])):
+    ordered=sorted(plan["entries"],key=lambda e:not NATIVE_CONTINUATION_SKILLS.intersection(e["eligible_skills"]))
+    # Existing bounded batch: finish token-only selections while the model
+    # is resident, then release it before native protected readers. Never
+    # add eligible pages, infer literal content, or repeat terminal decisions.
+    from src.infra.services.managed_runtime import session
+    preselected={}
+    if session() is not None and llm is not None:
+        native_count=native_attempted
+        for candidate in ordered:
+            n=candidate["page"];native=n in native_pages
+            if not candidate["eligible_skills"]:continue
+            if n in done and done[n]["status"] not in ("MODEL_UNAVAILABLE_HOLD",PENDING_NATIVE):continue
+            if continue_native and native_pages and not native:continue
+            if continue_native and native and (storage_held or native_count>=MAX_NATIVE_AUTO_SOURCE_PAGES):continue
+            if len(preselected)>=MAX_AUTO_PAGES:break
+            if cancel is not None and cancel.is_set():
+                from src.infra.adapters.cancellation import CancellationError
+                raise CancellationError("Source recovery cancelled before bounded selection.")
+            preselected[n]=_select(llm,candidate,plan["source"],"Recover explicit literal source gaps during project intake.")
+            if native:native_count+=1
+    for entry in ordered:
         if not entry["eligible_skills"]:continue
         n=entry["page"];native=n in native_pages
         if n in done and done[n]["status"] not in ("MODEL_UNAVAILABLE_HOLD",PENDING_NATIVE):continue
@@ -524,9 +551,15 @@ def automatic_recovery(db,vid,llm,*,cancel=None,continue_native=False):
             else:
                 disposition(entry,"AUTOMATIC_BUDGET_HOLD","Select this page on demand; automatic source budget.")
         else:
-            out.append(_recover(db,plan,archive,entry,llm,"Recover explicit literal source gaps during project intake.",automatic=True));attempts+=1
+            out.append(_recover(db,plan,archive,entry,llm,"Recover explicit literal source gaps during project intake.",automatic=True,preselected=preselected.get(n,_NOT_SELECTED)));attempts+=1
             if out[-1]["status"]=="AUTOMATIC_NATIVE_STORAGE_LIMIT_HOLD":storage_held=True
             if native:native_attempted+=1
+    active=session()
+    if llm is not None and active is not None and not active.can_start_or_live():
+        # Runtime failure is not a model rejection. Complete unavailable
+        # dispositions once, retaining any successful raw recovery.
+        held=automatic_recovery(db,vid,None,cancel=cancel,continue_native=continue_native)
+        return held|{"new_dispositions":[{"status":r["status"],"receipt_id":r["receipt_id"]} for r in out]+held["new_dispositions"]}
     pending=continue_native and pending_native_continuation(db,vid)
     result={"status":"SOURCE_RECOVERY_PENDING_CONTINUATION","raw_recovery_governs_facts":False} if pending else fact_stage(db,vid)
     return result|{"pending_native_continuation":bool(pending),"new_dispositions":[{"status":r["status"],"receipt_id":r["receipt_id"]} for r in out]}
@@ -610,7 +643,10 @@ def prepare_legacy_workbook_recovery(db,manager,vid,doc_id):
     if not entries:
         if legacy_workbook:record_intake_assessment(db,vid,False)
         return {"handled":legacy_workbook,"pending":False,"queued":False}
-    ready=bool(getattr(manager,"is_model_ready",lambda:False)())
+    ready=bool(getattr(manager,"can_schedule_source_recovery",getattr(manager,"is_model_ready",lambda:False))())
+    running=db.execute("""SELECT 1 FROM job_queue WHERE project_id=? AND type_name='ANALYZE_DOC' AND status='RUNNING'
+        AND json_extract(payload_json,'$.file_version_id')=? LIMIT 1""",(db.project_id,vid)).fetchone()
+    if running:return {"handled":True,"pending":True,"queued":False}
     terminal=all(e["page"] in done and done[e["page"]]["status"] not in (PENDING_NATIVE,"MODEL_UNAVAILABLE_HOLD") for e in entries)
     if terminal:
         # Whole exact packet may already have been recovered by normal chat.
@@ -621,6 +657,8 @@ def prepare_legacy_workbook_recovery(db,manager,vid,doc_id):
         return {"handled":True,"pending":False,"queued":queue_current_fact_builder(db,manager,vid)}
     record_intake_assessment(db,vid,True)
     active=db.execute("""SELECT 1 FROM job_queue WHERE project_id=? AND type_name='ANALYZE_DOC' AND status IN ('PENDING','RUNNING','DEFERRED') AND json_extract(payload_json,'$.file_version_id')=? LIMIT 1""",(db.project_id,vid)).fetchone()
+    if active and getattr(manager,"managed_recovery_mode",lambda:False)():
+        manager.queue.qualify_pending_source_recovery(db.project_id,vid)
     if not active:
         import uuid
         from src.application.jobs.analyze_doc_job import AnalyzeDocJob
@@ -659,7 +697,10 @@ def query_native_reinspection(db,vid,topic,llm,request):
     selected=_select(llm,entry,plan["source"],request)
     records=[];reason=None;limited=False
     if not selected:
-        state="MODEL_UNAVAILABLE_HOLD" if llm is None else "MODEL_SELECTION_HELD"
+        from src.infra.services.managed_runtime import session
+        active=session()
+        unavailable=llm is None or (active is not None and not active.can_start_or_live())
+        state="MODEL_UNAVAILABLE_HOLD" if unavailable else "MODEL_SELECTION_HELD"
     else:
         try:
             with logical_review_snapshot():

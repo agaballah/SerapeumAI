@@ -500,6 +500,12 @@ class MainApp(ctk.CTk):
         if db and project:
             from src.infra.telemetry.trial_events import sample_resources
             threading.Thread(target=sample_resources,args=(db,project),daemon=True).start()
+        from src.infra.services.managed_runtime import session
+        active=session()
+        if active is not None:
+            status=STATUS_READY if active.is_live() else "MANAGED_RUNTIME_STANDBY" if active.can_start_or_live() else "RUNTIME_UNREACHABLE"
+            if status!=self._runtime_status_code:
+                self._apply_runtime_status({"status":status,"message":active.reason})
         self._safe_after(15000,self._poll_trial_resources)
 
     def _export_trial_diagnostics(self, *, parent=None):
@@ -707,12 +713,12 @@ class MainApp(ctk.CTk):
         display_text = friendly.get(status, f"Runtime: {status}")
         from src.infra.services.managed_runtime import session
         if session() is not None:
-            display_text="Local assistant: ready" if status==STATUS_READY else "Local assistant unavailable — review mode"
+            display_text="Local assistant: ready" if status==STATUS_READY else "Local assistant: standby — starts when needed" if status=="MANAGED_RUNTIME_STANDBY" else "Local assistant unavailable — review mode"
         if status == STATUS_READY:
             self.lbl_runtime.configure(text=display_text, fg=Theme.SUCCESS)
         elif status in ("LMSTUDIO_NOT_INSTALLED", "CLI_NOT_AVAILABLE"):
             self.lbl_runtime.configure(text=display_text, fg=Theme.DANGER_RED)
-        elif status in ("SERVER_NOT_RUNNING", "CHAT_MODEL_MISSING", "EMBEDDING_RUNTIME_NOT_READY", "MODEL_NOT_LOADED", "PROVISIONING"):
+        elif status in ("SERVER_NOT_RUNNING", "CHAT_MODEL_MISSING", "EMBEDDING_RUNTIME_NOT_READY", "MODEL_NOT_LOADED", "PROVISIONING", "MANAGED_RUNTIME_STANDBY"):
             self.lbl_runtime.configure(text=display_text, fg=Theme.WARNING)
         else:
             self.lbl_runtime.configure(text=display_text, fg=Theme.DANGER_RED)

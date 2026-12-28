@@ -443,6 +443,14 @@ class ConfigurationManager:
         self._dirty = True
 
     def _rebuild_merged_if_needed(self) -> None:
+        # Runtime URL/identity and readiness change on deliberate unload/reload.
+        # Rebuild process-only configuration, never persist a session key.
+        from src.infra.services.managed_runtime import session
+        managed=session()
+        managed_key=(id(managed),managed.is_live(),managed.url) if managed is not None else None
+        if getattr(self,"_managed_runtime_key",None)!=managed_key:
+            self._managed_runtime_key=managed_key
+            self._dirty=True
         if not self._dirty:
             return
 

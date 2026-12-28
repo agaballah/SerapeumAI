@@ -366,10 +366,12 @@ class ProjectIntake:
                     if source_pending:
                         active=db.execute("""SELECT 1 FROM job_queue WHERE project_id=? AND type_name='ANALYZE_DOC'
                             AND status IN ('PENDING','RUNNING','DEFERRED') AND json_extract(payload_json,'$.file_version_id')=? LIMIT 1""",(self.project_id,version)).fetchone()
+                        if active and getattr(self.manager,"managed_recovery_mode",lambda:False)():
+                            self.manager.queue.qualify_pending_source_recovery(self.project_id,version)
                         if not active:
                             from src.application.jobs.analyze_doc_job import AnalyzeDocJob
                             did=db.execute("SELECT doc_id FROM documents WHERE project_id=? AND abs_path=? AND file_hash=?",(self.project_id,path,digest)).fetchone()
-                            if did:self.manager.submit(AnalyzeDocJob("recover_resume_"+uuid.uuid4().hex[:8],self.project_id,did[0],file_version_id=version))
+                            if did:self.manager.submit(AnalyzeDocJob("recover_resume_"+uuid.uuid4().hex[:8],self.project_id,did[0],file_version_id=version,source_recovery_only=getattr(self.manager,"managed_recovery_mode",lambda:False)()))
                         pending.add(version)
                         continue
                 self.manager.submit(BuildFactsJob("assert_backfill_"+uuid.uuid4().hex,
@@ -439,6 +441,38 @@ class ProjectIntake:
                     or (version in ms_failed and not manual)):continue
                 self.manager.submit(BuildFactsJob("mspdi_fact_backfill_"+uuid.uuid4().hex,self.project_id,"schedule",version,source_run_id=db.execute("SELECT run_id FROM extraction_runs WHERE file_version_id=? ORDER BY rowid DESC LIMIT 1",(version,)).fetchone()[0]))
                 ms_pending.add(version);fact_count+=1
+            # Previously held model-unavailable native gaps can resume after a
+            # fresh managed session is able to start. Exact current source/run
+            # and unfinished eligible scope only; never repeat refusals or
+            # terminal source receipts. Existing pending/running source/fact
+            # jobs take precedence.
+            if getattr(self.manager,"managed_recovery_mode",lambda:False)() and self.manager.can_schedule_source_recovery():
+                from src.application.services.source_recovery import assess,record_intake_assessment,_rows,_current_plan_dispositions,PENDING_NATIVE
+                from src.application.jobs.analyze_doc_job import AnalyzeDocJob
+                for path,digest,version,doc_id in db.execute("""SELECT DISTINCT d.abs_path,d.file_hash,fv.file_version_id,d.doc_id
+                    FROM documents d JOIN file_versions fv ON fv.source_path=d.abs_path AND fv.sha256=d.file_hash
+                    JOIN file_registry fr ON fr.file_id=fv.file_id AND fr.project_id=d.project_id
+                    WHERE d.project_id=? AND (SELECT status FROM source_recovery_receipts
+                    WHERE file_version_id=fv.file_version_id AND kind='ASSESSMENT'
+                      AND extraction_run_id=(SELECT run_id FROM extraction_runs WHERE file_version_id=fv.file_version_id ORDER BY rowid DESC LIMIT 1)
+                    ORDER BY rowid DESC LIMIT 1)='MODEL_UNAVAILABLE_HOLD'""",(self.project_id,)):
+                    if stopped() or str(Path(path)) in ongoing or inventory.get(str(Path(path)))!=digest:continue
+                    if db.execute("""SELECT 1 FROM job_queue WHERE project_id=? AND status IN ('RUNNING','PENDING')
+                        AND ((type_name='EXTRACT' AND json_extract(payload_json,'$.file_version_id')=?)
+                        OR (type_name='BUILD_FACTS' AND json_extract(payload_json,'$.snapshot_id')=?)
+                        OR (type_name='ANALYZE_DOC' AND json_extract(payload_json,'$.file_version_id')=?)) LIMIT 1""",
+                        (self.project_id,version,version,version)).fetchone():continue
+                    try:
+                        plan,_=assess(db,version)
+                        done=_current_plan_dispositions(plan,_rows(db,plan["source"]))
+                        if not any(e["eligible_skills"] and (e["page"] not in done or done[e["page"]]["status"] in ("MODEL_UNAVAILABLE_HOLD",PENDING_NATIVE)) for e in plan["entries"]):continue
+                        decision=record_intake_assessment(db,version,True)
+                        if decision["status"]!="PENDING_APPROVED_RECOVERY":continue
+                        if not self.manager.queue.qualify_pending_source_recovery(self.project_id,version):
+                            self.manager.submit(AnalyzeDocJob("recover_resume_"+uuid.uuid4().hex[:8],self.project_id,doc_id,file_version_id=version,source_recovery_only=True))
+                        recovery_count+=1
+                    except (ValueError,OSError,RuntimeError,TypeError,KeyError):
+                        continue
             # One common on-reopen disposition catches missing/stale current
             # fact stages (including historical BIM/P6) without repeating
             # exact current completed or failed terminal jobs. Existing

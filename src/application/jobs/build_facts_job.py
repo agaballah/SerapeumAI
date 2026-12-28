@@ -161,7 +161,7 @@ class BuildFactsJob(Job):
             if (source_statement_backfill or legacy_workbook_recovery) and (refresh or recovery_stage.get("status")=="LEGACY_NO_RECOVERY_ASSESSMENT"):
                 from src.application.services.source_recovery import record_intake_assessment
                 manager=context.get("manager")
-                decision=record_intake_assessment(db,self.snapshot_id,bool(getattr(manager,"is_model_ready",lambda:False)()))
+                decision=record_intake_assessment(db,self.snapshot_id,bool(getattr(manager,"can_schedule_source_recovery",getattr(manager,"is_model_ready",lambda:False))()))
                 if decision["status"]=="PENDING_APPROVED_RECOVERY":
                     # A newly current source assessment may discover an
                     # eligible unresolved repair. Existing recovery job, not
@@ -171,7 +171,9 @@ class BuildFactsJob(Job):
                         doc=db.execute("SELECT doc_id FROM documents WHERE project_id=? AND abs_path=?",(self.project_id,row[1])).fetchone()
                         exists=db.execute("""SELECT 1 FROM job_queue WHERE project_id=? AND type_name='ANALYZE_DOC'
                           AND status IN ('PENDING','RUNNING','DEFERRED') AND json_extract(payload_json,'$.file_version_id')=?""",(self.project_id,self.snapshot_id)).fetchone()
-                        if doc and not exists:manager.submit(AnalyzeDocJob("recover_refresh_"+uuid.uuid4().hex,self.project_id,doc[0],file_version_id=self.snapshot_id,source_recovery_only=legacy_workbook_recovery))
+                        if exists and getattr(manager,"managed_recovery_mode",lambda:False)():
+                            manager.queue.qualify_pending_source_recovery(self.project_id,self.snapshot_id)
+                        if doc and not exists:manager.submit(AnalyzeDocJob("recover_refresh_"+uuid.uuid4().hex,self.project_id,doc[0],file_version_id=self.snapshot_id,source_recovery_only=legacy_workbook_recovery or getattr(manager,"managed_recovery_mode",lambda:False)()))
                     return {"source_recovery_stage":decision,"document_statement_coverage":{"status":"PENDING_APPROVED_RECOVERY","source_run_id":None}}
                 if legacy_workbook_recovery:
                     from src.application.services.source_recovery import automatic_recovery

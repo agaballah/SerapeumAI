@@ -15,6 +15,8 @@ import socket
 import subprocess
 import time
 import tempfile
+import threading
+from contextlib import contextmanager
 
 RUNTIME_ZIP_SHA="60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f"
 MODEL_NAME="qwen2.5-1.5b-instruct-q4_k_m.gguf"
@@ -90,8 +92,8 @@ def model_profile(name):
     raise ValueError("Unrecognized app-owned offline model.")
 
 
-def verify_payload(root):
-    """Verify one exact pinned runtime, model and notices before any child."""
+def _payload_shape(root):
+    """Cheap structural standby check; full SHA verification remains at launch."""
     root=Path(root)
     if not root.is_dir() or root.is_symlink():
         raise ValueError("Verified local runtime payload is missing.")
@@ -103,8 +105,17 @@ def verify_payload(root):
     pins={**RUNTIME_PINS,**profile["notices"],profile["name"]:profile["sha"]}
     if names!=set(pins):
         raise ValueError("Offline runtime files are missing or unexpected. Use the exact offline kit.")
-    for name,digest in pins.items():
-        _verify_file(root,name,digest)
+    for name in pins:
+        p=root/name
+        if p.is_symlink() or not p.is_file() or p.resolve().parent!=root.resolve():
+            raise ValueError(f"Offline asset missing or unsafe: {name}")
+    return root,profile,pins
+
+
+def verify_payload(root):
+    """Verify one exact pinned runtime, model and notices before any child."""
+    root,profile,pins=_payload_shape(root)
+    for name,digest in pins.items():_verify_file(root,name,digest)
     return root/"llama-server.exe",root/profile["name"]
 
 
@@ -126,8 +137,10 @@ class ManagedRuntime:
         self.ready=False
         self.context_tokens=3072
         self._private_temp=None
+        self._restart_permitted=True
 
     def start(self,timeout=120):
+        self._restart_permitted=False
         from src.infra.services.local_http import local_get
         try:
             exe,model=verify_payload(self.root/RUNTIME_DIR)
@@ -169,6 +182,8 @@ class ManagedRuntime:
                         if aliases==[ALIAS] and protected:
                             self.ready=True
                             self.reason=f"App-owned local CPU runtime ready ({model.name})."
+                            import logging
+                            logging.getLogger(__name__).info("%s",self.reason)
                             return
                         raise ValueError("Local runtime identity or authentication check failed.")
                 except (OSError,TimeoutError):
@@ -180,6 +195,25 @@ class ManagedRuntime:
         except Exception as exc:
             self.reason=str(exc)
             self.stop()
+
+    def can_start_or_live(self):
+        return self.is_live() or self._restart_permitted
+
+    def suspend_for_source(self):
+        # Only a deliberately suspended, verified live app-owned child may
+        # be resumed. Unexpected exit/resource failures never auto-restart.
+        if self.is_live():
+            self.stop()
+            self._restart_permitted=True
+            self.reason="Local assistant paused for protected source processing."
+
+    def ensure_started(self):
+        if not self.is_live() and self._restart_permitted:
+            self._restart_permitted=False
+            self.start()
+        if not self.is_live():
+            if self.ready:self.reason="App-local runtime exited unexpectedly."
+            raise RuntimeError(f"{self.reason} Inference held. No external fallback.")
 
     def is_live(self):
         return bool(self.ready and self.process is not None and self.process.poll() is None)
@@ -206,6 +240,40 @@ class ManagedRuntime:
 
 
 _SESSION=None
+_RESOURCE_LEASE=threading.RLock()
+
+@contextmanager
+def deterministic_phase(cancel=None):
+    """Serialize heavy original-source/fact work with managed inference.
+
+    Never manage non-app runtimes. The model stays unloaded across adjacent
+    source jobs; the next genuine inference request alone resumes it.
+    """
+    active=session()
+    if active is None:
+        yield
+        return
+    while not _RESOURCE_LEASE.acquire(timeout=.1):
+        if cancel is not None and cancel.is_set():
+            from src.infra.adapters.cancellation import CancellationError
+            raise CancellationError("Source job cancelled while waiting for managed resource lease.")
+    try:
+        if cancel is not None and cancel.is_set():
+            from src.infra.adapters.cancellation import CancellationError
+            raise CancellationError("Source job cancelled before managed resource lease.")
+        active.suspend_for_source()
+        yield
+    finally:_RESOURCE_LEASE.release()
+
+@contextmanager
+def inference_phase():
+    active=session()
+    if active is None:
+        yield
+        return
+    with _RESOURCE_LEASE:
+        active.ensure_started()
+        yield
 
 def start_if_required(install_root):
     global _SESSION
@@ -214,7 +282,13 @@ def start_if_required(install_root):
     if _SESSION is not None:
         return _SESSION
     _SESSION=ManagedRuntime(install_root)
-    _SESSION.start()
+    # Registration precedes intake; no child/weights resident at startup.
+    try:
+        _payload_shape(_SESSION.root/RUNTIME_DIR)
+        _SESSION.reason="Local assistant on standby; starts for approved recovery or chat."
+    except (ValueError,OSError) as exc:
+        _SESSION._restart_permitted=False
+        _SESSION.reason=str(exc)
     return _SESSION
 
 
@@ -223,8 +297,10 @@ def session():
 
 
 def stop_session():
-    if _SESSION is not None:
-        _SESSION.stop()
+    with _RESOURCE_LEASE:
+        if _SESSION is not None:
+            _SESSION._restart_permitted=False
+            _SESSION.stop()
 
 
 def apply_config(config):

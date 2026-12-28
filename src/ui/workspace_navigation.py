@@ -46,6 +46,8 @@ def managed_assistant_caption(ready, reason, arabic=False):
     lang=int(bool(arabic))
     if ready:
         return ("Local assistant ready", "المساعد المحلي جاهز")[lang]
+    if any(word in str(reason or "").casefold() for word in ("on standby","paused for protected source")):
+        return ("Local assistant on standby — starts when needed", "المساعد المحلي في الانتظار")[lang]
     if "not enough available ram" in str(reason or "").casefold():
         return ("Review mode: free RAM and restart", "وضع المراجعة: حرّر الذاكرة وأعد التشغيل")[lang]
     return ("Review mode: see Inspector", "وضع المراجعة: راجع الفاحص")[lang]

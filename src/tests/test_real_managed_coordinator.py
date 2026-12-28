@@ -117,7 +117,9 @@ def _real_recovery(tmp_path,source_path,LLMService,run_mounted_chat_query):
     def controlled_legacy(route,source,context,**kw):
         if route=="pptx":kw["include_appenders"]=False
         return execute_reader(route,source,context,**kw)
-    with patch("src.infra.services.document_reader_process.execute_reader",side_effect=controlled_legacy):
+    original_chat_json=LLMService.chat_json
+    with patch("src.infra.services.document_reader_process.execute_reader",side_effect=controlled_legacy), \
+         patch.object(LLMService,"chat_json",autospec=True,side_effect=original_chat_json) as actual_automatic_selector:
         db,manager,scanner=mount(root)
         try:
             assert scanner.scan()["queued"]==1
@@ -128,15 +130,17 @@ def _real_recovery(tmp_path,source_path,LLMService,run_mounted_chat_query):
                 time.sleep(.2)
             else:pytest.fail("Actual protected legacy source intake did not finish")
             assert not any(r[1]=="FAILED" for r in jobs),jobs
-            plan,_=assess(db,vid)
-            assert OFFICE_PICTURE_CUSTODY in plan["recovery_routing"]["current_automatic_literal_skills"]
+            assert any(c.kwargs.get("enforce_transport_schema") and OFFICE_PICTURE_CUSTODY in c.kwargs.get("schema",{}).get("properties",{}).get("skill",{}).get("enum",[]) for c in actual_automatic_selector.call_args_list),"No actual automatic approved source selection"
+            ident,_,_=_source(db,vid);receipt,records,rid=old_receipts(db,ident)
+            assert rid and receipt["counts"]=={"MEDIA":8,"PICTURE":40,"UNMAPPED_RELATIONSHIP":0}
+            assert any(r[0]=="ANALYZE_DOC" and r[1]=="COMPLETED" for r in jobs),jobs
             llm=LLMService(db=db,use_gpu=False);llm.verify_runtime_ready(task_type="analysis")
             ctl=SimpleNamespace(active_project_id=root.name,db=db,global_db=None,project_root=str(root),
                                 workspace_chat_mode="REVIEW_ONLY",job_manager=manager,orchestrator=SimpleNamespace(llm=llm))
             with patch.object(llm,"chat_json",wraps=llm.chat_json) as actual_selector:
                 positive=run_mounted_chat_query(ctl,"Review original embedded picture custody.",selected_paths=[str(p)])
                 assert positive["mode"]=="answered",positive
-                assert actual_selector.call_count>=1,"No actual model selected the eligible raw source skill"
+                assert actual_selector.call_count==0,"Already-qualified automatic source must not repeat model selection"
                 assert positive["can_govern_truth"] is False
                 ident,_,_=_source(db,vid);receipt,records,rid=old_receipts(db,ident)
                 assert receipt["counts"]=={"MEDIA":8,"PICTURE":40,"UNMAPPED_RELATIONSHIP":0}

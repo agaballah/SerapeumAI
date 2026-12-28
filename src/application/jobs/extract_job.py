@@ -411,7 +411,7 @@ class ExtractJob(Job):
             # subsequent fact builder. No source interpretation or raw merge.
             from src.application.services.source_recovery import record_intake_assessment
             manager=context["manager"]
-            ready=getattr(manager,"is_model_ready",lambda:False)()
+            ready=getattr(manager,"can_schedule_source_recovery",getattr(manager,"is_model_ready",lambda:False))()
             try:
                 recovery_stage=(record_intake_assessment(db,self.file_version_id,ready) if mounted_worker else {"status":"NON_MOUNTED_SOURCE_TEST","fact_stage_allowed":True})
             except (ValueError,OSError,RuntimeError,TypeError,KeyError) as exc:
@@ -474,6 +474,7 @@ class ExtractJob(Job):
                     project_id=self.project_id,
                     doc_id=doc_id,
                     file_version_id=self.file_version_id,
+                    source_recovery_only=bool(recovery_stage.get("eligible_pages") and getattr(manager,"managed_recovery_mode",lambda:False)()),
                 )
                 already_queued = db.execute(
                     """SELECT 1 FROM job_queue

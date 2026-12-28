@@ -367,6 +367,18 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
 
 
 def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None,selected_paths=None,inspector_selection=None) -> Dict[str, Any]:
+    # Protect the complete interactive sequence, including approved model
+    # selection, protected reader and deterministic engineering tool calls.
+    # The existing JobManager counter is re-entrant for the inner RAG path.
+    from contextlib import nullcontext
+    mounted=capture_mounted_controller(controller)
+    manager=getattr(mounted,"job_manager",None)
+    phase=manager.interactive_session() if manager is not None and hasattr(manager,"interactive_session") else nullcontext()
+    with phase:
+        return _run_mounted_chat_query_impl(mounted,query,cancel=cancel,progress=progress,governing_reference=governing_reference,
+             drawing_inputs=drawing_inputs,selected_paths=selected_paths,inspector_selection=inspector_selection)
+
+def _run_mounted_chat_query_impl(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None,selected_paths=None,inspector_selection=None) -> Dict[str, Any]:
     """Record the actual mounted request without persisting the query or response."""
     import time,uuid
     from src.infra.telemetry.trial_events import try_record_event

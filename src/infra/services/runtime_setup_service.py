@@ -477,7 +477,7 @@ class LocalRuntimeSetupService:
         managed=session()
         if managed is not None:
             ready=managed.is_live()
-            return {"status": STATUS_READY if ready else STATUS_RUNTIME_UNREACHABLE,
+            return {"status": STATUS_READY if ready else "MANAGED_RUNTIME_STANDBY" if managed.can_start_or_live() else STATUS_RUNTIME_UNREACHABLE,
                     "message": managed.reason if ready or not managed.ready else "App-local runtime stopped. Inference is held.",
                     "required_models":{"chat":ALIAS,"analysis":ALIAS},
                     "inventory":{"provider":"app_owned_offline","server_running":ready,"downloaded_llms":[],"loaded_models":[ALIAS] if ready else [],

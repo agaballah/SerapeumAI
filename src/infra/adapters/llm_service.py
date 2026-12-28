@@ -97,6 +97,12 @@ class LLMService:
             else:
                 selected_provider = "legacy_llama_cpp"
 
+        # A dormant managed session is still the only permitted inference
+        # provider. Its actual authenticated binding is refreshed on demand.
+        from src.infra.services.managed_runtime import session
+        self._managed_session=session()
+        self._managed_binding=None
+        if self._managed_session is not None:selected_provider="lm_studio"
         self.selected_provider = selected_provider
         self.use_lm_studio = (selected_provider == "lm_studio")
 
@@ -271,9 +277,36 @@ class LLMService:
     # Core Chat
     # ------------------------------------------------------------------ #
 
+    def _refresh_managed_binding(self):
+        active=getattr(self,"_managed_session",None)
+        if active is None:return
+        active.require_live()
+        binding=(active.url,active.token)
+        if self._managed_binding==binding:return
+        from src.infra.config.configuration_manager import get_config
+        from src.infra.adapters.lm_studio_service import LMStudioService
+        from src.infra.adapters.model_router import ModelRouter
+        config=get_config()
+        self.lm_studio=LMStudioService(config,db=self.db)
+        target_db=self.global_db or self.db
+        self.router=ModelRouter(target_db,self.lm_studio,config=config) if target_db else None
+        self._managed_binding=binding
+
     def chat(self, **kwargs) -> Any:
         from src.utils.hardening import llm_circuit
-        return llm_circuit(self._chat_core)(**kwargs)
+        if getattr(self,"_managed_session",None) is None:
+            return llm_circuit(self._chat_core)(**kwargs)
+        from src.infra.services.managed_runtime import inference_phase
+        if kwargs.get("stream"):
+            def protected_stream():
+                # Retain the lease until response consumption/cancellation.
+                with inference_phase():
+                    self._refresh_managed_binding()
+                    yield from llm_circuit(self._chat_core)(**kwargs)
+            return protected_stream()
+        with inference_phase():
+            self._refresh_managed_binding()
+            return llm_circuit(self._chat_core)(**kwargs)
 
     def _chat_core(
         self,
@@ -702,6 +735,12 @@ class LLMService:
 
     def verify_runtime_ready(self, task_type: str = "analysis", model: Optional[str] = None) -> Dict[str, Any]:
         """Validate the local runtime contract before launching a larger workflow."""
+        from src.infra.services.managed_runtime import inference_phase
+        with inference_phase():
+            self._refresh_managed_binding()
+            return self._verify_runtime_ready_core(task_type,model)
+
+    def _verify_runtime_ready_core(self,task_type,model):
         if self.selected_provider == "local_review_only":
             raise RuntimeError("Verification failed: Local review only provider is selected (AI capabilities are disabled).")
 

@@ -268,6 +268,14 @@ def _validate_pdf_and_publish_derivatives(work,req,result,db_root):
 
 
 def execute_reader(route,source,context,*,include_appenders=True,timeout=None,record_spool=None,operation=None,source_suffix=None):
+    # Every protected original-source worker (including on-demand review
+    # from chat) must not compete with resident managed model weights.
+    from src.infra.services.managed_runtime import deterministic_phase
+    with deterministic_phase():
+        return _execute_reader(route,source,context,include_appenders=include_appenders,timeout=timeout,
+                               record_spool=record_spool,operation=operation,source_suffix=source_suffix)
+
+def _execute_reader(route,source,context,*,include_appenders=True,timeout=None,record_spool=None,operation=None,source_suffix=None):
     """Copy source into private workdir, run fixed audited worker, validate receipt.
     No unrestricted fallback; only caller persists validated records.
     """

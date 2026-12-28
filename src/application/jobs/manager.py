@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 # Jobs that require heavy GPU resources
 _HEAVY_JOB_TYPES = {"ANALYZE_DOC", "VISION_INDEX"}
-_MEDIUM_JOB_TYPES = {"EXTRACT"}
+_MEDIUM_JOB_TYPES = {"EXTRACT", "BUILD_FACTS", "FILE_LINKER", "INGEST_FILE"}
 
 
 class SmartScheduler:
@@ -106,6 +106,15 @@ class JobManager:
 
     def is_model_ready(self):
         return self._model_ready.is_set()
+
+    def managed_recovery_mode(self):
+        from src.infra.services.managed_runtime import session
+        return session() is not None
+
+    def can_schedule_source_recovery(self):
+        from src.infra.services.managed_runtime import session
+        active=session()
+        return active.can_start_or_live() if active is not None else self.is_model_ready()
 
     def set_model_ready(self, ready: bool):
         if ready:
@@ -202,19 +211,26 @@ class JobManager:
         while not self._stop_event.is_set():
             try:
                 # 1. Pick next job
-                job = self.queue.pick_next(self.project_id, model_ready=self._model_ready.is_set())
+                managed=self.managed_recovery_mode()
+                recovery_ready=managed and self.can_schedule_source_recovery()
+                job = self.queue.pick_next(self.project_id, model_ready=self._model_ready.is_set() and not managed,
+                                           managed_recovery=managed,managed_recovery_ready=recovery_ready)
                 if not job:
                     if self._stop_event.wait(self.poll_interval):
                         break
                     continue
 
-                if job.type_name in _HEAVY_JOB_TYPES and not self._model_ready.is_set():
+                approved_recovery=managed and job.type_name=="ANALYZE_DOC" and getattr(job,"source_recovery_only",False)
+                if job.type_name in _HEAVY_JOB_TYPES and not approved_recovery and (managed or not self._model_ready.is_set()):
                     self.queue.mark_deferred(job.job_id, "Awaiting verified local model runtime")
                     continue
 
                 # 2. Smart resource check BEFORE running the job
                 job_type = (job.type_name or "").upper()
-                if not self.scheduler.check_and_wait(job_type, interactive_active=self.is_interactive_active(), stop_event=self._stop_event):
+                # Source-only selector is a text model request, not a generic
+                # heavy vision job; app-owned start enforces exact RAM guard.
+                schedule_type="EXTRACT" if approved_recovery else job_type
+                if not self.scheduler.check_and_wait(schedule_type, interactive_active=self.is_interactive_active(), stop_event=self._stop_event):
                     try:
                         self.queue.mark_pending(job.job_id)
                     except Exception:
@@ -236,7 +252,12 @@ class JobManager:
                 try:
                     if self._stop_event.is_set():
                         raise CancellationError("Session shutdown requested before job execution.")
-                    result = job.run(context)
+                    from src.infra.services.managed_runtime import deterministic_phase
+                    from contextlib import nullcontext
+                    phase=deterministic_phase(cancel=self._stop_event) if job_type in _MEDIUM_JOB_TYPES else nullcontext()
+                    with phase:
+                        if self._stop_event.is_set():raise CancellationError("Session shutdown requested while awaiting resource lease.")
+                        result = job.run(context)
                     if self._stop_event.is_set():
                         raise CancellationError("Session shutdown requested during job execution.")
                     job.mark_completed(result)
