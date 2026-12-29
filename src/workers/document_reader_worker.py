@@ -14,6 +14,8 @@ from pathlib import Path
 import re
 import stat
 import sys
+import tempfile
+from contextlib import contextmanager
 
 ROUTES={
     "office_picture_operation":{".docx",".pptx",".xlsx",".xlsm"}, "ifc_material_operation":{".ifc"}, "doc_operation":{".doc"}, "mpp_derivative":{".xml"}, "cad_operation":{".dxf"}, "workbook_operation":{".xlsx"}, "pdf_operation":{".pdf"}, "raster_operation":{".png",".jpg",".jpeg",".bmp",".tif",".tiff",".webp"},
@@ -311,11 +313,110 @@ def _source_process_limits(route=None):
     socket.create_connection=denied
 
 
+def _inherited_worker_mkdtemp(scratch, identity, suffix=None, prefix=None, dir=None):
+    """Create only a child of the pre-authorized disposable scratch.
+
+    CPython 3.12.4+ gives Windows mode 0700 a protected owner/admin DACL.
+    tempfile.mkdtemp uses that mode and would discard the AppContainer SID
+    inherited from work. Omit the mode only in this confined scratch tree;
+    never change the application's normal secure tempfile creation.
+    """
+    if require_plain_directory(scratch)!=identity:
+        raise ValueError("Document reader scratch identity changed")
+    suffix="" if suffix is None else suffix
+    prefix=tempfile.gettempprefix() if prefix is None else prefix
+    if any(not isinstance(x,str) or not re.fullmatch(r"[A-Za-z0-9_.-]{0,128}",x) for x in (prefix,suffix)):
+        raise ValueError("Unsafe document reader temporary directory name")
+    if suffix.endswith("."):
+        raise ValueError("Unsafe document reader temporary directory suffix")
+    if dir is None:
+        parent=scratch
+    else:
+        if isinstance(dir,bytes):
+            raise ValueError("Unsafe document reader temporary directory parent")
+        parent=Path(dir)
+        if not parent.is_absolute():parent=Path.cwd()/parent
+        try:relative=parent.relative_to(scratch)
+        except ValueError:raise ValueError("Temporary directory outside reader scratch") from None
+        if ".." in relative.parts:
+            raise ValueError("Temporary directory outside reader scratch")
+        cursor=scratch
+        for component in relative.parts:
+            cursor=cursor/component
+            require_plain_directory(cursor)
+        if parent.resolve(strict=True)!=parent:
+            raise ValueError("Linked document reader temporary directory parent")
+    for _ in range(64):
+        candidate=parent/(prefix+os.urandom(16).hex()+suffix)
+        try:
+            # Inherit Windows ACL/integrity from the exact authorized work
+            # subtree. On POSIX the production stdlib 0700 path is unchanged.
+            os.mkdir(candidate)
+        except FileExistsError:
+            continue
+        require_plain_directory(candidate)
+        if candidate.resolve(strict=True).parent!=parent or require_plain_directory(scratch)!=identity:
+            raise ValueError("Document reader temporary directory identity changed")
+        return str(candidate)
+    raise FileExistsError("Document reader temporary directory name budget exhausted")
+
+
+@contextmanager
+def _worker_temp_scope(work):
+    """Bind every default temporary file to the verified disposable worker.
+
+    A frozen AppContainer process may resolve/cache an inaccessible AC/Temp
+    even when its launcher supplied TEMP/TMP. Never grant or use that profile
+    path; the pre-authorized request workspace is the only writable scope.
+    """
+    work=Path(work)
+    before=require_plain_directory(work)
+    if work.resolve()!=Path.cwd().resolve() or work.name!="work":
+        raise ValueError("Scratch requires the exact disposable reader work directory")
+    work=work.resolve()
+    scratch=work/"scratch"
+    # On Windows inherit the launcher-authorized private work DACL and low
+    # integrity label, rather than replacing them with CPython's 0700 DACL.
+    scratch.mkdir(mode=0o777 if os.name=="nt" else 0o700,exist_ok=False)
+    identity=require_plain_directory(scratch)
+    if scratch.resolve().parent!=work or require_plain_directory(work)!=before:
+        raise ValueError("Document reader scratch identity changed")
+    keys=("TEMP","TMP","TMPDIR")
+    old_env={key:os.environ.get(key) for key in keys}
+    old_temp=tempfile.tempdir
+    old_mkdtemp=tempfile.mkdtemp
+    try:
+        # Set the Python cache explicitly as well as the child-process
+        # environment. The worker is a single-use, isolated process.
+        tempfile.tempdir=str(scratch)
+        if os.name=="nt":
+            # TemporaryDirectory resolves mkdtemp from this module; preserve
+            # its normal lifecycle while using inherited ACLs only here.
+            tempfile.mkdtemp=lambda suffix=None,prefix=None,dir=None: _inherited_worker_mkdtemp(scratch,identity,suffix,prefix,dir)
+        for key in keys:os.environ[key]=str(scratch)
+        yield scratch
+    finally:
+        tempfile.tempdir=old_temp
+        tempfile.mkdtemp=old_mkdtemp
+        for key,value in old_env.items():
+            if value is None:os.environ.pop(key,None)
+            else:os.environ[key]=value
+        if require_plain_directory(work)!=before or require_plain_directory(scratch)!=identity:
+            raise ValueError("Document reader scratch identity changed")
+
+
 def worker_main(work):
-    work=Path(work).resolve()
+    work=Path(work)
+    require_plain_directory(work)
+    work=work.resolve()
     if work!=Path.cwd().resolve() or work.name!="work":return 2
     req,inp=request_from_disk(work)
     _source_process_limits(req["route"])
+    with _worker_temp_scope(work):
+        return _run_worker_request(work,req,inp)
+
+
+def _run_worker_request(work,req,inp):
     context=req["context"]
     if req["route"] in ("image","pdf"):
         from src.engine.extractors import local_ocr
