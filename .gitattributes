@@ -10,3 +10,8 @@
 
 # Exact previously qualified DWG Cargo.lock uses LF; preserve its original SHA in Windows checkouts.
 /benchmark/manifests/GENERAL_DWG_EV264_TEST_Cargo.lock text eol=lf
+
+# Exact upstream Vulkan notice bytes are runtime SHA-pinned. Preserve their
+# original LF content byte-for-byte on Windows; do not change the separately
+# qualified IFC cache-input checkout representation.
+/packaging/third_party/managed-vulkan-candidate/** -text
