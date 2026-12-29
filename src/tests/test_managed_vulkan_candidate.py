@@ -109,3 +109,12 @@ def test_exact_same_launch_and_real_profile_qualification(tmp_path):
     assert managed.runtime_launch_options(tmp_path,profile,"cpu")==["-ngl","0","-c","8192","-t","4","--reasoning","off"]
     (tmp_path/"ggml-vulkan.dll").touch()
     assert managed.runtime_launch_options(tmp_path,profile,"cpu")[:2]==["--device","none"]
+
+def test_final_source_bundle_merger_requires_all_exact_new_sources():
+    from scripts.prepare_distribution_source_manifest import validate_base
+    repo=Path(__file__).resolve().parents[2]
+    manifest=json.loads((repo/"docs/internal/SERAPEUMAI_CANDIDATE_SOURCE_BUNDLE_MANIFEST.json").read_text())
+    validate_base(manifest)
+    row=next(x for x in manifest["archives"] if x["path"].startswith("managed-vulkan/"))
+    row["sha256"]="0"*64
+    with pytest.raises(ValueError,match="Vulkan"):validate_base(manifest)

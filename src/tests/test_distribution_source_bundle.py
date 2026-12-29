@@ -151,7 +151,9 @@ def test_current_source_pins_reconcile_previous_qualified_receipts():
     from scripts.verify_fpdf_distribution_inputs import SOURCE
     previous_base={r["path"]:r for r in final if not r["path"].startswith("ifc/")}
     assert SOURCE["path"] not in previous_base
-    assert {r["path"]:r for r in base}=={**previous_base,SOURCE["path"]:SOURCE}
+    from scripts.prepare_distribution_source_manifest import VULKAN_SOURCES
+    assert not ({r["path"] for r in VULKAN_SOURCES}&set(previous_base))
+    assert {r["path"]:r for r in base}=={**previous_base,SOURCE["path"]:SOURCE,**{r["path"]:r for r in VULKAN_SOURCES}}
     assert {r["path"]:r["sha256"] for r in final if r["path"].startswith("ifc/")}=={"ifc/"+r["filename"]:r["sha256"] for r in ifc.values()}
     native=read("docs/internal/SERAPEUMAI_OCR_556_NATIVE_EVIDENCE.json")["native_files"]
     assert {k:v["sha256"] for k,v in native.items()}=={k:v for k,v in OCR_PINS.items() if not k.startswith("tessdata/")}

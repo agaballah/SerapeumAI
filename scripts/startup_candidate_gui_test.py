@@ -1980,7 +1980,7 @@ def second_private_project():
     (project/"new-quotation.txt").write_text(quote_second,encoding="utf-8")
     proc=subprocess.Popen([str(exe)],cwd=root)
     try:
-        main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"second main window")
+        main=wait(lambda:window(proc.pid,"SerapeumAI | Engineering Workspace"),"second main window")
         handle_pdf_tools_warning(proc,"second-project")
         second=open_project(proc,main,"second_project")
         private_reuse_gui(proc,main,second,"second_project")
@@ -2453,7 +2453,7 @@ def handle_pdf_tools_warning(proc, cycle):
 def one_cycle(cycle):
     proc = subprocess.Popen([str(exe)], cwd=root)
     try:
-        main = wait(lambda: window(proc.pid, "Serapeum AI | Engineering Truth Engine"), "main window")
+        main = wait(lambda: window(proc.pid, "SerapeumAI | Engineering Workspace"), "main window")
         handle_pdf_tools_warning(proc,cycle)
         if cycle=="first" and os.environ.get("SERAPEUM_VERIFY_WORKSPACE")=="1":
             def shell_text(label, tag):
@@ -2605,7 +2605,7 @@ def one_cycle(cycle):
     finally:
         if proc.poll() is None:
             try:
-                main = window(proc.pid, "Serapeum AI | Engineering Truth Engine")
+                main = window(proc.pid, "SerapeumAI | Engineering Workspace")
                 if main:
                     screenshot(main, f"{cycle}-failure")
                     _,image=screenshot(main,f"{cycle}-failure-ocr")
@@ -2744,7 +2744,7 @@ def exercise_engineering_interruption(db):
     def mount(tag):
         proc=subprocess.Popen([str(exe)], cwd=root,env=env)
         try:
-            main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"engineering interruption app",35)
+            main=wait(lambda:window(proc.pid,"SerapeumAI | Engineering Workspace"),"engineering interruption app",35)
             handle_pdf_tools_warning(proc,tag)
             assert open_project(proc,main,tag)==db
             inspect_context(db)
@@ -2806,7 +2806,7 @@ def exercise_engineering_interruption(db):
         armed.clear();released.set()
         if proc and proc.poll() is None:
             try:
-                main=window(proc.pid,"Serapeum AI | Engineering Truth Engine")
+                main=window(proc.pid,"SerapeumAI | Engineering Workspace")
                 if main:
                     _,image=screenshot(main,"engineering-interruption-failure")
                     labels,_=ocr(np.array(image))
@@ -2858,7 +2858,7 @@ def prove_actual_packaged_model(db):
         use_env=env if backup is None else dict(env,SERAPEUM_LM_STUDIO_ENABLED="0")
         proc=subprocess.Popen([str(exe)],cwd=root,env=use_env)
         try:
-            main=wait(lambda:window(proc.pid,"Serapeum AI | Engineering Truth Engine"),"actual model app",150 if managed_gui else 35)
+            main=wait(lambda:window(proc.pid,"SerapeumAI | Engineering Workspace"),"actual model app",150 if managed_gui else 35)
             handle_pdf_tools_warning(proc,cycle)
             if backup is None:
                 assert open_project(proc,main,cycle)==db
@@ -2901,7 +2901,7 @@ def prove_actual_packaged_model(db):
                proposals=payload.get("model_proposal"),result=(payload.get("result") or {}).get("computed_result"))
         if managed_gui:
             logs=list(root.rglob("serapeum.log"))
-            assert any("App-owned local CPU runtime ready" in log.read_text(encoding="utf-8",errors="replace") for log in logs), "App-owned local session not evidenced"
+            assert any(any(marker in log.read_text(encoding="utf-8",errors="replace") for marker in ("App-owned local CPU runtime ready","App-owned local VULKAN runtime ready")) for log in logs), "App-owned local session not evidenced"
             record("app-owned-local-runtime-proof",alias=alias,provider="app_owned_offline",external_provider=False)
         assert state=="PROPOSED" and payload["result"]["computed_result"]=="30",payload["reason"]
         assert not payload["can_govern_truth"] and payload["engineering_context"]["stage"]=="TENDER"
@@ -3022,7 +3022,7 @@ def prove_actual_packaged_model(db):
     finally:
         if proc and proc.poll() is None:
             try:
-                main=window(proc.pid,"Serapeum AI | Engineering Truth Engine")
+                main=window(proc.pid,"SerapeumAI | Engineering Workspace")
                 if main:
                     _,image=screenshot(main,"real-model-gui-failure")
                     labels,_=ocr(np.array(image))

@@ -33,3 +33,11 @@ def test_brand_mark_native_and_language_switch_visible_source():
     s=(root/"src/ui/main_window.py").read_text()
     assert "mark.create_line" in s and "ENGINEERING WORKSPACE" in s and "مساحة العمل الهندسية" in s
     assert "border_color=Theme.BRAND if key == page_name" in s
+
+def test_installed_gui_probe_tracks_current_window_title():
+    root=Path(__file__).resolve().parents[2]
+    s=(root/"src/ui/main_window.py").read_text()
+    probe=(root/"scripts/startup_candidate_gui_test.py").read_text()
+    assert 'self.title("SerapeumAI | Engineering Workspace")' in s
+    assert probe.count("SerapeumAI | Engineering Workspace")==7
+    assert "Serapeum AI | Engineering Truth Engine" not in probe
