@@ -158,6 +158,16 @@ a = Analysis(
     noarchive=False,
 )
 
+# Filter only independently verified redundant wheel data; reject every
+# unexpected staged path before compiling the app rather than weakening the
+# final reader-runtime security manifest.
+from scripts.verify_portable_collection import audit_collection
+a.datas, collection_result = audit_collection(
+    a.datas, a.binaries, a.zipfiles,
+    os.environ.get("SERAPEUM_PRIVATE_COLLECTION_ANALYSIS_RECEIPT"),
+)
+print("Portable collection preflight:", collection_result["retained_count"],
+      "retained,", collection_result["excluded_count"], "exact non-runtime exclusions")
 fpdf_policy["verify_analysis"](a.pure, a.datas)
 # Private trial: check the actual Analysis TOC (not a mutable runner image
 # assumption) before constructing a PYZ, EXE or COLLECT artifact. The existing
