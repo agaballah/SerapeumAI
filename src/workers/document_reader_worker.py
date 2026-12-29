@@ -313,6 +313,50 @@ def _source_process_limits(route=None):
     socket.create_connection=denied
 
 
+def _verified_private_temp_path(scratch, identity, path, *, windows_access_denied=False):
+    """Verify every confined directory component without following a reparse point.
+
+    Windows' strict realpath requests a normalized path from a handle. A
+    zero-capability AppContainer can be denied that namespace operation even
+    when lstat can read the exact directory entry. Only the specific WinError
+    5 case may use non-strict canonicalization, and only with independently
+    available, stable nonzero file identities for the entire confined chain.
+    No path outside the launcher-authorized scratch can be admitted.
+    """
+    scratch,path=Path(scratch),Path(path)
+    if not scratch.is_absolute() or not path.is_absolute():
+        raise ValueError("Document reader temporary directory path not absolute")
+    try:relative=path.relative_to(scratch)
+    except ValueError:raise ValueError("Temporary directory outside reader scratch") from None
+    if ".." in relative.parts:
+        raise ValueError("Temporary directory outside reader scratch")
+    def snapshot():
+        cursor=scratch
+        root=require_plain_directory(cursor)
+        if root!=identity:
+            raise ValueError("Document reader scratch identity changed")
+        chain=[root]
+        for component in relative.parts:
+            cursor=cursor/component
+            chain.append(require_plain_directory(cursor))
+        return tuple(chain)
+    before=snapshot()
+    try:
+        canonical=path.resolve(strict=True)
+    except PermissionError as exc:
+        if not windows_access_denied or getattr(exc,"winerror",None)!=5:
+            raise
+        # CPython can return only parent-enumerated attributes after a denied
+        # Windows handle open, with no file index. That is insufficient for
+        # this fallback. Require actual file identities on the scratch volume.
+        if any(dev!=identity[0] or ino<=0 for dev,ino in before):
+            raise ValueError("Document reader temporary directory identity unavailable") from exc
+        canonical=path.resolve(strict=False)
+    if canonical!=path or snapshot()!=before:
+        raise ValueError("Linked or replaced document reader temporary directory path")
+    return before
+
+
 def _inherited_worker_mkdtemp(scratch, identity, suffix=None, prefix=None, dir=None):
     """Create only a child of the pre-authorized disposable scratch.
 
@@ -336,16 +380,7 @@ def _inherited_worker_mkdtemp(scratch, identity, suffix=None, prefix=None, dir=N
             raise ValueError("Unsafe document reader temporary directory parent")
         parent=Path(dir)
         if not parent.is_absolute():parent=Path.cwd()/parent
-        try:relative=parent.relative_to(scratch)
-        except ValueError:raise ValueError("Temporary directory outside reader scratch") from None
-        if ".." in relative.parts:
-            raise ValueError("Temporary directory outside reader scratch")
-        cursor=scratch
-        for component in relative.parts:
-            cursor=cursor/component
-            require_plain_directory(cursor)
-        if parent.resolve(strict=True)!=parent:
-            raise ValueError("Linked document reader temporary directory parent")
+    parent_chain=_verified_private_temp_path(scratch,identity,parent,windows_access_denied=os.name=="nt")
     for _ in range(64):
         candidate=parent/(prefix+os.urandom(16).hex()+suffix)
         try:
@@ -354,9 +389,9 @@ def _inherited_worker_mkdtemp(scratch, identity, suffix=None, prefix=None, dir=N
             os.mkdir(candidate)
         except FileExistsError:
             continue
-        require_plain_directory(candidate)
-        if candidate.resolve(strict=True).parent!=parent or require_plain_directory(scratch)!=identity:
-            raise ValueError("Document reader temporary directory identity changed")
+        candidate_chain=_verified_private_temp_path(scratch,identity,candidate,windows_access_denied=os.name=="nt")
+        if candidate_chain[:-1]!=parent_chain:
+            raise ValueError("Document reader temporary directory parent identity changed")
         return str(candidate)
     raise FileExistsError("Document reader temporary directory name budget exhausted")
 

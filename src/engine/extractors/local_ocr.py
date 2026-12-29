@@ -76,8 +76,14 @@ def _ocr_run(arguments,workspace,timeout=60,check=True,text=False,single_thread=
         # Sequential crop lists avoid OpenMP oversubscription on engineer
         # laptops; this changes no model, pixel or recognition parameters.
         env["OMP_THREAD_LIMIT"]="1"
-    options={"cwd":str(workspace),"env":env,"stdin":subprocess.DEVNULL,"capture_output":True,
-             "timeout":timeout,"check":check}
+    # Windows AppContainer deliberately denies the NUL device; DEVNULL
+    # opens it in the parent before CreateProcessW. An empty anonymous stdin
+    # pipe gives the pinned child immediate EOF without opening any device or
+    # inheriting the worker's input. The existing captured stdout/stderr use
+    # the same bounded process/job and timeout; no shell or extra handles.
+    options={"cwd":str(workspace),"env":env,"input":"" if text else b"",
+             "capture_output":True,"timeout":timeout,"check":check,
+             "close_fds":True,"shell":False}
     if text:
         options.update({"text":True,"encoding":"utf-8"})
     if os.name=="nt":
