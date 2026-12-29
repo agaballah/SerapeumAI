@@ -59,7 +59,7 @@ logger = logging.getLogger(__name__)
 class MainApp(ctk.CTk):
     def __init__(self, root_dir: str = None, app_root: str | None = None):
         super().__init__()
-        self.title("Serapeum AI | Engineering Truth Engine")
+        self.title("SerapeumAI | Engineering Workspace")
         # The default 1400x900 logical window used to extend beyond small
         # laptop/CI screens, hiding the send button and review controls.
         scale=max(1.0,float(getattr(self,"_get_window_scaling",lambda:1.0)()))
@@ -236,10 +236,26 @@ class MainApp(ctk.CTk):
         # Logo using standard tk.Label to bypass CTK white-box bug
         self.frame_identity = tk.Frame(self.frame_sidebar, bg=Theme.BG_DARKER)
         self.frame_identity.grid(row=0,column=0,sticky='ew')
-        self.lbl_logo = tk.Label(self.frame_identity, text="SERAPEUM", font=("Segoe UI",20,"bold") if self._compact_ui else Theme.FONT_H1,
-                                 fg=Theme.TEXT_MAIN, bg=Theme.BG_DARKER,
+        # A restrained portal mark, drawn as two native architectural
+        # outlines. It scales with the existing native widget; no generated logo
+        # bitmap, external typeface, or new runtime dependency.
+        brand=tk.Frame(self.frame_identity,bg=Theme.BG_DARKER)
+        brand.pack(fill="x",padx=14,pady=(5,2) if self._compact_ui else (15,6))
+        mark=tk.Canvas(brand,width=36,height=36,bg=Theme.BG_DARKER,bd=0,highlightthickness=0)
+        mark.pack(side="left",padx=(0,8))
+        mark.create_line(4,31,4,5,32,5,32,31,fill=Theme.BRAND,width=2)
+        mark.create_line(11,31,11,12,25,12,25,31,fill=Theme.BRAND,width=2)
+        mark.create_line(4,31,32,31,fill=Theme.BRAND,width=2)
+        copy=tk.Frame(brand,bg=Theme.BG_DARKER)
+        copy.pack(side="left",fill="x",expand=True)
+        self.lbl_logo = tk.Label(copy, text="SERAPEUM", font=("Segoe UI",17,"bold") if self._compact_ui else ("Segoe UI",21,"bold"),
+                                 fg=Theme.TEXT_MAIN, bg=Theme.BG_DARKER,anchor="w",
                                  padx=0, pady=0, borderwidth=0, highlightthickness=0)
-        self.lbl_logo.pack(padx=14,pady=(3,1) if self._compact_ui else (12,3))
+        self.lbl_logo.pack(fill="x")
+        self.lbl_brand_caption=tk.Label(copy,text="ENGINEERING WORKSPACE",font=("Segoe UI",8,"bold"),
+                                        fg=Theme.BRAND,bg=Theme.BG_DARKER,anchor="w",borderwidth=0,highlightthickness=0)
+        self.lbl_brand_caption.pack(fill="x")
+        tk.Frame(self.frame_identity,bg=Theme.BORDER_DIM,height=1).pack(fill="x",padx=14,pady=(2,5))
 
         attributes = ("btn_dashboard", "btn_docs", "btn_chat", "btn_facts", "btn_schedule", "btn_truth_map")
         for row, (route, attribute) in enumerate(zip(ROUTES, attributes), 1):
@@ -393,7 +409,7 @@ class MainApp(ctk.CTk):
                            bg_color=Theme.BG_DARKER,
                            border_width=1, border_color=Theme.BG_DARK,
                            text_color=Theme.TEXT_MAIN, hover_color=Theme.BG_DARK, font=Theme.FONT_BODY,
-                           anchor="w")
+                           anchor="w",corner_radius=Theme.CORNER)
         btn.configure(height=24 if self._compact_ui else 28)
         btn.grid(row=row,column=0,padx=10 if self._compact_ui else 15,pady=1 if self._compact_ui else 3,sticky="ew")
         self._nav_buttons[page_name] = btn
@@ -406,7 +422,7 @@ class MainApp(ctk.CTk):
         self.frame_content.grid_rowconfigure(1, weight=1)
 
         self.workspace_bar = ctk.CTkFrame(self.frame_content, fg_color=Theme.BG_DARKER,
-                                           corner_radius=10, border_width=1, border_color=Theme.BORDER_DIM)
+                                           corner_radius=Theme.CORNER, border_width=1, border_color=Theme.BORDER_DIM)
         self.workspace_bar.grid(row=0, column=0, sticky="ew", padx=12, pady=(10, 2))
         self.workspace_bar.grid_columnconfigure(0, weight=1)
         self.workspace_title = ctk.CTkLabel(self.workspace_bar, text="", anchor="w", font=Theme.FONT_H3)
@@ -634,6 +650,8 @@ class MainApp(ctk.CTk):
         title, guide, project = shell_copy(self._selected_page, self._shell_arabic, self.active_project_id)
         anchor = "e" if self._shell_arabic else "w"
         self.workspace_title.configure(text=title, anchor=anchor)
+        if hasattr(self,"lbl_brand_caption"):
+            self.lbl_brand_caption.configure(text="مساحة العمل الهندسية" if self._shell_arabic else "ENGINEERING WORKSPACE")
         self.workspace_guide.configure(text=guide, anchor=anchor, justify="right" if self._shell_arabic else "left")
         from src.infra.services.managed_runtime import session
         active=session()
@@ -649,7 +667,7 @@ class MainApp(ctk.CTk):
             self._refresh_workspace_bar()
             for key, button in getattr(self, "_nav_buttons", {}).items():
                 button.configure(fg_color=Theme.SURFACE if key == page_name else Theme.BG_DARKER,
-                                 border_color=Theme.ACCENT if key == page_name else Theme.BORDER_DIM)
+                                 border_color=Theme.BRAND if key == page_name else Theme.BORDER_DIM)
             page.tkraise()
             page.on_show()
 

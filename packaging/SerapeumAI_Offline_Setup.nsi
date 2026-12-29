@@ -101,7 +101,7 @@ Section "SerapeumAI desktop application" SEC_APP
 SectionEnd
 
 !ifdef LOCAL_RUNTIME_STAGE
-Section "App-owned offline CPU runtime (internal candidate)" SEC_RUNTIME
+Section "App-owned offline runtime (internal candidate)" SEC_RUNTIME
   SectionIn RO
   SetOutPath "$INSTDIR\managed_runtime"
 !ifdef EXTERNAL_MODEL_NAME

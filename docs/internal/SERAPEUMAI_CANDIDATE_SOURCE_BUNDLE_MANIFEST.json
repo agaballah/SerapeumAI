@@ -1,6 +1,6 @@
 {
   "status": "INCOMPLETE_INTERNAL_CANDIDATE_NOT_DISTRIBUTED",
-  "scope": "Verified source archives for OCR, GEOS, selected Python components and conservative all ezdgn Cargo.lock registry sources. Includes published code/source and recipes, not a complete license conclusion. IFC source-built alternate pending; Microsoft runtime not open-source. Final source package must be bound to approved installed binary manifest.",
+  "scope": "Verified source archives for OCR, GEOS, selected Python components and conservative all ezdgn Cargo.lock registry sources. Includes published code/source and recipes, not a complete license conclusion. IFC source-built alternate pending; Microsoft runtime not open-source. Final source package must be bound to approved installed binary manifest. Includes five exact archived inputs of the optional EV566 Vulkan managed runtime source profile.",
   "open": [
     "IFC exact compiled corresponding source / source build parity",
     "final actual native component and license-specific disposition",
@@ -433,6 +433,36 @@
       "url": "https://files.pythonhosted.org/packages/ec/be/440da8ede1cf7aaff73be5c5a6d0dc6f2938df6604ffbc313f9c6dc63f55/fpdf2-2.9.0.tar.gz",
       "sha256": "af2e7e06a5a2f9e32e24b146b56f58166142dfff45f55370ab03bfac9c8e3e21",
       "bytes": 408671
+    },
+    {
+      "path": "managed-vulkan/shaderc.tar.gz",
+      "url": "https://codeload.github.com/google/shaderc/tar.gz/b64fd42c4a2a9d501c47aca5d3571f7673a5e9cc",
+      "sha256": "b0f73c2f50df5f24e78fae6d04f1e95131c65ea3ea13fd8998a317a5d632a51f",
+      "bytes": 237669
+    },
+    {
+      "path": "managed-vulkan/glslang.tar.gz",
+      "url": "https://codeload.github.com/KhronosGroup/glslang/tar.gz/e1b562a8bed273a02f30b59b66a5d499793cede5",
+      "sha256": "907174a24713c6202c146f164bf81783f1fbc79c8cb821a30f18f159eb980312",
+      "bytes": 4641535
+    },
+    {
+      "path": "managed-vulkan/spirv-tools.tar.gz",
+      "url": "https://codeload.github.com/KhronosGroup/SPIRV-Tools/tar.gz/ef96ed763b43b59b33b31b362f09a02b729fa1c9",
+      "sha256": "82c62146083fd558735a3171cf97cfc47903ca7d368482e87f94bd44883c0f00",
+      "bytes": 3559528
+    },
+    {
+      "path": "managed-vulkan/spirv-headers.tar.gz",
+      "url": "https://codeload.github.com/KhronosGroup/SPIRV-Headers/tar.gz/04fd3caa1e8267e4d95c806cad901181728e1006",
+      "sha256": "392f4801409aad9c4f1b77745f179952fd6264e4c8bd0fc1bc45dfa6807bf6d0",
+      "bytes": 594644
+    },
+    {
+      "path": "managed-vulkan/vulkan-headers.tar.gz",
+      "url": "https://codeload.github.com/KhronosGroup/Vulkan-Headers/tar.gz/refs/tags/vulkan-sdk-1.4.357.0",
+      "bytes": 3376379,
+      "sha256": "e87dce08116151f6b6d7de6b6faf41498e87e6cf848ff16fa3bd5402190ad4a3"
     }
   ]
 }

@@ -26,6 +26,16 @@ $driveRoot=[System.IO.Path]::GetPathRoot([System.IO.Path]::GetFullPath($WorkPare
 $drive=[System.IO.DriveInfo]::new($driveRoot)
 $gpu=$null
 if($tools['nvidia-smi']){ $gpu=(& nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv,noheader,nounits 2>$null | Out-String).Trim() }
+$gpuEligible=$false
+if($gpu){
+    $lines=@($gpu -split "`r?`n" | Where-Object {$_.Trim()})
+    if($lines.Count -eq 1){
+        $parts=@($lines[0].Split(',') | ForEach-Object {$_.Trim()})
+        if($parts.Count -eq 3 -and $parts[0] -match '^NVIDIA GeForce RTX 4060( Laptop GPU)?$'){
+            $gpuEligible=([int]$parts[1] -ge 7800 -and [int]$parts[1] -le 8192 -and [int]$parts[2] -ge 6800 -and $memory.AvailableBytes -ge 6GB)
+        }
+    }
+}
 $model=[ordered]@{supplied=$false;exact=$false;bytes=$null}
 if($ModelPath -and (Test-Path -LiteralPath $ModelPath -PathType Leaf)){
     $item=Get-Item -LiteralPath $ModelPath
@@ -42,9 +52,14 @@ if($ModelPath -and (Test-Path -LiteralPath $ModelPath -PathType Leaf)){
     nsis_version=$nsisVersion
     available_ram_gib=$free
     cpu_only_model_startup_floor_gib=11
-    live_model_memory_eligible=($free -ge 11)
+    live_model_memory_eligible=($memory.AvailableBytes -ge 11GB -or $gpuEligible)
+    qualified_vulkan_profile_entry_eligible=$gpuEligible
+    vulkan_startup_ram_mib=6144
+    vulkan_startup_free_vram_mib=6800
+    vulkan_continuous_stop_ram_mib=2560
+    vulkan_continuous_stop_free_vram_mib=768
     nvidia_status_mib=$gpu
-    gpu_path_qualified=$false
+    gpu_path_qualified=$false # Read-only entry preflight is not actual installed qualification.
     selected_model=$model
     free_workspace_gib=[math]::Round($drive.AvailableFreeSpace/1GB,2)
     planning_workspace_floor_gib=80

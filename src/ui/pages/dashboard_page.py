@@ -47,7 +47,7 @@ class DashboardPage(BasePage):
         self.lbl_title.pack(side="left")
 
         self.quick_actions = ctk.CTkFrame(self.scroll_body, fg_color=Theme.SURFACE,
-                                              corner_radius=12, border_width=1, border_color=Theme.BORDER_DIM)
+                                              corner_radius=Theme.CORNER, border_width=1, border_color=Theme.BORDER_DIM)
         self.quick_actions.grid(row=1, column=0, sticky="ew", padx=22, pady=(5, 8))
         self.quick_actions.grid_columnconfigure((0, 1, 2), weight=1)
         self.quick_hint = ctk.CTkLabel(self.quick_actions, text="", font=Theme.FONT_BODY,
@@ -62,7 +62,7 @@ class DashboardPage(BasePage):
             self.quick_buttons.append(btn)
         self.quick_actions.bind("<Configure>", self._resize_quick_hint, add="+")
         self.folder_card = ctk.CTkFrame(self.scroll_body, fg_color=Theme.SURFACE,
-                                        corner_radius=10, border_width=1, border_color=Theme.BORDER_DIM)
+                                        corner_radius=Theme.CORNER, border_width=1, border_color=Theme.BORDER_DIM)
         self.folder_card.grid(row=2, column=0, sticky="ew", padx=22, pady=(8, 12))
         self.folder_card.grid_columnconfigure(1, weight=1)
         self.folder_header = ctk.CTkLabel(self.folder_card, text="Document control", font=Theme.FONT_H2, anchor="w")
@@ -90,7 +90,7 @@ class DashboardPage(BasePage):
         self.card_links = self._create_stat_card(self.grid_stats, "Knowledge Links", "0", 2)
 
         # Activity & Diagnostics Section
-        self.frame_activity = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKER, corner_radius=15,
+        self.frame_activity = ctk.CTkFrame(self.scroll_body, fg_color=Theme.BG_DARKER, corner_radius=Theme.CORNER,
                                          border_width=1, border_color=Theme.BG_DARK)
         self.frame_activity.grid(row=4, column=0, sticky="nsew", padx=22, pady=(10, 18))
         self.frame_activity.grid_columnconfigure(0, weight=1)
@@ -142,7 +142,7 @@ class DashboardPage(BasePage):
                          borderwidth=0, highlightthickness=0)
         lbl_t.pack(pady=(9, 0), padx=10)
 
-        lbl_v = tk.Label(card, text=value, font=Theme.FONT_H1, fg=Theme.PRIMARY, bg=Theme.BG_DARKER,
+        lbl_v = tk.Label(card, text=value, font=Theme.FONT_H1, fg=Theme.BRAND, bg=Theme.BG_DARKER,
                          borderwidth=0, highlightthickness=0)
         lbl_v.pack(pady=(1, 9), padx=10)
 

@@ -1,4 +1,4 @@
-"""Application-owned, pinned offline CPU runtime candidate.
+"""Application-owned, pinned offline CPU and qualified Vulkan runtime.
 
 Supports exact legacy trial and selected coordinator kit profiles; neither
 is an independent engineering authority or automatically downloaded.
@@ -16,6 +16,8 @@ import subprocess
 import time
 import tempfile
 import threading
+import re
+import logging
 from contextlib import contextmanager
 
 RUNTIME_ZIP_SHA="60d3182c9ef369847771545e47a28904823e3309ca5c36044f1ab503c00acf9f"
@@ -58,6 +60,16 @@ RUNTIME_PINS={
     "llama.dll":"7b9f17d1c4c14f1266b5118bf4f3413c65adff461ffa375599fb2a405dd55bc3",
     "mtmd.dll":"0fbdc041237ae070987f9b39a9ca67308f2c040bb058d1116f9414ef0e190314",
 }
+
+# Exact EV566 same-model qualified Vulkan archive and source notices.
+VULKAN_ZIP_SHA="8f818781ad7e71cd4456761a57a8dde9b070dc4ec925d8aa76fc5ba84985452f"
+VULKAN_BACKEND_PINS={"ggml-vulkan.dll":"aee130429c3d97855142bd8b7ac48736b97bacd12a282340a0cb550e4194439a"}
+VULKAN_NOTICE_PINS={'shaderc-LICENSE': 'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4', 'glslang-LICENSE': '17e70c676e1521ff3e4686f04a2053d93a7e28a33be8de7ec37ab0ff72feb677', 'spirv-tools-LICENSE': 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30', 'spirv-headers-LICENSE': 'ea43b1de38a6f90c488800d66dec1ed671e68cda530266bc96951fb5b6307613', 'vulkan-headers-LICENSE': '95ad366d23fadf701d355bc45fb8b82ae2d700239471d35d41286ac3b08ff903', 'vulkan-headers-Apache-2.0': 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30', 'vulkan-headers-MIT': '1ca3502222d967f3be5751c55f6b7ee735b5383909c3b501495f54b216dbf227'}
+VULKAN_PINS={**VULKAN_BACKEND_PINS,**VULKAN_NOTICE_PINS}
+VULKAN_START_RAM_MIB=6144
+VULKAN_START_VRAM_MIB=6800
+VULKAN_STOP_RAM_MIB=2560
+VULKAN_STOP_VRAM_MIB=768
 
 
 def _sha(path):
@@ -103,6 +115,8 @@ def _payload_shape(root):
         raise ValueError("Offline runtime files are missing or unexpected. Use the exact offline kit.")
     profile=model_profile(models.pop())
     pins={**RUNTIME_PINS,**profile["notices"],profile["name"]:profile["sha"]}
+    if "ggml-vulkan.dll" in names and profile["name"]==SELECTED_MODEL_NAME:
+        pins.update(VULKAN_PINS)
     if names!=set(pins):
         raise ValueError("Offline runtime files are missing or unexpected. Use the exact offline kit.")
     for name in pins:
@@ -126,6 +140,57 @@ def require_memory_headroom(profile):
     if available<minimum:
         raise ValueError(f"Not enough available RAM for the local assistant ({available:.1f} GiB available; {minimum} GiB startup minimum). Local document review is available. Close other applications and restart SerapeumAI to retry.")
 
+def vulkan_gpu_snapshot():
+    """Read the installed driver utility, not a bundled proprietary component.
+    Only the single RTX 4060 laptop GPU profile actually exercised by EV566 is
+    admitted. Unknown adapters, unavailable telemetry or parsing fail closed.
+    """
+    import psutil
+    utility=Path(os.environ.get("SystemRoot", r"C:\Windows"))/"System32"/"nvidia-smi.exe"
+    result=subprocess.run([str(utility),"--query-gpu=name,memory.total,memory.free",
+        "--format=csv,noheader,nounits"],capture_output=True,text=True,timeout=5,
+        check=True,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+    rows=[line.split(",") for line in result.stdout.splitlines() if line.strip()]
+    if len(rows)!=1 or len(rows[0])!=3:raise ValueError("Unqualified GPU profile.")
+    name,total,free=(x.strip() for x in rows[0])
+    if not re.fullmatch(r"NVIDIA GeForce RTX 4060(?: Laptop GPU)?",name,re.I) or not 7800<=int(total)<=8192:
+        raise ValueError("Unqualified GPU profile.")
+    return psutil.virtual_memory().available//2**20,int(free)
+
+
+def select_runtime_backend(root,profile):
+    """No download, different model or unsupported GPU guess.
+    CPU remains the independent original safe path at its unchanged RAM floor.
+    """
+    if profile["name"]==SELECTED_MODEL_NAME and (root/"ggml-vulkan.dll").is_file():
+        try:
+            ram,vram=vulkan_gpu_snapshot()
+            if ram>=VULKAN_START_RAM_MIB and vram>=VULKAN_START_VRAM_MIB:return "vulkan"
+        except (OSError,ValueError,subprocess.SubprocessError):
+            pass
+    require_memory_headroom(profile)
+    return "cpu"
+
+def runtime_launch_options(root,profile,backend):
+    """Exact tested invocation; one slot for GPU, original CPU profile unchanged."""
+    if backend=="vulkan":
+        if profile["name"]!=SELECTED_MODEL_NAME:raise ValueError("Unqualified Vulkan model profile.")
+        return ["--device","Vulkan0","-ngl","auto","--fit","on","--fit-target","1024",
+                "--fit-ctx","8192","-c","8192","-np","1","-t","4","--reasoning","off",
+                "--load-mode","dio","-lv","4"]
+    if backend!="cpu":raise ValueError("Unqualified local runtime backend.")
+    options=["-ngl","0","-c",str(profile["context"]),"-t","4",*profile["extra_args"]]
+    return ["--device","none",*options] if (root/"ggml-vulkan.dll").exists() else options
+
+
+def qualified_vulkan_startup(log):
+    return bool(re.search(r"offloaded 33/33 layers",log,re.I)
+                and re.search(r"n_ctx\s*=\s*8192\b",log)
+                and re.search(r"using device Vulkan0 \(NVIDIA GeForce RTX 4060(?: Laptop GPU)?\)",log,re.I)
+                and re.search(r"load_mode\s*=\s*dio",log,re.I)
+                and re.search(r"n_slots\s*=\s*1,\s*n_ctx_slot\s*=\s*8192",log,re.I)
+                and not re.search(r"falling back to buffered I/O",log,re.I))
+
 
 class ManagedRuntime:
     def __init__(self,install_root):
@@ -138,16 +203,53 @@ class ManagedRuntime:
         self.context_tokens=3072
         self._private_temp=None
         self._restart_permitted=True
+        self._guard_failed=False
+        self._guard_stop=None
+        self._guard_thread=None
+        self._runtime_log=bytearray()
+        self._capture_startup=False
+        self._log_thread=None
+        self.backend="unselected"
+
+    def _drain_vulkan_startup(self,proc):
+        # Keep only bounded startup metadata in memory. Inference logging is
+        # discarded; no prompts, project texts, tokens or logs on disk.
+        try:
+            while True:
+                chunk=proc.stdout.read1(4096)
+                if not chunk:return
+                if self._capture_startup and len(self._runtime_log)<131072:
+                    self._runtime_log.extend(chunk[:131072-len(self._runtime_log)])
+        except (OSError,ValueError):pass
+
+    def _guard_vulkan(self,proc):
+        while not self._guard_stop.wait(.6):
+            if proc.poll() is not None:return
+            try:
+                ram,vram=vulkan_gpu_snapshot()
+                if ram>=VULKAN_STOP_RAM_MIB and vram>=VULKAN_STOP_VRAM_MIB:continue
+                reason="Local Vulkan runtime resource safety threshold breached."
+            except (OSError,ValueError,subprocess.SubprocessError):
+                reason="Local Vulkan runtime resource monitoring unavailable."
+            self._guard_failed=True; self._restart_permitted=False; self.ready=False; self.reason=reason
+            try:
+                if proc.poll() is None:
+                    proc.terminate()
+                    try:proc.wait(timeout=8)
+                    except subprocess.TimeoutExpired:proc.kill();proc.wait(timeout=5)
+            except OSError:pass
+            return
 
     def start(self,timeout=120):
         self._restart_permitted=False
+        self._guard_failed=False
         from src.infra.services.local_http import local_get
         try:
             exe,model=verify_payload(self.root/RUNTIME_DIR)
             if os.name!="nt":
                 raise ValueError("The pinned CPU payload is Windows-only.")
             profile=model_profile(model.name)
-            require_memory_headroom(profile)
+            self.backend=select_runtime_backend(exe.parent,profile)
             self.context_tokens=profile["context"]
             with socket.socket(socket.AF_INET,socket.SOCK_STREAM) as sock:
                 sock.bind(("127.0.0.1",0))
@@ -162,15 +264,28 @@ class ManagedRuntime:
             paths=env["PATH"].split(os.pathsep)
             env["PATH"]=os.pathsep.join([paths[0],str(self.root/"_internal"),*paths[1:]])
             env.update(LLAMA_API_KEY=self.token,HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1")
+            options=runtime_launch_options(exe.parent,profile,self.backend)
+            output=subprocess.DEVNULL
+            if self.backend=="vulkan":
+                self._runtime_log=bytearray()
+                self._capture_startup=True
+                output=subprocess.PIPE
             self.process=subprocess.Popen([str(exe),"-m",str(model),"--alias",ALIAS,
-                "--host","127.0.0.1","--port",str(port),"--no-webui","-ngl","0","-c",str(self.context_tokens),"-t","4",*profile["extra_args"]],
-                cwd=str(exe.parent),env=env,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+                    "--host","127.0.0.1","--port",str(port),"--no-webui",*options],
+                    cwd=str(exe.parent),env=env,stdin=subprocess.DEVNULL,stdout=output,
+                    stderr=subprocess.STDOUT if self.backend=="vulkan" else subprocess.DEVNULL,
+                    creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+            if self.backend=="vulkan":
+                self._log_thread=threading.Thread(target=self._drain_vulkan_startup,args=(self.process,),daemon=True)
+                self._log_thread.start()
+                self._guard_stop=threading.Event()
+                self._guard_thread=threading.Thread(target=self._guard_vulkan,args=(self.process,),daemon=True)
+                self._guard_thread.start()
             deadline=time.monotonic()+timeout
             headers={"Authorization":"Bearer "+self.token}
             while time.monotonic()<deadline:
                 if self.process.poll() is not None:
-                    raise ValueError(f"Local CPU runtime exited ({self.process.returncode}).")
+                    raise ValueError(self.reason if self._guard_failed else f"Local {self.backend} runtime exited ({self.process.returncode}).")
                 try:
                     with local_get(self.url+"/health",headers=headers,timeout=2) as response:
                         healthy=response.status_code==200 and response.json().get("status")=="ok"
@@ -180,9 +295,15 @@ class ManagedRuntime:
                         with local_get(self.url+"/v1/models",timeout=2) as response:
                             protected=response.status_code in (401,403)
                         if aliases==[ALIAS] and protected:
+                            if self.backend=="vulkan":
+                                log=bytes(self._runtime_log).decode("utf-8",errors="replace")
+                                if not qualified_vulkan_startup(log):
+                                    raise ValueError("Exact qualified Vulkan direct-I/O profile not observed.")
+                                if self._guard_failed:raise ValueError(self.reason)
+                            self._capture_startup=False
                             self.ready=True
-                            self.reason=f"App-owned local CPU runtime ready ({model.name})."
-                            import logging
+                            self._runtime_log.clear()
+                            self.reason=f"App-owned local {self.backend.upper()} runtime ready ({model.name})."
                             logging.getLogger(__name__).info("%s",self.reason)
                             return
                         raise ValueError("Local runtime identity or authentication check failed.")
@@ -204,8 +325,9 @@ class ManagedRuntime:
         # be resumed. Unexpected exit/resource failures never auto-restart.
         if self.is_live():
             self.stop()
-            self._restart_permitted=True
-            self.reason="Local assistant paused for protected source processing."
+            if not self._guard_failed:
+                self._restart_permitted=True
+                self.reason="Local assistant paused for protected source processing."
 
     def ensure_started(self):
         if not self.is_live() and self._restart_permitted:
@@ -223,6 +345,8 @@ class ManagedRuntime:
 
     def stop(self):
         self.ready=False
+        self._capture_startup=False
+        if self._guard_stop is not None:self._guard_stop.set()
         proc=self.process
         if proc and proc.poll() is None:
             try:
@@ -231,6 +355,11 @@ class ManagedRuntime:
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait(timeout=5)
+        if self._guard_thread is not None and self._guard_thread is not threading.current_thread():
+            self._guard_thread.join(timeout=15)
+        self._guard_thread=None; self._guard_stop=None
+        if self._log_thread is not None:self._log_thread.join(timeout=3)
+        self._log_thread=None; self._runtime_log.clear()
         self.process=None
         self.token=None
         if self._private_temp is not None:

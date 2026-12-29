@@ -18,7 +18,7 @@ STEPS=(
 "Bind qualified IFC package and complete source index",
 "Build and inspect the PDFium-only Windows application",
 "Bind candidate OCR files to exact upstream setup and recorded test inventory",
-"Stage exact existing app-owned CPU runtime and model",
+"Stage exact app-owned selected Vulkan-capable runtime and model",
 "Stage, install and verify the exact candidate notices",
 "Verify installed source-built IFC package raw parity",
 )

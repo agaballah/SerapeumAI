@@ -8,11 +8,11 @@ import zipfile
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from src.infra.services.managed_runtime import (
-    RUNTIME_ZIP_SHA,RUNTIME_PINS,MODEL_NAME,MODEL_SHA,LICENSE_PINS,SELECTED_MODEL_NAME,model_profile,_sha,verify_payload,
+    RUNTIME_ZIP_SHA,RUNTIME_PINS,MODEL_NAME,MODEL_SHA,LICENSE_PINS,SELECTED_MODEL_NAME,model_profile,_sha,verify_payload,VULKAN_ZIP_SHA,VULKAN_BACKEND_PINS,VULKAN_NOTICE_PINS,
 )
 
 
-def stage(runtime_zip,model,llama_license,model_license,dest,*,profile="legacy",quantization_notice=None,link_model=False):
+def stage(runtime_zip,model,llama_license,model_license,dest,*,profile="legacy",quantization_notice=None,link_model=False,vulkan_notices=None):
     runtime_zip,model,llama_license,model_license,dest=map(Path,(runtime_zip,model,llama_license,model_license,dest))
     if dest.exists():
         raise ValueError("Choose an absent staging directory.")
@@ -28,14 +28,26 @@ def stage(runtime_zip,model,llama_license,model_license,dest,*,profile="legacy",
         notices["quantization-README.md"]=Path(quantization_notice)
     elif quantization_notice is not None:
         raise ValueError("Unexpected notice for legacy profile.")
-    assets=[(runtime_zip,RUNTIME_ZIP_SHA),(model,selected["sha"])]+[(path,selected["notices"][name]) for name,path in notices.items()]
+    runtime_pins=dict(RUNTIME_PINS)
+    runtime_zip_sha=RUNTIME_ZIP_SHA
+    notice_pins=dict(selected["notices"])
+    if vulkan_notices is not None:
+        if profile!="qwen35-9b":raise ValueError("Vulkan is qualified for the exact selected model only.")
+        source=Path(vulkan_notices)
+        if {p.name for p in source.iterdir() if p.is_file()}!=set(VULKAN_NOTICE_PINS):
+            raise ValueError("Exact Vulkan notice inventory required.")
+        notices.update({name:source/name for name in VULKAN_NOTICE_PINS})
+        notice_pins.update(VULKAN_NOTICE_PINS)
+        runtime_pins.update(VULKAN_BACKEND_PINS)
+        runtime_zip_sha=VULKAN_ZIP_SHA
+    assets=[(runtime_zip,runtime_zip_sha),(model,selected["sha"])]+[(path,notice_pins[name]) for name,path in notices.items()]
     for path,digest in assets:
         if not path.is_file() or _sha(path)!=digest:
             raise ValueError("Pinned source asset missing or altered: "+path.name)
     dest.mkdir(parents=True)
     try:
         with zipfile.ZipFile(runtime_zip) as archive:
-            for name in RUNTIME_PINS:
+            for name in runtime_pins:
                 members=[x for x in archive.infolist() if x.filename==name]
                 if len(members)!=1:
                     raise ValueError("Exact runtime member missing or duplicated: "+name)
@@ -61,7 +73,8 @@ if __name__=="__main__":
         parser.add_argument(name,type=Path)
     parser.add_argument("--profile",choices=("legacy","qwen35-9b"),default="legacy")
     parser.add_argument("--quantization-notice",type=Path)
+    parser.add_argument("--vulkan-notices",type=Path,help="Exact qualified Vulkan notice inventory")
     parser.add_argument("--link-model",action="store_true",help="Build-only exact same-volume model hard link")
     args=parser.parse_args()
-    result=stage(args.runtime_zip,args.model,args.llama_license,args.model_license,args.dest,profile=args.profile,quantization_notice=args.quantization_notice,link_model=args.link_model)
+    result=stage(args.runtime_zip,args.model,args.llama_license,args.model_license,args.dest,profile=args.profile,quantization_notice=args.quantization_notice,link_model=args.link_model,vulkan_notices=args.vulkan_notices)
     print(f"Matched pinned runtime/model and source licenses: {result.name}; internal candidate only.")
