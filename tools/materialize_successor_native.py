@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     parser=argparse.ArgumentParser();parser.add_argument("output",type=Path);parser.add_argument("--mpp-only",action="store_true");parser.add_argument("--rvt-only",action="store_true");parser.add_argument("--dwg-only",action="store_true");args=parser.parse_args()
     args.output.mkdir(parents=True,exist_ok=False)
-    manifest=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())
+    manifest=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text(encoding="utf-8"))
     references={"Arc.txt","Line.txt","Text.txt","sample-bracket.dxf","sample-floorplan.dxf",
                 "reference.ifc","calendar-calendars.xml","task-durations.xml","task-links.xml"}
     selected=[x for x in manifest["artifacts"] if Path(x["file"]).suffix.lower() in {".dwg",".rvt",".mpp"} or x["file"] in references]

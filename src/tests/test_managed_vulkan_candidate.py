@@ -19,7 +19,7 @@ def test_exact_notice_and_source_archive_contract():
     notices=repo/"packaging/third_party/managed-vulkan-candidate"
     assert {p.name for p in notices.iterdir()}==set(managed.VULKAN_NOTICE_PINS)
     assert all(h((notices/n).read_bytes())==d for n,d in managed.VULKAN_NOTICE_PINS.items())
-    manifest=json.loads((repo/"docs/internal/SERAPEUMAI_CANDIDATE_SOURCE_BUNDLE_MANIFEST.json").read_text())
+    manifest=json.loads((repo/"docs/internal/SERAPEUMAI_CANDIDATE_SOURCE_BUNDLE_MANIFEST.json").read_text(encoding="utf-8"))
     rows=[x for x in manifest["archives"] if x["path"].startswith("managed-vulkan/")]
     assert len(rows)==5 and len(manifest["archives"])==76
     assert all(x["bytes"]>0 and len(x["sha256"])==64 and x["url"].startswith("https://codeload.github.com/") for x in rows)
@@ -113,7 +113,7 @@ def test_exact_same_launch_and_real_profile_qualification(tmp_path):
 def test_final_source_bundle_merger_requires_all_exact_new_sources():
     from scripts.prepare_distribution_source_manifest import validate_base
     repo=Path(__file__).resolve().parents[2]
-    manifest=json.loads((repo/"docs/internal/SERAPEUMAI_CANDIDATE_SOURCE_BUNDLE_MANIFEST.json").read_text())
+    manifest=json.loads((repo/"docs/internal/SERAPEUMAI_CANDIDATE_SOURCE_BUNDLE_MANIFEST.json").read_text(encoding="utf-8"))
     validate_base(manifest)
     row=next(x for x in manifest["archives"] if x["path"].startswith("managed-vulkan/"))
     row["sha256"]="0"*64

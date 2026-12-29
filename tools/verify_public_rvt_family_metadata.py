@@ -19,7 +19,7 @@ def main():
     cli=argparse.ArgumentParser();cli.add_argument("--corpus",type=Path,required=True);cli.add_argument("--work",type=Path,required=True);cli.add_argument("--output",type=Path,required=True);cli.add_argument("--existing-operation",action="store_true",help="Reverify exact existing mounted/restored records, never claim a new mount");args=cli.parse_args()
     args.work.mkdir(parents=True,exist_ok=True)
     results=[];operations=[]
-    existing=json.loads((args.work/"operation-results.json").read_text()) if args.existing_operation else None
+    existing=json.loads((args.work/"operation-results.json").read_text(encoding="utf-8")) if args.existing_operation else None
     if existing is not None:assert len(existing)==len(PINS) and {x["expected_sha256"] for x in existing}==set(PINS.values())
     for name,digest in PINS.items():
         source=args.corpus/name;assert sha(source.read_bytes())==digest

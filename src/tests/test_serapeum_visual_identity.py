@@ -30,14 +30,14 @@ def test_dark_default_controls_share_signature_without_replacing_light_palette()
 
 def test_brand_mark_native_and_language_switch_visible_source():
     root=Path(__file__).resolve().parents[2]
-    s=(root/"src/ui/main_window.py").read_text()
+    s=(root/"src/ui/main_window.py").read_text(encoding="utf-8")
     assert "mark.create_line" in s and "ENGINEERING WORKSPACE" in s and "مساحة العمل الهندسية" in s
     assert "border_color=Theme.BRAND if key == page_name" in s
 
 def test_installed_gui_probe_tracks_current_window_title():
     root=Path(__file__).resolve().parents[2]
-    s=(root/"src/ui/main_window.py").read_text()
-    probe=(root/"scripts/startup_candidate_gui_test.py").read_text()
+    s=(root/"src/ui/main_window.py").read_text(encoding="utf-8")
+    probe=(root/"scripts/startup_candidate_gui_test.py").read_text(encoding="utf-8")
     assert 'self.title("SerapeumAI | Engineering Workspace")' in s
     assert probe.count("SerapeumAI | Engineering Workspace")==7
     assert "Serapeum AI | Engineering Truth Engine" not in probe
@@ -45,7 +45,7 @@ def test_installed_gui_probe_tracks_current_window_title():
 
 def test_build_only_gui_lane_explicit_non_model_and_payload_hold():
     root=Path(__file__).resolve().parents[2]
-    s=(root/"scripts/startup_candidate_gui_test.py").read_text()
+    s=(root/"scripts/startup_candidate_gui_test.py").read_text(encoding="utf-8")
     assert 'installed_model_held_gui=os.environ.get("SERAPEUM_HOSTED_MODEL_NOT_RUN")=="1"' in s
     assert 'assert not (managed_gui and installed_model_held_gui)' in s
     assert 'or installed_model_held_gui' in s

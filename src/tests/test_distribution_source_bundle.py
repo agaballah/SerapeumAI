@@ -125,7 +125,7 @@ def test_current_source_pins_reconcile_previous_qualified_receipts():
     def read(name):return json.loads((root/name).read_text(encoding="utf-8"))
     def lock(name):
         rows={}
-        for line in (root/name).read_text().splitlines():
+        for line in (root/name).read_text(encoding="utf-8").splitlines():
             if not line or line.startswith("#"):continue
             m=re.fullmatch(r"([\w.-]+)==([^ ]+) --hash=sha256:([a-f0-9]{64})",line)
             assert m and norm(m[1]) not in rows

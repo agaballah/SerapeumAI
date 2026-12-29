@@ -11,7 +11,7 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser();p.add_argument('--corpus',type=Path,required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
  assert sha(a.corpus/'2024_Core_Interior.rvt')==SRC_SHA and sha(a.corpus/'reference.ifc')==REF_SHA
- op=next(x for x in json.loads((a.work/'operation-results.json').read_text()) if x['expected_sha256']==SRC_SHA);assert op['archive_exact'] and op['independent_restore_exact']
+ op=next(x for x in json.loads((a.work/'operation-results.json').read_text(encoding="utf-8")) if x['expected_sha256']==SRC_SHA);assert op['archive_exact'] and op['independent_restore_exact']
  root=next(x for x in a.work.glob('project_*_rvt_*') if not x.name.endswith('__original'))
  db=next(root.rglob('*.sqlite3'));c=sqlite3.connect(db)
  info=json.loads(c.execute('select diagnostics_json from extraction_runs').fetchone()[0])
@@ -55,5 +55,5 @@ def main():
  fields=['expected_elements','native_id_matches','expected_material_pairs','native_explicit_material_matches','derivative_material_matches','combined_candidate_matches']
  total={k:sum(x[k] for x in result) for k in fields}
  out={'scope':'Publisher IFC Tag compared with native Revit ElementId; named material inventory and per-element association observations. Raw decoder material fields and scaffold IFC derivative links separately counted. Candidate union is not certified precision, true native material completeness or measured QTO. Unnamed source references explicitly unqualified.','source_sha256':SRC_SHA,'reference_sha256':REF_SHA,'native_material_definition_count':len(mats),'reference_material_names':len(refnames),'reference_named_materials':len(named),'native_named_material_matches':len(set(mats.values())&named),'persisted_native_element_records':len(native),'persisted_derivative_material_association_records':sum(k=='rvt_derivative_material_association' for k,_ in records),'total':total,'by_category':result}
- a.output.write_text(json.dumps(out,indent=2)+'\n')
+ a.output.write_text(json.dumps(out,indent=2)+'\n',encoding='utf-8')
 if __name__=='__main__':main()

@@ -182,12 +182,12 @@ def mpp(case,records,corpus):
             'raw_xml_sections':sum(k=='raw_xml_section' for k,_,_ in records),'scope':'publisher companion MSPDI fields and relation/calendar names; modern binary variant uses original source XML as comparison only; no independently computed CPM'}
 def main():
     p=argparse.ArgumentParser();p.add_argument('--corpus',type=Path,required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--dwg-only',action='store_true');p.add_argument('--mpp-only',action='store_true');a=p.parse_args()
-    manifest=json.loads((ROOT/'benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json').read_text())['artifacts']
+    manifest=json.loads((ROOT/'benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json').read_text(encoding="utf-8"))['artifacts']
     for x in manifest:
         f=a.corpus/x['file']
         if f.is_file():assert sha(f)==x['sha256'],f.name
     results=[]
-    for case in json.loads((a.work/'operation-results.json').read_text()):
+    for case in json.loads((a.work/'operation-results.json').read_text(encoding="utf-8")):
         ext=case['extension'];raw,sched,derived,info=db_data(a.work,case)
         if ext=='.dwg':m=dwg(case,raw,derived,a.corpus)
         elif ext=='.rvt':m=rvt(case,raw,derived,a.corpus)
@@ -196,6 +196,6 @@ def main():
         m['extension']=ext;results.append(m)
     assert len(results)==(4 if a.mpp_only else 5 if a.dwg_only else 10)
     if a.mpp_only:assert all(r['extension']=='.mpp' for r in results)
-    a.output.write_text(json.dumps({'scope':'independent scoped source comparisons on restored review-only native pipeline, no geometry/takeoff certification','results':results},indent=2)+'\n')
+    a.output.write_text(json.dumps({'scope':'independent scoped source comparisons on restored review-only native pipeline, no geometry/takeoff certification','results':results},indent=2)+'\n',encoding='utf-8')
 if __name__=='__main__':main()
 

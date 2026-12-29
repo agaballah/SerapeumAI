@@ -368,14 +368,14 @@ def main():
     args.corpus=args.corpus.resolve();args.work=args.work.resolve()
     batch_sha=None
     if args.batch:
-        matrix=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json").read_text())["general_qualification"]["qualification_matrix_v2"]
+        matrix=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACCURACY_SCORECARD.json").read_text(encoding="utf-8"))["general_qualification"]["qualification_matrix_v2"]
         manifest=json.loads(args.batch.read_bytes());batch_sha=sha(args.batch)
         inputs=qualification_batch_inputs(manifest,args.corpus,matrix)
         if args.validate_only:
             print("BATCH VERIFIED",batch_sha,len(inputs),"sources; no semantic acceptance");return
     else:
         if args.validate_only:ap.error("--validate-only requires --batch")
-        manifest=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text())
+        manifest=json.loads((ROOT/"benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json").read_text(encoding="utf-8"))
         inputs=[x for x in manifest["artifacts"] if x["kind"] not in REFERENCES]
     args.work.mkdir(parents=True,exist_ok=False)
     if args.extension:inputs=[x for x in inputs if Path(x["file"]).suffix.lower() in args.extension]
@@ -386,7 +386,7 @@ def main():
         if batch_sha:
             result["qualification_freeze"]={"batch_sha256":batch_sha,"purpose":manifest["purpose"],"class_id":x["class_id"],"slot":x["slot"],"source_family":x["source_family"],"oracle_sha256":x["oracle_sha256"],"semantic_score":"PENDING_INDEPENDENT_ADAPTER"}
         results.append(result)
-        (args.work/"operation-results.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
+        (args.work/"operation-results.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")
         print(json.dumps({k:result.get(k) for k in ("file","extension","operation","extraction_status","required_data_presence","seconds","reason")}),flush=True)
     print("SUMMARY",collections.Counter(x["operation"] for x in results),flush=True)
 if __name__=="__main__":main()

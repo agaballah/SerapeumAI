@@ -9,10 +9,10 @@ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser();p.add_argument('--corpus',type=Path,required=True);p.add_argument('--work',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
  ns={'m':'http://schemas.microsoft.com/project'}
- manifest=json.loads((Path(__file__).resolve().parents[1]/'benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json').read_text())['artifacts']
+ manifest=json.loads((Path(__file__).resolve().parents[1]/'benchmark/manifests/PUBLIC_CORPUS_ACQUISITIONS.json').read_text(encoding="utf-8"))['artifacts']
  receipts={x['file']:x['sha256'] for x in manifest}
  results=[]
- for r in json.loads((a.work/'operation-results.json').read_text()):
+ for r in json.loads((a.work/'operation-results.json').read_text(encoding="utf-8")):
   if r['extension']!='.mpp':continue
   name=r['file'];src=a.corpus/name; ref=a.corpus/('task-links.xml' if name=='task-links-modern-variant.mpp' else Path(name).stem+'.xml')
   assert sha(src)==receipts[name] and sha(ref)==receipts[ref.name] and r['independent_restore_exact']
@@ -44,5 +44,5 @@ def main():
                   'cached_duration_observations':sum(bool(t['fields']['duration']) for uid,t in rows.items() if uid!='0'),
                   'scope':'MSPDI companion explicit numeric slack versus MPXJ pre-writer cached reader values converted using recorded project default minutes/day/week; not source certification or CPM.'})
  assert len(results)==4
- a.output.write_text(json.dumps({'scope':'Pinned MPXJ pre-writer cache; restored sidecar hashes verified. Explicit zero cache values retained. Current MPXJ total slack not stored in cache, do not promote computed getter. Original companion DurationFormat 53 is null per Microsoft specification; writer display choices are not original format equality.','results':results},indent=2)+'\n')
+ a.output.write_text(json.dumps({'scope':'Pinned MPXJ pre-writer cache; restored sidecar hashes verified. Explicit zero cache values retained. Current MPXJ total slack not stored in cache, do not promote computed getter. Original companion DurationFormat 53 is null per Microsoft specification; writer display choices are not original format equality.','results':results},indent=2)+'\n',encoding='utf-8')
 if __name__=='__main__':main()

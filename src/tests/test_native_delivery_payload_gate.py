@@ -40,13 +40,13 @@ def test_native_exact_lookup_and_corresponding_source_gate(tmp_path,monkeypatch)
 
 def test_final_workflow_stages_and_verifies_exact_native_runtime():
     root=Path(__file__).resolve().parents[2]
-    workflow=(root/".github/workflows/distribution-installed-candidate.yml").read_text()
+    workflow=(root/".github/workflows/distribution-installed-candidate.yml").read_text(encoding="utf-8")
     assert workflow.index("scripts/stage_dwg_trial_reader.py")<workflow.index("Compress-Archive -Path dist/SerapeumAI_Portable")
     assert workflow.index("scripts/stage_rvt_mpp_trial_readers.py")<workflow.index("Compress-Archive -Path dist/SerapeumAI_Portable")
     assert workflow.count("scripts/verify_native_delivery_payload.py")==2
     assert "distribution-installed-evidence-only" in workflow
     assert "path: evidence-published/" in workflow
-    assert 'binary=app/"native_readers"/"serapeum-dwg-probe.exe"' in (root/"scripts/stage_dwg_trial_reader.py").read_text()
+    assert 'binary=app/"native_readers"/"serapeum-dwg-probe.exe"' in (root/"scripts/stage_dwg_trial_reader.py").read_text(encoding="utf-8")
 
 def test_private_builder_reuses_existing_recipe_without_public_upload_or_extra_build():
     from scripts.private_windows_candidate import load_steps,STEPS
