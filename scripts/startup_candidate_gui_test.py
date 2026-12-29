@@ -27,13 +27,18 @@ root = Path(sys.argv[1]).resolve()
 evidence = Path(sys.argv[2]).resolve()
 evidence.mkdir(parents=True, exist_ok=True)
 managed_gui=os.environ.get("SERAPEUM_MANAGED_RUNTIME_GUI")=="1"
+installed_model_held_gui=os.environ.get("SERAPEUM_HOSTED_MODEL_NOT_RUN")=="1"
+assert not (managed_gui and installed_model_held_gui), "Live model and explicitly held hosted lane are mutually exclusive"
+if installed_model_held_gui:
+    assert (root/"managed-runtime.required").is_file(), "Exact installed managed payload required"
+    assert not os.environ.get("SERAPEUM_PACKAGED_MODEL_ENDPOINT"), "No external endpoint in hosted build-only lane"
 installed_ifc_gui=(os.environ.get("SERAPEUM_EXACT_INSPECTOR_GUI")=="1" and bool(os.environ.get("SERAPEUM_PUBLIC_IFC_GUI")) and (root/"managed-runtime.required").is_file())
 assert not installed_ifc_gui or (not managed_gui and os.environ.get("SERAPEUM_EXACT_INSPECTOR_GUI")=="1" and os.environ.get("SERAPEUM_PUBLIC_IFC_GUI"))
 # Installed IFC fixture uses app-local OCR, but holds the model outside the app
 # for its independent persistence/recovery proof, just like the no-model lane.
 installed_native_gui=(bool(os.environ.get("SERAPEUM_NATIVE_GUI_FIXTURES") or os.environ.get("SERAPEUM_MPP_GUI_FIXTURES")) and (root/"managed-runtime.required").is_file())
 assert not installed_native_gui or not managed_gui
-installed_png_ocr=managed_gui or installed_ifc_gui or installed_native_gui
+installed_png_ocr=managed_gui or installed_ifc_gui or installed_native_gui or installed_model_held_gui
 if installed_png_ocr:
     # The final kit uses the selected pinned profile; historical kits retain
     # their exact legacy model. Never silently test a different asset.
@@ -3092,4 +3097,7 @@ if managed_gui or os.environ.get("SERAPEUM_PACKAGED_MODEL_ENDPOINT"):
 if os.environ.get("SERAPEUM_ENGINEERING_CANCEL_GUI")=="1":
     assert sync_test and quantity_hold_gui
     exercise_engineering_interruption(restored)
+if installed_model_held_gui:
+    assert managed_held_model.exists() and not managed_model.exists()
+    record("installed-model-execution",status="MODEL_NOT_RUN_HOSTED_RESOURCE_LIMIT",payload_verified=True,reason="Selected live coordinator requires actual eligible target hardware; no inference executed.")
 record("scope", status="PASS", limitation=("Hosted Windows full installed CPU candidate: explicit actual quantity, stage review, independent model-absent restore; not a physically clean machine, released model or engineer acceptance." if managed_gui else "Hosted Windows native PDF ingestion with no model, FTS and fact persistence across reopen and independent synthetic backup recovery; restore by actual GUI; context verified in standard mode, rich Office source locations and installed OCR in rich mode; model execution not qualified by GUI." if sync_test else "Hosted Windows interactive automation of warning, folder selection, reopen and integrity. Full clean VM acceptance and real document processing not qualified."))

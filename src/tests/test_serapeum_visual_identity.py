@@ -41,3 +41,13 @@ def test_installed_gui_probe_tracks_current_window_title():
     assert 'self.title("SerapeumAI | Engineering Workspace")' in s
     assert probe.count("SerapeumAI | Engineering Workspace")==7
     assert "Serapeum AI | Engineering Truth Engine" not in probe
+
+
+def test_build_only_gui_lane_explicit_non_model_and_payload_hold():
+    root=Path(__file__).resolve().parents[2]
+    s=(root/"scripts/startup_candidate_gui_test.py").read_text()
+    assert 'installed_model_held_gui=os.environ.get("SERAPEUM_HOSTED_MODEL_NOT_RUN")=="1"' in s
+    assert 'assert not (managed_gui and installed_model_held_gui)' in s
+    assert 'or installed_model_held_gui' in s
+    assert 'MODEL_NOT_RUN_HOSTED_RESOURCE_LIMIT' in s
+    assert 'assert managed_held_model.exists() and not managed_model.exists()' in s
