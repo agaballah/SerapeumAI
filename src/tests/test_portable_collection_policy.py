@@ -63,3 +63,36 @@ def test_docx_duplicate_requires_exact_packed_template(tmp_path, monkeypatch):
     monkeypatch.setattr(policy, "DEFAULT_DOCX_ID", identity)
     kept, receipt = policy.audit_collection([entry, default], [], [])
     assert kept == [default] and receipt["excluded_count"] == 1
+
+
+def test_early_preflight_expands_real_metadata_directory_interface(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    root = tmp_path / "site-packages"
+    metadata = root / "fpdf2-2.9.0.dist-info"
+    metadata.mkdir(parents=True)
+    (metadata / "METADATA").write_text("Name: fpdf2\n", encoding="utf-8")
+    (metadata / "RECORD").write_text("fixture\n", encoding="utf-8")
+    # Observe the actual hook API shape (copy_metadata yields a directory).
+    hook = types.ModuleType("PyInstaller.utils.hooks")
+    hook.collect_data_files = lambda _package: []
+    hook.copy_metadata = lambda package: [(str(metadata), metadata.name)] if package == "fpdf2" else []
+    building = types.ModuleType("PyInstaller.building.utils")
+    def formatter(data):
+        assert data == [(str(metadata), metadata.name)]
+        return {(str(Path(dest) / f.name), str(f)) for source, dest in data for f in Path(source).iterdir()}
+    building.format_binaries_and_datas = formatter
+    for name, module in (("PyInstaller", types.ModuleType("PyInstaller")),
+                         ("PyInstaller.utils", types.ModuleType("PyInstaller.utils")),
+                         ("PyInstaller.building", types.ModuleType("PyInstaller.building")),
+                         ("PyInstaller.utils.hooks", hook), ("PyInstaller.building.utils", building)):
+        monkeypatch.setitem(sys.modules, name, module)
+    # This isolated interface test has no real pinned wheel exclusions.
+    monkeypatch.setattr(policy, "EXCLUDED", {})
+    receipt = policy.preflight_package_data(tmp_path / "receipt.json")
+    assert receipt["status"] == "PASS"
+    assert {r["path"] for r in receipt["retained"]} == {
+        "_internal/fpdf2-2.9.0.dist-info/METADATA",
+        "_internal/fpdf2-2.9.0.dist-info/RECORD",
+    }

@@ -94,13 +94,16 @@ def audit_collection(datas, binaries, zipfiles, output=None):
 def preflight_package_data(output):
     """Run the exact high-risk data collectors on the staged build interpreter."""
     from PyInstaller.utils.hooks import collect_data_files, copy_metadata
+    from PyInstaller.building.utils import format_binaries_and_datas
     datas = []
     for package in ("customtkinter", "docx", "fpdf", "pypdfium2_raw"):
         datas.extend(collect_data_files(package))
     for package in ("fpdf2", "pypdfium2", "ezdgn"):
         datas.extend(copy_metadata(package))
-    entries = [(str(PurePosixPath(str(dest).replace(chr(92), "/")) / Path(source).name),
-                source, "DATA") for source, dest in datas]
+    # copy_metadata returns a directory tuple, not individual files. Use
+    # the exact same hook-input expansion as the real Analysis stage.
+    entries = [(dest, source, "DATA") for dest, source
+               in sorted(format_binaries_and_datas(datas))]
     _, receipt = audit_collection(entries, [], [], output)
     excluded = {r["path"].removeprefix("_internal/") for r in receipt["excluded"]}
     if not ({k for k in EXCLUDED if k.startswith(("customtkinter/", "docx/"))} <= excluded):
