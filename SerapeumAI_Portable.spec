@@ -159,6 +159,18 @@ a = Analysis(
 )
 
 fpdf_policy["verify_analysis"](a.pure, a.datas)
+# Private trial: check the actual Analysis TOC (not a mutable runner image
+# assumption) before constructing a PYZ, EXE or COLLECT artifact. The existing
+# post-freeze removal still validates exact staged hashes and manifest identity.
+private_dll_receipt = os.environ.get("SERAPEUM_PRIVATE_DLL_ANALYSIS_RECEIPT")
+private_dll_upx_exclude = []
+if private_dll_receipt:
+    policy = runpy.run_path(str(ROOT / "scripts" / "preflight_private_windows_inputs.py"))
+    result = policy["verify_dll_analysis"](
+        a.binaries, ROOT / "docs/internal/SERAPEUMAI_MS_RUNTIME_PROVENANCE_RECEIPT.json",
+        Path(private_dll_receipt),
+    )
+    private_dll_upx_exclude = list(result["observed"])
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
 exe = EXE(
@@ -186,6 +198,6 @@ coll = COLLECT(
     a.datas,
     strip=False,
     upx=True,
-    upx_exclude=[],
+    upx_exclude=private_dll_upx_exclude,
     name="SerapeumAI_Portable",
 )

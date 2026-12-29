@@ -41,10 +41,10 @@ SetCompressor /SOLID lzma
 ShowInstDetails show
 !define MUI_ABORTWARNING
 !ifdef EXTERNAL_MODEL_NAME
-!define MUI_WELCOMEPAGE_TEXT "Installs SerapeumAI, local CPU runtime and supplied offline model. Keep the model file beside this setup executable after extracting the delivery bundle. Setup verifies and copies it automatically. No internet, external provider or account."
+!define MUI_WELCOMEPAGE_TEXT "Installs SerapeumAI, verified app-local Vulkan/CPU runtime and supplied offline model. Keep the model file beside this setup executable after extracting the delivery bundle. Setup verifies and copies it automatically. No internet, external provider or account."
 !else
 !ifdef LOCAL_RUNTIME_STAGE
-!define MUI_WELCOMEPAGE_TEXT "Installs SerapeumAI and its verified app-local CPU runtime and internal candidate model without internet. Python is included. OCR installs Tesseract and Arabic/English data only in this app folder. No external provider, account or project changes."
+!define MUI_WELCOMEPAGE_TEXT "Installs SerapeumAI and its verified app-local Vulkan/CPU runtime and internal candidate model without internet. Python is included. OCR installs Tesseract and Arabic/English data only in this app folder. No external provider, account or project changes."
 !else
 !define MUI_WELCOMEPAGE_TEXT "Installs the SerapeumAI application locally without internet. Python is already included in the app. Optional OCR installs Tesseract and Arabic/English data only in this app folder. No shared system settings or project files are changed."
 !endif
