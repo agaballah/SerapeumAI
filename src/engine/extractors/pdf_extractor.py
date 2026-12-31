@@ -315,7 +315,11 @@ class UniversalPdfExtractor(BaseExtractor):
             # Phase 1.1 Structural PDF Metadata Router
             update_stage("ROUTING_EXTRACTION", f"Processing {len(reader.pages)} pages dynamically")
             
+            self._primary_ocr_recovery=(context or {}).get("primary_ocr_recovery")
+            page_progress=(context or {}).get("on_page_progress")
             for i in range(len(reader.pages)):
+                self._primary_ocr_page=i+1
+                if page_progress:page_progress(i+1,i,len(reader.pages),"PAGE_STARTED")
                 p_pypdf = reader.pages[i]
                 p_fitz = doc[i]
                 rect_dimensions(p_fitz.rect)
@@ -631,6 +635,7 @@ class UniversalPdfExtractor(BaseExtractor):
                 })
                 if self._page_backend == "pdfium":
                     p_fitz.close()
+                if page_progress:page_progress(i+1,i+1,len(reader.pages),"PAGE_VISITED")
                 
             # Keep native vector ordinal/count unchanged; assign unique 3D ordinals after it.
             for ordinal,record in enumerate(embedded_3d_records,raw_vector_ordinal):
@@ -827,7 +832,9 @@ class UniversalPdfExtractor(BaseExtractor):
             enabled=independent_ocr.source_candidate_enabled()
             from src.engine.extractors.numeric_glyph_table_review import numeric_source_enabled
             try:
-                text,coverage=local_ocr.recognize_evidence(img,lang)
+                recovery=getattr(self,"_primary_ocr_recovery",None)
+                text,coverage=(recovery.recognize(self._primary_ocr_page,img,lang,local_ocr.recognize_evidence)
+                               if recovery is not None else local_ocr.recognize_evidence(img,lang))
                 coverage=dict(coverage)
             except Exception as exc:
                 if not enabled and not numeric_source_enabled():raise

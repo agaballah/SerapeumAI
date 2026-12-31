@@ -286,6 +286,43 @@ def execute_reader(route,source,context,*,include_appenders=True,timeout=None,re
         return _execute_reader(route,source,context,include_appenders=include_appenders,timeout=timeout,
                                record_spool=record_spool,operation=operation,source_suffix=source_suffix)
 
+def _pdf_progress(work,req,identity):
+    """Validate bounded disposable worker telemetry, separate from record receipts."""
+    try:
+        if require_plain_directory(work)!=identity:return None
+        path=work/"pdf-progress.json"
+        require_plain_file(path,1024)
+        with path.open("rb") as stream:raw=stream.read(1025)
+        if len(raw)>1024:return None
+        v=strict_json(raw)
+        if not isinstance(v,dict) or set(v)!={"schema","nonce","source_sha256","page","visited","total","phase"}:return None
+        if v["schema"]!="pdf-visit-progress/v1" or v["nonce"]!=req["nonce"] or v["source_sha256"]!=req["context"]["source_sha256"]:return None
+        page,visited,total=v["page"],v["visited"],v["total"]
+        if any(type(n) is not int for n in (page,visited,total)) or not 1<=page<=total<=4096:return None
+        if (v["phase"],visited) not in (("PAGE_STARTED",page-1),("PAGE_VISITED",page)):return None
+        return {"page":page,"visited":visited,"total":total,"phase":v["phase"],"committed":False}
+    except (OSError,ValueError,TypeError,KeyError):
+        return None
+
+
+def _observe_pdf_progress(work,req,identity,callback,stop,recovery=None):
+    last=None
+    while True:
+        if recovery is not None:recovery.harvest()
+        event=_pdf_progress(work,req,identity)
+        if event and (last is None or event["total"]==last["total"] and (event["visited"],event["page"])>(last["visited"],last["page"])):
+            last=event
+            try:callback("PDF_PAGE_VISIT",f"Page {event['page']} of {event['total']}; {event['visited']} visited, not yet committed",pdf_visit=event)
+            except Exception:pass
+        if stop.wait(.5):
+            if recovery is not None:recovery.harvest()
+            event=_pdf_progress(work,req,identity)
+            if event and (last is None or event["total"]==last["total"] and (event["visited"],event["page"])>(last["visited"],last["page"])):
+                try:callback("PDF_PAGE_VISIT",f"Page {event['page']} of {event['total']}; {event['visited']} visited, not yet committed",pdf_visit=event)
+                except Exception:pass
+            return
+
+
 def _execute_reader(route,source,context,*,include_appenders=True,timeout=None,record_spool=None,operation=None,source_suffix=None):
     """Copy source into private workdir, run fixed audited worker, validate receipt.
     No unrestricted fallback; only caller persists validated records.
@@ -323,13 +360,26 @@ def _execute_reader(route,source,context,*,include_appenders=True,timeout=None,r
         raw=encode(req)
         if len(raw)>MAX_REQUEST:raise ValueError("Document reader request too big")
         (work/"request.json").write_bytes(raw)
-        if getattr(sys,"frozen",False):
-            from src.infra.services.windows_dwg_isolation import run_document
-            run_document(Path(sys.executable),Path(sys._MEIPASS),work,timeout_seconds=timeout,ocr=True if route=="image" else "optional" if route=="pdf" else False)
-            boundary="WINDOWS_APPCONTAINER"
-        else:
-            _launch_source(work,timeout)
-            boundary="DEVELOPMENT_PROCESS_ONLY"
+        observer=None;stop=threading.Event();recovery=None
+        if route=="pdf" and context.get("db_root"):
+            from src.engine.extractors.pdf_primary_ocr_recovery import ParentRecovery
+            try:recovery=ParentRecovery(context["db_root"],work,req)
+            except (OSError,ValueError,TypeError):pass
+        callback=context.get("on_stage")
+        if route=="pdf" and (callable(callback) or recovery is not None):
+            observer=threading.Thread(target=_observe_pdf_progress,args=(work,req,work_identity,callback or (lambda *a,**kw:None),stop,recovery),daemon=True)
+            observer.start()
+        try:
+            if getattr(sys,"frozen",False):
+                from src.infra.services.windows_dwg_isolation import run_document
+                run_document(Path(sys.executable),Path(sys._MEIPASS),work,timeout_seconds=timeout,ocr=True if route=="image" else "optional" if route=="pdf" else False)
+                boundary="WINDOWS_APPCONTAINER"
+            else:
+                _launch_source(work,timeout)
+                boundary="DEVELOPMENT_PROCESS_ONLY"
+        finally:
+            stop.set()
+            if observer is not None:observer.join()
         if require_plain_directory(work)!=work_identity or require_plain_directory(work/"input")!=input_identity:
             raise ValueError("Document reader workspace identity changed")
         require_plain_file(target,512*1024*1024)

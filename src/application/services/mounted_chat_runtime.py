@@ -366,7 +366,7 @@ def _run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progres
     return result
 
 
-def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None,selected_paths=None,inspector_selection=None) -> Dict[str, Any]:
+def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None,selected_paths=None,inspector_selection=None,focus=None) -> Dict[str, Any]:
     # Protect the complete interactive sequence, including approved model
     # selection, protected reader and deterministic engineering tool calls.
     # The existing JobManager counter is re-entrant for the inner RAG path.
@@ -375,8 +375,37 @@ def run_mounted_chat_query(controller: Any, query: str, *, cancel=None, progress
     manager=getattr(mounted,"job_manager",None)
     phase=manager.interactive_session() if manager is not None and hasattr(manager,"interactive_session") else nullcontext()
     with phase:
+        if focus is not None:
+            return _run_directory_focus_query(mounted,query,focus,cancel=cancel,conflicting=bool(selected_paths or inspector_selection is not None or drawing_inputs is not None))
         return _run_mounted_chat_query_impl(mounted,query,cancel=cancel,progress=progress,governing_reference=governing_reference,
              drawing_inputs=drawing_inputs,selected_paths=selected_paths,inspector_selection=inspector_selection)
+
+def _run_directory_focus_query(controller,query,focus,*,cancel=None,conflicting=False):
+    import re
+    from src.application.services.directory_focus import discover_focus_evidence,verify_focus
+    from src.application.services.project_readiness import read_intake_readiness,workspace_chat_mode
+    def refused(status,answer):
+        return {"answer":answer,"mode":"refused","compliance_status":status,"citations":[],"can_govern_truth":False}
+    if conflicting:return refused("FOCUS_CONFLICT","Use one focus or one exact review selection, not both.")
+    db=getattr(controller,"db",None);pid=getattr(controller,"active_project_id",None);root=getattr(controller,"project_root",None)
+    try:
+        if db is None or not pid or not root:raise ValueError("No project mounted")
+        verify_focus(db,pid,root,focus)
+        inventory=getattr(controller,"intake_inventory",None)
+        mode=getattr(controller,"workspace_chat_mode",None)
+        if isinstance(inventory,dict):
+            mode=workspace_chat_mode(read_intake_readiness(db,pid,inventory,enumerated=bool(getattr(controller,"intake_enumerated",False))),bool(getattr(controller,"initially_chat_ready",False)))
+        if mode=="WAITING":return refused("PROJECT_INTAKE_WAITING","Wait for initial project intake.")
+        match=re.fullmatch(r"(?:find|show) (?:source )?evidence (?:for|about) (.+)",query.strip(),re.I)
+        if not match:return refused("FOCUS_WORKFLOW_UNQUALIFIED","This focus currently qualifies source candidate discovery only; the requested engineering workflow is not qualified.")
+        if cancel and cancel.is_set():raise ValueError("Cancelled")
+        result=discover_focus_evidence(db,pid,root,focus,match.group(1),global_db=getattr(controller,"global_db",None))
+        if cancel and cancel.is_set():raise ValueError("Cancelled")
+        citations=[dict(r,lane=lane,supporting_only=True) for lane,rows in (("FOCUS",result["selected"]),("RELATED_CANDIDATE",result["related_candidates"]),("PINNED_REFERENCE_CANDIDATE",result["pinned_reference_candidates"])) for r in rows]
+        return {"answer":f"Found {len(result['selected'])} focused and {len(result['related_candidates'])} related project candidates; not complete engineering review.","mode":"answered","compliance_status":"FOCUS_CANDIDATE_DISCOVERY_ONLY","citations":citations,"focus_evidence":result,"can_govern_truth":False}
+    except (OSError,ValueError,TypeError,KeyError,RuntimeError) as exc:
+        return refused("FOCUS_NOT_CURRENT",str(exc))
+
 
 def _run_mounted_chat_query_impl(controller: Any, query: str, *, cancel=None, progress=None, governing_reference=None,drawing_inputs=None,selected_paths=None,inspector_selection=None) -> Dict[str, Any]:
     """Record the actual mounted request without persisting the query or response."""

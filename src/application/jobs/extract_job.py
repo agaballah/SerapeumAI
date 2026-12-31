@@ -158,6 +158,8 @@ class ExtractJob(Job):
         db.commit()
         
         pdf_spool=None
+        last_pdf_visit=None
+        reuse_key=None;reuse_payload=None;reuse_cache=None
         try:
             # 4. Get doc_id for context (needed for block extraction)
             doc_id_row = db.execute(
@@ -171,6 +173,8 @@ class ExtractJob(Job):
             
             # 5. Run Extraction with context
             def _on_stage(stage_name, message="", **kwargs):
+                nonlocal last_pdf_visit
+                if stage_name=="PDF_PAGE_VISIT":last_pdf_visit=kwargs.get("pdf_visit")
                 db.execute(
                     "UPDATE extraction_runs SET status=?, diagnostics_json=? WHERE run_id=?",
                     (f"RUNNING:{stage_name}", json.dumps({**{"message": message, "stage": stage_name}, **kwargs}), run_id)
@@ -213,7 +217,14 @@ class ExtractJob(Job):
                             if mounted_worker else extract_legacy_ppt(archived_copy,extraction_context))
                 elif mounted_worker and legacy_ext not in LEGACY_FORMATS and should_use_worker(self.extractor_name,archived_copy):
                     _on_stage("ISOLATED_READING","Reading protected local source")
-                    result=execute_reader(self.extractor_name,archived_copy,extraction_context,record_spool=pdf_spool if self.extractor_name in ("pdf","dgn") else None)
+                    from src.application.services.exact_content_reuse import key,has_pending_exact_copy
+                    reuse_key=key(self.extractor_name,legacy_ext,extractor,row["sha256"])
+                    reuse_cache=context["manager"].exact_content_cache
+                    result=reuse_cache.lookup(reuse_key,archived_copy,extraction_context,source_path)
+                    if result is None:
+                        result=execute_reader(self.extractor_name,archived_copy,extraction_context,record_spool=pdf_spool if self.extractor_name in ("pdf","dgn") else None)
+                        if reuse_key is not None and has_pending_exact_copy(db,self.project_id,self.file_version_id,row["sha256"],legacy_ext):
+                            reuse_payload=reuse_cache.snapshot(reuse_key,result,extraction_context)
                 elif legacy_ext in LEGACY_FORMATS:
                     from src.engine.extractors.base import ExtractionResult
                     def native_fallback(reason,status):
@@ -499,6 +510,18 @@ class ExtractJob(Job):
                 context["manager"].submit(AnalyzeDocJob(job_id=f"recover_{uuid.uuid4().hex[:8]}",project_id=self.project_id,
                     doc_id=doc_id,file_version_id=self.file_version_id,source_recovery_only=True))
 
+            # Retain only the bounded primary OCR candidate while a distinct
+            # exact current PDF copy is already queued in this project.
+            # The final committed copy disposes the app-generated cache.
+            if self.extractor_name=="pdf" or reuse_key is not None:
+                from src.application.services.exact_content_reuse import has_pending_exact_copy
+                pending=bool(mounted_worker and has_pending_exact_copy(db,self.project_id,self.file_version_id,row["sha256"],str(row["file_ext"])))
+                if self.extractor_name=="pdf" and not pending:
+                    from src.engine.extractors.pdf_primary_ocr_recovery import discard_committed
+                    discard_committed(db.root_dir,row["sha256"])
+                if reuse_key is not None and reuse_cache is not None:
+                    if pending and reuse_payload is not None:reuse_cache.remember(reuse_key,reuse_payload)
+                    if not pending:reuse_cache.discard(reuse_key)
             return {"run_id": run_id, "record_count": len(result.records),
                     "extraction_status": "PARTIAL" if result.metadata.get("partial") else "SUCCESS", "source_recovery_stage":recovery_stage}
             
@@ -509,6 +532,7 @@ class ExtractJob(Job):
                 "type": type(e).__name__,
                 "ts": end_ts
             }
+            if last_pdf_visit is not None:error_details["last_pdf_visit"]=last_pdf_visit
             db.execute(
                 "UPDATE extraction_runs SET status='FAILED', ended_at=?, diagnostics_json=? WHERE run_id=?",
                 (end_ts, json.dumps(error_details), run_id)

@@ -423,6 +423,10 @@ class DocumentsPage(BasePage):
                 "partial":("Partial - review required",Theme.WARNING),"needs_visual":("Visual review required",Theme.WARNING),
                 "review_required":("Source review required",Theme.WARNING),"unsupported":("Unsupported - original retained",Theme.WARNING),
                 "extracted":("Source read - verify scope",Theme.SUCCESS)}
+        if getattr(source,"pdf_visit",None) and source.state in ("extracting","failed"):
+            page,visited,total=source.pdf_visit
+            prefix="Failed: last page" if source.state=="failed" else "PDF page"
+            return f"{prefix} {page}/{total}; {visited} visited, not saved",Theme.DANGER_RED if source.state=="failed" else Theme.WARNING
         return labels.get(source.state)
 
     def refresh_intake_labels(self,readiness):

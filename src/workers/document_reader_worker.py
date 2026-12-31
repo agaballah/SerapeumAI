@@ -464,6 +464,17 @@ def worker_main(work):
         return _run_worker_request(work,req,inp)
 
 
+def _write_pdf_progress(work,req,page,visited,total,phase):
+    """Advisory progress only; a page visit is never an accepted page."""
+    try:
+        payload={"schema":"pdf-visit-progress/v1","nonce":req["nonce"],"source_sha256":req["context"]["source_sha256"],
+                 "page":page,"visited":visited,"total":total,"phase":phase}
+        (work/"pdf-progress.tmp").write_bytes(encode(payload))
+        os.replace(work/"pdf-progress.tmp",work/"pdf-progress.json")
+    except OSError:
+        pass
+
+
 def _run_worker_request(work,req,inp):
     context=req["context"]
     if req["route"] in ("image","pdf"):
@@ -477,7 +488,10 @@ def _run_worker_request(work,req,inp):
         reader_context={**context,req["route"]+"_record_spool":spool}
         if req["route"]=="pdf":
             cas=work/"derivatives";cas.mkdir()
-            reader_context.update(db_root=cas,pdf_backend=req["pdf_backend"])
+            reader_context.update(db_root=cas,pdf_backend=req["pdf_backend"],on_page_progress=lambda *args:_write_pdf_progress(work,req,*args))
+            if (work/"ocr-recovery-in").is_dir() and (work/"ocr-recovery-out").is_dir():
+                from src.engine.extractors.pdf_primary_ocr_recovery import WorkerRecovery
+                reader_context["primary_ocr_recovery"]=WorkerRecovery(work,req)
     else:reader_context=context
     if req["route"] in ("pdf_operation","raster_operation","workbook_operation","cad_operation","doc_operation","ifc_material_operation","office_picture_operation"):
         reader_context={**context,"operation":req["operation"],"operation_workspace":work}

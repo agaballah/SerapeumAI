@@ -35,6 +35,7 @@ class SourceIntakeState:
     fact_builder: str | None = None
     fact_stage_status: str | None = None
     fact_reported_output_count: int | None = None
+    pdf_visit: tuple[int,int,int] | None = None
 
 
 @dataclass(frozen=True)
@@ -156,6 +157,15 @@ def fact_job_disposition(builder,jobs,vid,run_id,assessment_id,started_at,source
         if reported==0:return ("TERMINAL_EXPLICIT_HOLD" if held else "TERMINAL_NO_SCOPED_CANDIDATES"),0
         return ("TERMINAL_SCOPED_CANDIDATES_WITH_HOLDS" if held else "TERMINAL_SCOPED_CANDIDATES"),reported
     return ("UNBOUND_LEGACY" if legacy_schema else "MISSING_OR_STALE"),None
+
+def pdf_visit_info(meta,state):
+    event=meta.get("pdf_visit" if state=="extracting" else "last_pdf_visit" if state=="failed" else "")
+    if not isinstance(event,dict) or event.get("committed") is not False:return None
+    page,visited,total=(event.get(k) for k in ("page","visited","total"))
+    if any(type(n) is not int for n in (page,visited,total)) or not 1<=page<=total<=4096:return None
+    if (event.get("phase"),visited) not in (("PAGE_STARTED",page-1),("PAGE_VISITED",page)):return None
+    return page,visited,total
+
 
 def read_intake_readiness(db, project_id, inventory, *, enumerated):
     """Interpret the observed scan paths against exact current job/extraction records.
@@ -343,5 +353,5 @@ def read_intake_readiness(db, project_id, inventory, *, enumerated):
             # on those pages remains unread or unverified.
             observed,total=seen,expected
         results.append(SourceIntakeState(path,state,observed,total,_count(coverage.get("record_count")),
-                                         fraction,unit,seen,expected,*capability.get(version,(None,None,None,None)),source_binding=(version,digest,run_id) if run_id else None,fact_builder=builder,fact_stage_status=fact_status,fact_reported_output_count=fact_count))
+                                         fraction,unit,seen,expected,*capability.get(version,(None,None,None,None)),source_binding=(version,digest,run_id) if run_id else None,fact_builder=builder,fact_stage_status=fact_status,fact_reported_output_count=fact_count,pdf_visit=pdf_visit_info(meta,state)))
     return ProjectIntakeReadiness(enumerated, tuple(results))

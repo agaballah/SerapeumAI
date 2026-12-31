@@ -95,6 +95,8 @@ class JobManager:
         self.project_id = project_id
         self.queue = SQLiteJobQueue(db_manager)
         self.scheduler = SmartScheduler()
+        from src.application.services.exact_content_reuse import ExactContentCache
+        self.exact_content_cache=ExactContentCache()
 
         self._stop_event = threading.Event()
         self._model_ready = threading.Event()
@@ -181,6 +183,7 @@ class JobManager:
             else:
                 logger.info("[JobManager] Worker stopped cleanly.")
                 self._thread = None
+        if self._thread is None:self.exact_content_cache.clear()
 
     def register_handler(self, job_cls):
         self.queue.register_job_type(job_cls)
