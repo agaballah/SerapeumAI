@@ -6,13 +6,14 @@ import stat
 import threading
 import uuid
 import json
+import shutil
 from pathlib import Path
 
 from src.infra.persistence.original_archive import sha256_file
 from src.infra.persistence.windows_paths import io_path
 
 SOURCE_EXTENSIONS = frozenset(
-    ".xer .ifc .mpp .pdf .dxf .doc .docx .pptx .xls .xlsx .xlsm .txt .md .log .json .xml .yaml .yml .csv .tsv .png .jpg .jpeg .bmp .tif .tiff .webp .ppt .dwg .dgn .rvt .rfa .nwd .nwc .skp .3dm .zip .rar .7z".split()
+    ".xer .ifc .mpp .pdf .dxf .doc .docx .pptx .xls .xlsx .xlsm .txt .md .log .json .xml .yaml .yml .csv .tsv .png .jpg .jpeg .bmp .tif .tiff .webp .ppt .dwg .dgn .rvt .rfa .nwd .nwc .skp .3dm .glb .gltf .zip .rar .7z".split()
 )
 
 def is_link(path):
@@ -63,6 +64,38 @@ def authorized_source(root, path):
     if not Path(io_path(path)).is_file():
         raise ValueError("Not a source file")
     return path
+
+def recoverable_disk_extractions(db,project_id):
+    """Reopen only a known, exact disk-space failure once when space recovers.
+
+    Never reschedule a successful/partial source or auto-retry unrelated reader
+    failure, cancelled work, or an earlier resource retry. Per-version job ID
+    is the persistent one-attempt receipt, including across restarts.
+    """
+    try:
+        if shutil.disk_usage(db.root_dir).free < 1024*1024*1024:return {}
+    except OSError:return {}
+    latest={}
+    for payload,status in db.execute("SELECT payload_json,status FROM job_queue WHERE project_id=? AND type_name='EXTRACT' ORDER BY rowid",(project_id,)):
+        try:latest[json.loads(payload)["file_version_id"]]=status
+        except (ValueError,KeyError,TypeError):continue
+    attempted={r[0] for r in db.execute("SELECT job_id FROM job_queue WHERE project_id=? AND type_name='INGEST_FILE' AND job_id LIKE 'retry_disk_%'",(project_id,))}
+    recoverable={}
+    for path,digest,vid,ext,status,raw in db.execute("""SELECT d.abs_path,d.file_hash,v.file_version_id,v.file_ext,er.status,er.diagnostics_json
+        FROM documents d JOIN file_versions v ON v.source_path=d.abs_path AND v.sha256=d.file_hash
+        JOIN file_registry fr ON fr.file_id=v.file_id AND fr.project_id=d.project_id
+        JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=v.file_version_id)
+        WHERE d.project_id=? AND er.status='FAILED'""",(project_id,)):
+        if str(ext).lower()!='.pdf' or latest.get(vid)!='FAILED' or 'retry_disk_'+vid in attempted:continue
+        try:
+            details=json.loads(raw or '{}')
+            if not isinstance(details,dict):continue
+            error=str(details.get('error','')).casefold()
+        except (ValueError,TypeError):continue
+        if any(marker in error for marker in ('pdf temporary staging disk budget exceeded','pdf staging disk-space limit','pdf temporary staging disk-space limit')):
+            recoverable[str(Path(path))]=(digest,vid)
+    return recoverable
+
 
 class ProjectIntake:
     """Single mounted project scan; cache only successful observations in this session.
@@ -130,6 +163,7 @@ class ProjectIntake:
             ).fetchall():
                 if extract_states.get(version_id) in ("FAILED", "CANCELLED"):
                     failed_extractions.add((path,digest))
+        disk_recoverable={} if manual else recoverable_disk_extractions(db,self.project_id)
         found, blocked = set(), []
         inventory, walk_failed = {}, False
         count = 0
@@ -171,7 +205,11 @@ class ProjectIntake:
                         continue
                     info = Path(io_path(path)).stat()
                     signature = (info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino)
-                    if not manual and self._seen.get(key) == signature and key in self._digests:
+                    disk_candidate=disk_recoverable.get(key)
+                    # The exact reader staging and persistent DB both need
+                    # headroom; the reader's own cap remains authoritative.
+                    disk_ready=bool(disk_candidate and shutil.disk_usage(db.root_dir).free>=max(1024**3,2*info.st_size+128*1024**2))
+                    if not manual and not disk_ready and self._seen.get(key) == signature and key in self._digests:
                         inventory[key] = self._digests[key]
                         continue
                     digest = sha256_file(path)
@@ -276,12 +314,13 @@ class ProjectIntake:
                         retry_pdf_clip=bool(version and needs_pdf_clip_backfill(db,version[0]))
                         from src.engine.extractors.pdf_viewport_evidence import needs_viewport_backfill
                         retry_pdf_viewport=bool(version and needs_viewport_backfill(db,version[0]))
-                    retry_extract = (key, digest) in failed_extractions
+                    retry_disk=bool(disk_ready and disk_candidate[0]==digest and registered.get(key)==digest)
+                    retry_extract = (key, digest) in failed_extractions or retry_disk
                     if registered.get(key) != digest or retry_native or retry_xer_raw or retry_dgn_raw or retry_doc_main or retry_ppt_raw or retry_ocr or retry_delimited or retry_xml_encoding or retry_struct_location or retry_text or retry_pdf_clip or retry_pdf_viewport or retry_excel_notes or retry_extract or (manual and last.get(key) in ("FAILED","CANCELLED")):
                         if stopped():
                             break
                         self.manager.submit(IngestFileJob(
-                            "scan_" + uuid.uuid4().hex, self.project_id, key,
+                            "retry_disk_"+disk_candidate[1] if retry_disk else "scan_" + uuid.uuid4().hex, self.project_id, key,
                             str(path.relative_to(self.root)), force=retry_extract, authorized_root=str(self.root)))
                         ongoing.add(key)  # no fact-only backfill until the queued ingest resolves current source
                         count += 1

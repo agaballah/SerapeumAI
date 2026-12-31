@@ -22,6 +22,8 @@ PROVENANCE_REQUIREMENTS: dict[str, dict] = {
     ".xlsx":     {"key": "provenance", "fields": ["sheet", "row"]},
     ".xlsm":     {"key": "provenance", "fields": ["sheet", "row"]},
     ".xls":      {"key": "provenance", "fields": ["sheet", "row"]},
+    ".glb": {"key": "provenance", "fields": ["source_sha256", "json_pointer"]},
+    ".gltf": {"key": "provenance", "fields": ["source_sha256", "json_pointer"]},
     ".ifc":      {"key": "provenance", "fields": ["entity"]},
     ".xer":      {"key": "provenance", "fields": ["table"]},
     ".dxf":      {"key": "data", "fields": ["source_file"]},

@@ -111,6 +111,14 @@ def _load_receipt(work,req,record_spool=None):
         if r.get("status")=="SOURCE_DEFINITIONS_HELD":
             if rows:raise ValueError("Held native workbook definition scope returned unexpected source records")
         else:validate(r,rows,ctx["source_sha256"])
+    if req["route"]=="gltf" and m["success"]:
+        from src.engine.extractors.gltf_source import SCHEMA as GLTF_SCHEMA,_canonical
+        metadata=m["metadata"];r=metadata.get("gltf_source") or {};rows=[x["data"] for x in records]
+        if (r.get("schema")!=GLTF_SCHEMA or r.get("source_sha256")!=ctx["source_sha256"] or r.get("source_record_count")!=len(rows)
+                or r.get("external_resources_opened") is not False or r.get("can_govern_truth") is not False or metadata.get("partial") is not True
+                or any(x["ordinal"]!=i for i,x in enumerate(rows)) or len({x["native_or_derivative_id"] for x in rows})!=len(rows)
+                or hashlib.sha256(b"".join(hashlib.sha256(_canonical(x["raw"])).digest() for x in rows)).hexdigest()!=r.get("record_set_sha256")):
+            raise ValueError("glTF original source record coverage or identity mismatch")
     if req["route"]=="ppt_legacy" and m["success"]:
         receipt=m["metadata"].get("legacy_ppt_source") or {}
         atoms=[r["data"] for r in records if r["type"]=="native_reader_record"]
@@ -267,11 +275,14 @@ def _validate_pdf_and_publish_derivatives(work,req,result,db_root):
         if (actual,rel,actual_size)!=(sha,relative,size):raise ValueError("PDF parent archive receipt mismatch")
 
 
-def execute_reader(route,source,context,*,include_appenders=True,timeout=None,record_spool=None,operation=None,source_suffix=None):
+def execute_reader(route,source,context,*,include_appenders=True,timeout=None,record_spool=None,operation=None,source_suffix=None,cancel=None):
     # Every protected original-source worker (including on-demand review
     # from chat) must not compete with resident managed model weights.
     from src.infra.services.managed_runtime import deterministic_phase
-    with deterministic_phase():
+    with deterministic_phase(cancel=cancel):
+        if cancel is not None and cancel.is_set():
+            from src.infra.adapters.cancellation import CancellationError
+            raise CancellationError("Source review cancelled before reader launch.")
         return _execute_reader(route,source,context,include_appenders=include_appenders,timeout=timeout,
                                record_spool=record_spool,operation=operation,source_suffix=source_suffix)
 
@@ -581,8 +592,11 @@ _REVIEW_CACHE_BYTES=16*1024*1024
 _REVIEW_CACHE_COUNT=32
 
 
-def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=60):
+def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=60,cancel=None):
     """Only fixed operation arguments travel to the child; no DB or live path."""
+    if cancel is not None and cancel.is_set():
+        from src.infra.adapters.cancellation import CancellationError
+        raise CancellationError("Source review cancelled before reader launch.")
     route="office_picture_operation" if operation["kind"]=="office_picture_custody" and suffix in (".docx",".pptx",".xlsx",".xlsm") else "pdf_operation" if suffix==".pdf" else "workbook_operation" if suffix==".xlsx" else "cad_operation" if suffix==".dxf" else "doc_operation" if suffix==".doc" else "ifc_material_operation" if suffix==".ifc" else "raster_operation"
     from src.workers.document_review_operations import validate_operation
     validate_operation(route,operation)
@@ -595,7 +609,7 @@ def execute_document_review(source,source_sha,operation,*,suffix=".pdf",timeout=
             if sha256_file(source)!=source_sha:raise ValueError("Original reader source identity differs")
             return strict_json(cached),None,None
     ctx={"doc_id":"review","file_version_id":"review","run_id":uuid.uuid4().hex,"source_sha256":source_sha}
-    result=execute_reader(route,source,ctx,operation=operation,source_suffix=suffix,timeout=timeout)
+    result=execute_reader(route,source,ctx,operation=operation,source_suffix=suffix,timeout=timeout,cancel=cancel)
     if not result.success:
         raise ReviewOperationError(result.diagnostics[0] if result.diagnostics else "Source review unavailable",result.metadata.get("operation_status"))
     record=result.records[0]["data"]

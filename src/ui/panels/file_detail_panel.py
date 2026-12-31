@@ -104,8 +104,12 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.original_status.pack(pady=8)
         buttons=ctk.CTkFrame(self.tab_original)
         buttons.pack()
-        ctk.CTkButton(buttons,text="Previous page",command=lambda:self._render_original(-1)).pack(side="left",padx=4)
-        ctk.CTkButton(buttons,text="Next page",command=lambda:self._render_original(1)).pack(side="left",padx=4)
+        self.previous_page_button=ctk.CTkButton(buttons,text="Previous page",state="disabled",command=lambda:self._render_original(-1))
+        self.previous_page_button.pack(side="left",padx=4)
+        self.next_page_button=ctk.CTkButton(buttons,text="Next page",state="disabled",command=lambda:self._render_original(1))
+        self.next_page_button.pack(side="left",padx=4)
+        self.retry_preview_button=ctk.CTkButton(buttons,text="Retry preview",command=lambda:self._render_original(0),state="disabled")
+        self.retry_preview_button.pack(side="left",padx=4)
         self.measure_pdf_button=ctk.CTkButton(buttons,text="Measure",command=self._measure_pdf)
         self.written_pdf_button=ctk.CTkButton(buttons,text="Written size",command=self._read_pdf_size)
         self.source_region_button=ctk.CTkButton(buttons,text="Drawing evidence",command=self._review_drawing_region)
@@ -134,6 +138,14 @@ class FileDetailPanel(ctk.CTkToplevel):
         self.original_image.pack(fill="both",expand=True)
         self._source_version=None
         self._preview_page=max(1,page_no or 1)
+        self._preview_total=None
+        self._preview_busy=False
+        self._preview_ready=False
+        self._preview_generation=0
+        self._preview_identity=None
+        self._preview_after_id=None
+        self._preview_cancel_event=None
+        self.bind("<Destroy>", self._cancel_preview, add="+")
 
         self._load_data()
         self.after(80,self._focus_inspector)
@@ -248,54 +260,134 @@ class FileDetailPanel(ctk.CTkToplevel):
         except (ValueError, OSError) as exc:
             self._set_text(self.txt_raw, "Saved parameter review HOLD: " + str(exc))
 
+    def _cancel_preview(self,event=None):
+        if event is not None and event.widget is not self:return
+        self._preview_generation+=1
+        event=getattr(self,"_preview_cancel_event",None)
+        if event is not None:event.set()
+        callback=self._preview_after_id
+        self._preview_after_id=None
+        if callback:
+            try:self.after_cancel(callback)
+            except Exception:pass
+
+    def _preview_controls(self):
+        busy=self._preview_busy
+        ready=self._preview_ready
+        total=self._preview_total
+        self.previous_page_button.configure(state="normal" if not busy and total is not None and self._preview_page>1 else "disabled")
+        self.next_page_button.configure(state="normal" if not busy and total is not None and self._preview_page<total else "disabled")
+        self.retry_preview_button.configure(state="disabled" if busy or ready else "normal")
+        # A stale image must never remain actionable while a different page
+        # is being read or when the original cannot be verified.
+        for name in ("measure_pdf_button","written_pdf_button","source_region_button",
+                     "sheet_caption_button","view_review_button","table_review_button",
+                     "sheet_visual_button","recovered_text_button","visual_region_button",
+                     "raster_chain_button","raster_visual_button"):
+            widget=getattr(self,name,None)
+            if widget is not None:widget.configure(state="normal" if ready and not busy and not (name=="sheet_visual_button" and self._sheet_navigation_busy) else "disabled")
+
     def _render_original(self,delta):
-        if not self._source_version:
+        """Submit exactly one immutable-source preview; never wait on the UI thread."""
+        from queue import SimpleQueue,Empty
+        from threading import Thread,Event
+        from src.application.services.raster_dimension_review import EXTENSIONS,read_raster_frame
+        if not self._source_version:return
+        identity=(id(self.db),self._source_version["file_version_id"],self._source_version["sha256"])
+        if identity!=self._preview_identity:
+            # Reject late results from a prior source. The old worker may finish
+            # its read-only operation, but cannot access widgets or publish it.
+            self._cancel_preview()
+            self._preview_identity=identity
+            self._preview_total=None
+            self._preview_busy=False
+            self._preview_ready=False
+            self._preview_page=max(1,self.page_no or 1)
+        if self._preview_busy:return
+        target=self._preview_page+delta
+        if target<1 or (self._preview_total is not None and target>self._preview_total):
+            self._preview_controls();return
+        ext=str(self._source_version.get("file_ext") or "").lower()
+        if delta and ext not in EXTENSIONS and ext!=".pdf":return
+        self._preview_generation+=1
+        generation=self._preview_generation
+        self._preview_busy=True;self._preview_ready=False
+        cancel=Event();self._preview_cancel_event=cancel
+        self._preview_controls()
+        self.original_image.configure(image=None,text="")
+        self._source_image=None
+        self._sheet_navigation=None
+        self.sheet_candidate_open.configure(state="disabled")
+        self.sheet_candidate_menu.configure(state="disabled",values=["No candidate"])
+        self.sheet_candidate_menu.set("No candidate")
+        self.original_status.configure(text=f"Reading exact original page/frame {target}; background intake may be using the protected reader. You can continue using the application.")
+        snapshot=dict(self._source_version);db=self.db
+        backend=self._pdf_preview_backend
+        result=SimpleQueue()
+
+        def run():
+            try:
+                if ext in EXTENSIONS:
+                    img,_,_,total=read_raster_frame(db,snapshot["file_version_id"],target,cancel=cancel)
+                    img.thumbnail((820,500));result.put(("raster",img,total,None))
+                elif ext==".pdf":
+                    img,total=render_archived_pdf_page(db,snapshot,target,backend=backend,cancel=cancel)
+                    result.put(("pdf",img,total,None))
+                else:
+                    archive=verified_inspector_archive(db,snapshot)
+                    result.put(("archive",None,None,str(archive)))
+            except Exception as exc:
+                result.put(("error",None,None,str(exc)))
+            finally:
+                # Only this worker's thread-local connection; no UI connection
+                # or active project's database is closed by this read-only job.
+                close=getattr(db,"close_connection",None)
+                if callable(close):close()
+
+        def poll():
+            self._preview_after_id=None
+            try:
+                if not self.winfo_exists():return
+            except Exception:return
+            if generation!=self._preview_generation or identity!=self._preview_identity:return
+            try:kind,img,total,detail=result.get_nowait()
+            except Empty:
+                self._preview_after_id=self.after(100,poll);return
+            self._preview_busy=False
+            self._apply_original_preview(kind,img,total,detail,target,snapshot,backend)
+            self._preview_controls()
+
+        Thread(target=run,daemon=True,name="serapeum-original-preview").start()
+        self._preview_after_id=self.after(100,poll)
+
+    def _apply_original_preview(self,kind,img,total,detail,target,snapshot,backend):
+        filename=os.path.basename(snapshot["source_path"])
+        if kind=="error":
+            self.original_status.configure(text="Original source unavailable: "+detail)
             return
-        try:
-            filename=os.path.basename(self._source_version["source_path"])
-            from src.application.services.raster_dimension_review import EXTENSIONS,read_raster_frame
-            if str(self._source_version.get("file_ext") or "").lower() in EXTENSIONS:
-                target=self._preview_page+delta
-                img,row,meta,total=read_raster_frame(self.db,self.file_version_id,target)
-                img.thumbnail((820,500))
-                self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
-                self.original_image.configure(image=self._source_image,text="")
-                self._preview_page=target
-                if not self.raster_chain_button.winfo_manager():self.raster_chain_button.pack(side="left",padx=4)
-                if not self.raster_visual_button.winfo_manager():self.raster_visual_button.pack(side="left",padx=4)
-                self.original_status.configure(text=f"Verified archived image — {filename} — Frame {target}/{total}\nOriginal source pixels; drawing scale not inferred.")
-                return
-            if str(self._source_version.get("file_ext") or "").lower()!=".pdf":
-                archive=verified_inspector_archive(self.db,self._source_version)
-                self.original_status.configure(text=f"Verified original: {filename}\nSHA-256: {self._source_version['sha256']}\nArchive: {archive}\nUse raw extraction for source-specific logical locations; native rendering not supported here.")
-                return
-            target=self._preview_page+delta
-            img,total=render_archived_pdf_page(
-                self.db,self._source_version,target,backend=getattr(self,"_pdf_preview_backend","pymupdf"))
-            if not self.measure_pdf_button.winfo_manager():
-                self.measure_pdf_button.pack(side="left",padx=4)
-            if not self.written_pdf_button.winfo_manager():
-                self.written_pdf_button.pack(side="left",padx=4)
-            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"source_region_button",None) is not None and not self.source_region_button.winfo_manager():self.source_region_button.pack(side="left",padx=4)
-            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"sheet_caption_button",None) is not None and not self.sheet_caption_button.winfo_manager():self.sheet_caption_button.pack(pady=4,before=self.original_image)
-            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"view_review_button",None) is not None and not self.view_review_button.winfo_manager():self.view_review_button.pack(pady=4,before=self.original_image)
-            if getattr(self,"table_review_button",None) is not None and not self.table_review_button.winfo_manager():self.table_review_button.pack(pady=4,before=self.original_image)
-            if getattr(self,"_pdf_preview_backend","pymupdf")=="pdfium" and getattr(self,"sheet_visual_bar",None) is not None and not self.sheet_visual_bar.winfo_manager():self.sheet_visual_bar.pack(pady=4,before=self.original_image)
-            if target!=self._preview_page and getattr(self,"sheet_candidate_open",None) is not None:
-                self._sheet_navigation=None
-                self.sheet_candidate_open.configure(state="disabled")
-                self.sheet_candidate_menu.configure(state="disabled",values=["No candidate"])
-                self.sheet_candidate_menu.set("No candidate")
-            if getattr(self,"visual_region_button",None) is not None and not self.visual_region_button.winfo_manager():self.visual_region_button.pack(side="left",padx=4)
-            self._preview_page=target
-            self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
-            self.original_image.configure(image=self._source_image,text="")
-            self.original_status.configure(text=f"Verified archived PDF — {filename} — Page {target}/{total}\nVersion {self.file_version_id[:12]}")
-        except ArchivedPdfPageUnavailable as exc:
-            self.original_status.configure(text=str(exc))
-        except Exception as exc:
-            self.original_image.configure(image=None,text="")
-            self.original_status.configure(text="Original source unavailable: "+str(exc))
+        if kind=="archive":
+            self.original_status.configure(text=f"Verified original: {filename}\nSHA-256: {snapshot['sha256']}\nArchive: {detail}\nUse raw extraction for source-specific logical locations; native rendering not supported here.")
+            self._preview_ready=True
+            return
+        if type(total) is not int or target<1 or target>total:
+            self.original_status.configure(text="Original page/frame count does not match the requested location; review held.")
+            return
+        self._preview_page=target;self._preview_total=total;self._preview_ready=True
+        self._source_image=ctk.CTkImage(light_image=img,dark_image=img,size=img.size)
+        self.original_image.configure(image=self._source_image,text="")
+        if kind=="raster":
+            if not self.raster_chain_button.winfo_manager():self.raster_chain_button.pack(side="left",padx=4)
+            if not self.raster_visual_button.winfo_manager():self.raster_visual_button.pack(side="left",padx=4)
+            self.original_status.configure(text=f"Verified archived image — {filename} — Frame {target}/{total}\nOriginal source pixels; drawing scale not inferred.")
+            return
+        if not self.measure_pdf_button.winfo_manager():self.measure_pdf_button.pack(side="left",padx=4)
+        if not self.written_pdf_button.winfo_manager():self.written_pdf_button.pack(side="left",padx=4)
+        if backend=="pdfium":
+            if not self.source_region_button.winfo_manager():self.source_region_button.pack(side="left",padx=4)
+            for widget in (self.sheet_caption_button,self.view_review_button,self.table_review_button,self.sheet_visual_bar):
+                if not widget.winfo_manager():widget.pack(pady=4,before=self.original_image)
+        if not self.visual_region_button.winfo_manager():self.visual_region_button.pack(side="left",padx=4)
+        self.original_status.configure(text=f"Verified archived PDF — {filename} — Page {target}/{total}\nVersion {snapshot['file_version_id'][:12]}")
 
     def _raster_visual(self):
         from src.ui.panels.raster_dimension_panel import RasterDimensionPanel

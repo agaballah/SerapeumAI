@@ -202,8 +202,25 @@ class SQLiteJobQueue:
         cursor=self.db_manager.execute(
             "UPDATE job_queue SET status='CANCELLED', error_text=?, updated_at=? WHERE project_id=? AND status='RUNNING'",
             ("Interrupted during previous session; review and retry explicitly", datetime.utcnow(), project_id))
+        count=cursor.rowcount
+        # Before the single project worker starts, give interrupted extraction
+        # runs an honest terminal state as well as their queue jobs. Keep
+        # earlier diagnostics and all archived source/evidence rows intact.
+        columns={r[1] for r in self.db_manager.execute("PRAGMA table_info(extraction_runs)")}
+        if {"run_id","file_version_id","status","ended_at","diagnostics_json"}<=columns:
+            unfinished=self.db_manager.execute("""SELECT er.run_id,er.status,er.diagnostics_json
+                FROM extraction_runs er JOIN file_versions fv ON fv.file_version_id=er.file_version_id
+                JOIN file_registry fr ON fr.file_id=fv.file_id
+                WHERE fr.project_id=? AND (er.status='RUNNING' OR er.status LIKE 'RUNNING:%')""",(project_id,)).fetchall()
+            for run,stage,raw in unfinished:
+                try: prior=json.loads(raw or "{}")
+                except (ValueError,TypeError):prior={"prior_diagnostics_raw":raw}
+                if not isinstance(prior,dict):prior={"prior_diagnostics":prior}
+                prior.update(interrupted=True,interrupted_stage=stage,
+                             hold_reason="Interrupted during previous session; review and retry explicitly")
+                self.db_manager.execute("UPDATE extraction_runs SET status='CANCELLED',ended_at=?,diagnostics_json=? WHERE run_id=? AND (status='RUNNING' OR status LIKE 'RUNNING:%')",(self.db_manager._ts(),json.dumps(prior,ensure_ascii=False,default=str),run))
         self.db_manager.commit()
-        return cursor.rowcount
+        return count
 
     def cancel_incomplete_for_project(self, project_id: str, reason: str = "Cancelled by operator"):
         sql = """

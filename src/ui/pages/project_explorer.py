@@ -7,6 +7,27 @@ from src.ui.styles.theme import Theme
 
 logger = logging.getLogger(__name__)
 
+
+def read_table_preview(db,table,limit=100):
+    """Read a bounded, named-value preview, never a raw SQLite row repr."""
+    if type(limit) is not int or not 1<=limit<=100:
+        raise ValueError("Preview limit out of range")
+    allowed={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'") if not r[0].startswith("sqlite_")}
+    if table not in allowed:raise ValueError("Unknown database table")
+    quote=lambda name: '"'+name.replace('"','""')+'"'
+    table_sql=quote(table)
+    cols=[r[1] for r in db.execute(f"PRAGMA table_info({table_sql})")]
+    if not cols:return (),[]
+    projections=[]
+    for name in cols:
+        q=quote(name)
+        # Limit data BEFORE crossing the database/UI boundary. Keep source
+        # values intact; a preview marker is not a replacement or a fact.
+        projections.append(f"CASE WHEN typeof({q})='blob' THEN '[binary: '||length({q})||' bytes]' WHEN typeof({q})='text' AND length({q})>4096 THEN substr({q},1,4096)||' [preview truncated]' ELSE {q} END AS {q}")
+    records=[tuple(row) for row in db.execute(f"SELECT {','.join(projections)} FROM {table_sql} LIMIT ?",(limit,))]
+    return tuple(cols),records
+
+
 class ProjectExplorerPage(BasePage):
     """
     Project Explorer / Database Inspector (Phase 5.1)
@@ -19,7 +40,7 @@ class ProjectExplorerPage(BasePage):
         self.grid_rowconfigure(1, weight=1)
         
         # Header
-        self.lbl_title = tk.Label(self, text="Project Database Inspector", 
+        self.lbl_title = tk.Label(self, text="Project Database Inspector (read-only preview)",
                                 font=Theme.FONT_H1, fg=Theme.TEXT_MAIN, bg=Theme.BG_DARKEST)
         self.lbl_title.grid(row=0, column=0, pady=(40, 20), padx=40, sticky="w")
         
@@ -36,6 +57,8 @@ class ProjectExplorerPage(BasePage):
                                          fg_color=Theme.BG_DARKEST, bg_color=Theme.BG_DARKER, 
                                          button_color=Theme.BG_DARK)
         self.combo_tables.grid(row=0, column=0, padx=25, pady=20, sticky="w")
+        self.preview_hint=ctk.CTkLabel(self.frame_viewer,text="First 100 rows; long fields are shortened here. Original records remain intact.",anchor="w")
+        self.preview_hint.grid(row=2,column=0,columnspan=2,padx=25,pady=(0,10),sticky="w")
         
         # Treeview (The actual SQL viewport)
         style = ttk.Style()
@@ -100,8 +123,7 @@ class ProjectExplorerPage(BasePage):
             return
 
         try:
-            schema = self.controller.db.execute(f"PRAGMA table_info({table})").fetchall()
-            cols = [s[1] for s in schema]
+            cols,data=read_table_preview(self.controller.db,table)
             if not cols:
                 self.reset_view(f"Table '{table}' is not available in the current project database.")
                 return
@@ -114,9 +136,8 @@ class ProjectExplorerPage(BasePage):
                 self.tree.heading(col, text=col)
                 self.tree.column(col, width=150, anchor="w")
 
-            data = self.controller.db.execute(f"SELECT * FROM {table} LIMIT 500").fetchall()
             for row in data:
-                self.tree.insert("", "end", values=row)
+                self.tree.insert("", "end", values=tuple("" if v is None else v for v in row))
 
             if not data:
                 self.tree.insert("", "end", values=["No rows found" if i == 0 else "" for i in range(len(cols))])

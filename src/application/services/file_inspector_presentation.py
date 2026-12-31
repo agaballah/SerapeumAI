@@ -674,7 +674,7 @@ class ArchivedPdfPageUnavailable(ValueError):
     pass
 
 
-def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf", zoom=1, with_frame=False):
+def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf", zoom=1, with_frame=False,cancel=None):
     """Render one exact archived PDF page, never the current live source."""
     archive=verified_inspector_archive(db,row)
     if type(page_no) is not int or page_no < 1:
@@ -685,7 +685,7 @@ def render_archived_pdf_page(db, row, page_no, *, backend="pymupdf", zoom=1, wit
     from PIL import Image
     try:
         payload,pixels,raw=execute_document_review(archive,row["sha256"],{"kind":"pdf_render","page":page_no,
-            "backend":backend,"zoom":zoom,"with_frame":with_frame,"review":False})
+            "backend":backend,"zoom":zoom,"with_frame":with_frame,"review":False},cancel=cancel)
     except ReviewOperationError as exc:
         if exc.status=="PAGE_UNAVAILABLE":raise ArchivedPdfPageUnavailable(str(exc)) from exc
         raise
@@ -835,6 +835,22 @@ def build_versioned_inspector_payload(db,version,page_no=None):
             raw.append("HOLD: "+refs["reason"])
         else:
             raw.append(_trim(json.dumps(refs["records"][:50],ensure_ascii=False),16000))
+    gltf=info.get("gltf_source")
+    if ext in (".glb",".gltf") and isinstance(gltf,dict):
+        from src.engine.extractors.gltf_source import RECORD_TYPE
+        actual=_query_one(db,"SELECT COUNT(*) AS n FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type=?",(vid,run.get("run_id"),RECORD_TYPE)).get("n",0)
+        summaries.append("Original glTF scene inventory: "+json.dumps(gltf.get("scene_counts",{}),ensure_ascii=False)+"; geometry accessor review only, no BIM or certified quantity.")
+        summaries.append(f"Decoded embedded position accessors: {gltf.get('decoded_position_accessors',0)}/{gltf.get('native_position_accessors',0)}; external resources never opened.")
+        if archive is None or gltf.get("source_sha256")!=version["sha256"] or actual!=gltf.get("source_record_count"):
+            raw.append("HOLD: glTF source original or record-set identity/count differs.")
+        else:
+            counts[RECORD_TYPE]=actual
+            raw.append(f"--- Original glTF authored scene: {actual} records; first 100 review locations ---")
+            for entry in _query_rows(db,"SELECT native_or_derivative_id,raw_json,derivative_sha256 FROM native_reader_records WHERE file_version_id=? AND run_id=? AND record_type=? ORDER BY ordinal LIMIT 100",(vid,run['run_id'],RECORD_TYPE)):
+                data=_safe_json(entry['raw_json']) or {}
+                if entry['derivative_sha256']!=version['sha256'] or data.get('source_sha256')!=version['sha256']:
+                    raw.append('HOLD: glTF original source identity differs.');continue
+                raw.append(_trim(json.dumps(data,ensure_ascii=False),12000))
     literal_info=info.get("structured_literal_source")
     if literal_info and literal_info.get("status")=="SOURCE_RECORDS_RETAINED":
         if archive is None or literal_info.get("source_sha256")!=version["sha256"]:

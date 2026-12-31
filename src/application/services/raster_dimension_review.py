@@ -37,7 +37,7 @@ def _current(db,row):
     if not Path(live).is_file() or sha256_file(live)!=row["sha256"]:
         raise ValueError("Current raster source bytes changed; finish intake before review.")
 
-def read_raster_frame(db,version_id,page,*,current=False):
+def read_raster_frame(db,version_id,page,*,current=False,cancel=None):
     """Replay the existing exact original source-coordinate receipt."""
     if type(page)!=int or page<1:raise ValueError("Select one exact image frame.")
     row=resolve_inspector_version(db,file_version_id=version_id)
@@ -50,7 +50,7 @@ def read_raster_frame(db,version_id,page,*,current=False):
     if expected.get("status")!="DECODED_SOURCE_COORDINATE_RECEIPT":
         raise ValueError("Exact decoded frame not available; use original file review.")
     from src.infra.services.document_reader_process import execute_document_review
-    payload,pixels,raw=execute_document_review(archive,row["sha256"],{"kind":"raster_frame","page":page},suffix=row["file_ext"].lower())
+    payload,pixels,raw=execute_document_review(archive,row["sha256"],{"kind":"raster_frame","page":page},suffix=row["file_ext"].lower(),cancel=cancel)
     receipt=payload["raster_source_receipt"]
     if receipt!=expected:raise ValueError("Original decoded source frame receipt differs from stored extraction.")
     if payload["ocr_canvas_receipt"]!=meta.get("ocr_canvas_receipt"):raise ValueError("Raster source preview canvas differs from stored extraction.")

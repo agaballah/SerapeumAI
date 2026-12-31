@@ -286,6 +286,8 @@ class IngestFileJob(Job):
             ".md": "text",
             ".log": "text",
             ".json": "json",
+            ".glb": "gltf",
+            ".gltf": "gltf",
             ".xml": "xml",
             ".yaml": "yaml",
             ".yml": "yaml",

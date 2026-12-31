@@ -134,6 +134,8 @@ def open_procedure_panel(parent,controller):
     ctk.CTkButton(actions,text="Preview clause",command=preview).pack(side="left",padx=6,pady=5)
     ctk.CTkButton(actions,text="Adopt source",command=save).pack(side="left",padx=6,pady=5)
     ctk.CTkButton(actions,text="Check status",command=show_status).pack(side="left",padx=6,pady=5)
+    from src.application.services.investigation_foundation import review_text
+    ctk.CTkButton(actions,text="Investigation foundation",command=lambda:write(review_text())).pack(side="left",padx=6,pady=5)
     target.configure(command=target_changed)
     source.bind("<<ListboxSelect>>",source_changed)
     target.set(next(iter(targets)))

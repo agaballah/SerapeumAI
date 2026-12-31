@@ -37,7 +37,14 @@ class BasePage(ctk.CTkFrame):
         try:
             if not self.winfo_exists():
                 return None
-            after_id = self.after(delay_ms, self._wrap_safe_callback(callback))
+            # Drop identifiers after dispatch; frequent intake callbacks
+            # must not accumulate thousands of dead Tk timer references.
+            after_id = None
+            wrapped=self._wrap_safe_callback(callback)
+            def dispatch():
+                if after_id:self._page_after_ids.discard(after_id)
+                wrapped()
+            after_id = self.after(delay_ms, dispatch)
             if after_id:
                 self._page_after_ids.add(after_id)
             return after_id

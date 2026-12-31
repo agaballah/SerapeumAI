@@ -24,7 +24,7 @@ ROUTES={
     "word":{".docx",".odt"}, "excel":{".xlsx",".xlsm",".xls"},
     "pptx":{".pptx"}, "ppt_legacy":{".ppt"}, "dxf":{".dxf"}, "dgn":{".dgn"}, "p6":{".xer"},
     "text":{".txt",".md",".log"}, "csv":{".csv",".tsv"},
-    "json":{".json"}, "yaml":{".yaml",".yml"}, "xml":{".xml"},
+    "json":{".json"}, "gltf":{".glb",".gltf"}, "yaml":{".yaml",".yml"}, "xml":{".xml"},
 }
 MAX_REQUEST=16*1024
 MAX_META=8*1024*1024
@@ -110,6 +110,16 @@ def allowed_record(route,record,context):
         return (typ=="document_review_result" and set(data)=={"source_sha256","operation","payload","pixels"}
                 and data["source_sha256"]==context["source_sha256"] and isinstance(data["operation"],dict)
                 and isinstance(data["payload"],dict) and (data["pixels"] is None or isinstance(data["pixels"],dict)))
+    if route=="gltf":
+        from src.engine.extractors.gltf_source import SCHEMA,RECORD_TYPE
+        raw=data.get("raw")
+        return (typ=="native_reader_record" and data.get("record_type")==RECORD_TYPE and
+                data.get("run_id")==context["run_id"] and data.get("derivative_sha256")==context["source_sha256"] and
+                type(data.get("ordinal")) is int and data["ordinal"]>=0 and isinstance(raw,dict) and
+                raw.get("schema")==SCHEMA and raw.get("source_sha256")==context["source_sha256"] and
+                raw.get("can_govern_truth") is False and raw.get("authority")=="ORIGINAL_SOURCE_REVIEW_ONLY" and
+                isinstance(raw.get("pointer"),str) and raw["pointer"].startswith("/") and
+                data.get("native_or_derivative_id")=="gltf:"+raw["pointer"])
     if route=="ppt_legacy":
         from src.engine.extractors.legacy_ppt_source import MAX_ATOM,HOLD,TEXT_TYPES,sha
         if typ=="pdf_page":
@@ -265,6 +275,9 @@ def read_source(route,path,context,include_appenders):
     elif route=="json":
         from src.engine.extractors.json_extractor import JsonExtractor
         instance=JsonExtractor()
+    elif route=="gltf":
+        from src.engine.extractors.gltf_source import GltfSourceExtractor
+        instance=GltfSourceExtractor()
     elif route=="yaml":
         from src.engine.extractors.yaml_extractor import YamlExtractor
         instance=YamlExtractor()

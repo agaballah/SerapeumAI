@@ -165,7 +165,14 @@ class MainApp(ctk.CTk):
         if self._is_closing:
             return None
         try:
-            after_id = self.after(delay_ms, self._wrap_safe_callback(callback))
+            # Drop identifiers after dispatch; frequent intake callbacks
+            # must not accumulate thousands of dead Tk timer references.
+            after_id = None
+            wrapped=self._wrap_safe_callback(callback)
+            def dispatch():
+                if after_id:self._after_ids.discard(after_id)
+                wrapped()
+            after_id = self.after(delay_ms, dispatch)
             if after_id:
                 self._after_ids.add(after_id)
             return after_id
@@ -999,16 +1006,36 @@ class MainApp(ctk.CTk):
                 if self._shell_arabic else "No usable project source. Check the intake file states.")
 
     def _refresh_intake_progress(self):
+        """Read readiness off the Tk thread, never block on DB/source contention."""
+        from queue import SimpleQueue,Empty
+        from threading import Thread
         self._intake_progress_after = None
-        if not self._intake or not self.db or not self._last_intake_result:
-            return
-        result = self._last_intake_result
-        try:
-            readiness = read_intake_readiness(self.db, self.active_project_id,
-                result.get("inventory", {}), enumerated=result.get("enumerated", False))
-        except Exception:
-            logger.exception("Project intake state unavailable")
-            return
+        if not self._intake or not self.db or not self._last_intake_result:return
+        intake,db,pid,result=self._intake,self.db,self.active_project_id,self._last_intake_result
+        ticket=object();self._intake_progress_ticket=ticket
+        messages=SimpleQueue()
+        inventory=dict(result.get("inventory",{}));enumerated=result.get("enumerated",False)
+        def run():
+            try:messages.put((read_intake_readiness(db,pid,inventory,enumerated=enumerated),None))
+            except Exception as exc:messages.put((None,str(exc)))
+            finally:
+                close=getattr(db,"close_connection",None)
+                if callable(close):close()
+        def poll():
+            if (getattr(self,"_intake_progress_ticket",None) is not ticket or self._intake is not intake or
+                self.db is not db or self.active_project_id!=pid or self._last_intake_result is not result):return
+            try:readiness,error=messages.get_nowait()
+            except Empty:
+                self._intake_progress_after=self._safe_after(150,poll);return
+            self._intake_progress_after=None
+            if error:
+                logger.warning("Project intake state unavailable: %s",error)
+                self._intake_progress_after=self._safe_after(2000,self._refresh_intake_progress);return
+            self._apply_intake_readiness(readiness)
+        Thread(target=run,daemon=True,name="serapeum-intake-readiness").start()
+        self._intake_progress_after=self._safe_after(150,poll)
+
+    def _apply_intake_readiness(self,readiness):
         self._intake_readiness = readiness
         if readiness.chat_ready or readiness.review_ready:
             self._initial_chat_ready = True
@@ -1018,7 +1045,7 @@ class MainApp(ctk.CTk):
         candidates = [row for row in readiness.sources if row.state in ("extracting","building_facts")]
         total = len(readiness.sources)
         prefix = (f"قراءة الملفات: {readiness.dispositioned}/{total}" if self._shell_arabic
-                  else f"Intake: {readiness.dispositioned}/{total} files checked")
+                  else f"Intake: {readiness.dispositioned}/{total} files dispositioned")
         if not readiness.enumerated:
             prefix = "حصر الملفات غير مكتمل" if self._shell_arabic else "File inventory incomplete"
         elif not total:
@@ -1041,11 +1068,13 @@ class MainApp(ctk.CTk):
             self.intake_progress.configure(mode="indeterminate")
             self.intake_progress.start()
         self._update_intake_files_dialog()
+        documents=self.pages.get("documents")
+        if documents and self._selected_page=="documents":documents.refresh_intake_labels(readiness)
         desk = self.pages.get("dashboard")
         if desk:
             desk.refresh_workspace_actions()
         if readiness.dispositioned < total:
-            self._intake_progress_after = self._safe_after(900, self._refresh_intake_progress)
+            self._intake_progress_after = self._safe_after(1500, self._refresh_intake_progress)
 
     def _show_intake_files(self, _event=None):
         if not self.db:

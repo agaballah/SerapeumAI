@@ -16,6 +16,7 @@ FORMAT_FAMILIES={
     ".docx":"WORD",".doc":"WORD_LEGACY",".pptx":"PRESENTATION",".ppt":"PRESENTATION_LEGACY",
     ".xlsx":"WORKBOOK",".xlsm":"WORKBOOK",".xls":"WORKBOOK_LEGACY",
     ".dxf":"CAD_DXF",".dwg":"CAD_NATIVE",".dgn":"CAD_DGN",
+    ".glb":"GLTF_SCENE",".gltf":"GLTF_SCENE",
     ".ifc":"BIM_IFC",".rvt":"BIM_NATIVE",".rfa":"BIM_NATIVE",".xer":"SCHEDULE_XER",".mpp":"SCHEDULE_MPP",
 }
 def _hash(v):return hashlib.sha256(canonical(v).encode()).hexdigest()
@@ -148,6 +149,10 @@ def inspect_source(db,ident,meta,*,entries=()):
             else:
                 cap("native_original_circle_polyline_objects","Exact original AC1032 circle/polyline source handle/fields, distinct from derivative",observed=observed,state="SOURCE_MANIFEST_OR_CHUNK_HOLD" if observed or nstatus=="REVIEW_ONLY" else "SOURCE_SCOPE_HOLD",evidence={"packet_status":nstatus,"requires_approved_native_source_helper":True})
                 cap("native_original_layer_refs","Exact authored native referenced layer identity and name",observed=layers,state="SOURCE_SCOPE_HOLD")
+    elif family=="GLTF_SCENE":
+        m=meta.get("gltf_source") or {}
+        cap("authored_scene_source","Original JSON scene hierarchy, nodes, meshes, materials, transforms and embedded accessor receipts",expected=m.get("source_record_count"),observed=native.get("gltf_authored_scene_source",0),state="SOURCE_SCOPE_HOLD" if m.get("source_sha256")!=source_sha or m.get("source_record_count")!=native.get("gltf_authored_scene_source",0) else None,evidence={"scene_counts":m.get("scene_counts",{}),"external_resources_opened":False})
+        cap("world_geometry_and_engineering_semantics","World-space geometry, extension/external resources, rendering and BIM/quantity authority",state="SOURCE_SCOPE_HOLD")
     elif family=="BIM_IFC":
         m=meta.get("ifc_authored_source_graph") or {};c,n,bad=_array_count(db,vid,run,"ifc_source_graph_chunk","records",source_sha)
         cap("authored_graph","Native entity records and authored reference graph",expected=m.get("entities"),observed=n,state=("SOURCE_SCOPE_HOLD" if m.get("status")!="LITERAL_SOURCE_GRAPH_RETAINED" else "SOURCE_MANIFEST_OR_CHUNK_HOLD" if c!=m.get("chunks") or bad else None),evidence={"graph_status":m.get("status"),"expected_chunks":m.get("chunks"),"actual_chunks":c,"wrong_source_chunks":bad})

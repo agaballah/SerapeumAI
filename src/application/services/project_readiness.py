@@ -293,12 +293,16 @@ def read_intake_readiness(db, project_id, inventory, *, enumerated):
             continue
         job = extract.get(version)
         extractor, status, meta, run_id,started_at = latest.get(version, (None, None, {}, None,None))
-        if job in {"PENDING", "RUNNING"} or status == "RUNNING":
-            state = "extracting" if job == "RUNNING" or status == "RUNNING" else "queued"
-        elif extractor == "unsupported-format" or meta.get("unsupported_format"):
-            state = "unsupported"
+        if job in {"PENDING", "RUNNING"}:
+            state = "extracting" if job == "RUNNING" else "queued"
         elif job in {"FAILED", "CANCELLED"} or status in {"FAILED", "CANCELLED"}:
             state = "failed"
+        elif isinstance(status,str) and status.startswith("RUNNING"):
+            # A run may die before writing its terminal receipt. Only a live
+            # queue job can establish active extraction; never spin forever.
+            state = "failed"
+        elif extractor == "unsupported-format" or meta.get("unsupported_format"):
+            state = "unsupported"
         elif meta.get("ocr_holds") and not meta.get("ocr_unverified_pages"):
             state = "needs_visual"
         elif status == "PARTIAL":

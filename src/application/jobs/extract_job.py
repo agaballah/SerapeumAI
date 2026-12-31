@@ -25,6 +25,7 @@ from src.engine.extractors.xml_extractor import XmlExtractor
 from src.engine.extractors.yaml_extractor import YamlExtractor
 from src.engine.extractors.csv_extractor import CsvExtractor
 from src.engine.extractors.image_extractor import ImageExtractor
+from src.engine.extractors.gltf_source import GltfSourceExtractor
 from src.engine.extractors.excel_extractor import ExcelExtractor
 
 logger = logging.getLogger(__name__)
@@ -53,6 +54,7 @@ class ExtractJob(Job):
         "dxf": DXFExtractor,
         "text": TextExtractor,
         "json": JsonExtractor,
+        "gltf": GltfSourceExtractor,
         "xml": XmlExtractor,
         "yaml": YamlExtractor,
         "csv": CsvExtractor,

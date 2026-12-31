@@ -17,21 +17,22 @@ import zipfile
 from src.infra.telemetry.trial_events import CATEGORIES,OUTCOMES,UNITS,project_db_path
 
 STATES={"queued","extracting","extracted","partial","review_required","needs_visual","unsupported","failed","building_facts","fact_review_required"}
-EXTENSIONS={".pdf",".dwg",".dxf",".dgn",".ifc",".rvt",".rfa",".xer",".mpp",".xml",".csv",".tsv",".doc",".docx",".xls",".xlsx",".xlsm",".ppt",".pptx",".jpg",".jpeg",".png",".bmp",".tif",".tiff",".webp",".txt",".md",".log",".json",".yaml",".yml"}
+EXTENSIONS={".pdf",".dwg",".dxf",".dgn",".ifc",".rvt",".rfa",".xer",".mpp",".xml",".csv",".tsv",".doc",".docx",".xls",".xlsx",".xlsm",".ppt",".pptx",".jpg",".jpeg",".png",".bmp",".tif",".tiff",".webp",".txt",".md",".log",".json",".yaml",".yml",".glb",".gltf"}
 JOB_TYPES={"INGEST_FILE","EXTRACT","BUILD_FACTS","ANALYZE_DOC","FILE_LINKER","VISION_INDEX"}
 JOB_STATES={"PENDING","RUNNING","DEFERRED","COMPLETED","FAILED","CANCELLED"}
 WORK_STATES={"IN_PROGRESS","HOLD","PROPOSED"}
-READERS={"pdf","word","pptx","text","json","xml","yaml","csv","image","excel","dxf","p6","ifc","native_dwg","native_rvt","mpp","dgn","unsupported-format"}
+READERS={"pdf","word","pptx","text","json","xml","yaml","csv","image","excel","dxf","p6","ifc","native_dwg","native_rvt","mpp","dgn","gltf","unsupported-format"}
 # The run table stores extractor.id, not the ingestion route. Keep only
 # explicitly recognized IDs; normalize to the established report vocabulary.
 READER_IDS={f"{name}-extractor-v1":name for name in ("word","pptx","text","json","xml","yaml","csv","image","excel","dxf","ifc","dgn","field")}
 READER_IDS.update({"universal-pdf-extractor-v1":"pdf","p6-extractor-standard":"p6",
                    "native-dwg-review":"native_dwg","native-rvt-review":"native_rvt",
-                   "mpp-mpxj-review":"mpp","mspdi-source-review":"xml","excel-register-extractor-v1":"excel"})
+                   "mpp-mpxj-review":"mpp","mspdi-source-review":"xml","excel-register-extractor-v1":"excel",
+                   "gltf-native-source-v1":"gltf"})
 READERS.add("field")
 RUN_STATES={"RUNNING","SUCCESS","PARTIAL","FAILED","CANCELLED"}
 BOUNDARIES={"WINDOWS_APPCONTAINER","DEVELOPMENT_PROCESS_ONLY","DEVELOPMENT_PRIVATE_PROFILE_ONLY","SHARED_DOCUMENT_WORKER","MINIMAL_ENVIRONMENT_ONLY"}
-NATIVE_STATES={"ARCHIVE_ONLY","NATIVE_REVIEW_ONLY","ARCHIVE_OR_SUMMARY_ONLY","DERIVATIVE_REVIEW_ONLY"}
+NATIVE_STATES={"ARCHIVE_ONLY","NATIVE_REVIEW_ONLY","ARCHIVE_OR_SUMMARY_ONLY","DERIVATIVE_REVIEW_ONLY","NATIVE_GLTF_REVIEW_ONLY","GLTF_SOURCE_HELD"}
 LEGACY_STATES={"HOLD_UNAVAILABLE","HOLD_FAILED"}
 ASSISTANT_STATES={"READY","LMSTUDIO_NOT_INSTALLED","CLI_NOT_AVAILABLE","SERVER_NOT_RUNNING","CHAT_MODEL_MISSING","EMBEDDING_RUNTIME_NOT_READY","MODEL_NOT_LOADED","UNSUPPORTED_RUNTIME","RUNTIME_UNREACHABLE","PROVISIONING","UNKNOWN"}
 ERROR_TYPES={"ValueError","RuntimeError","OSError","FileNotFoundError","PermissionError","PdfReadError","LimitReachedError","TimeoutExpired","MemoryError","CancelledError","CancellationError"}

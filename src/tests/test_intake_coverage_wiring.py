@@ -78,6 +78,12 @@ def test_dxf_entity_cap_is_an_explicit_persisted_partial(tmp_path,monkeypatch):
     for i in range(3):m.add_line((i,0),(i,1))
     doc.saveas(str(f))
     monkeypatch.setattr(DXFExtractor,"ENTITY_CAP",1)
+    # This test lowers an in-process constant to exercise persistence of the
+    # cap; child process isolation does not inherit monkeypatches. Ordinary
+    # mounted worker boundary checks remain separate and unmodified.
+    import src.infra.services.document_reader_process as reader
+    original=reader.should_use_worker
+    monkeypatch.setattr(reader,"should_use_worker",lambda route,*a:False if route=="dxf" else original(route,*a))
     db=run_ingest(tmp_path,[f])
     try:
         state,raw=db.execute("SELECT status,diagnostics_json FROM extraction_runs").fetchone()

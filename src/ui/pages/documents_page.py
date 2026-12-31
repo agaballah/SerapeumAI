@@ -119,6 +119,14 @@ class DocumentsPage(BasePage):
         self.scroll_files = self.file_list_frame # Reuse name to avoid deep changes
         self._update_scope_context()
         self._listing_generation=0
+        self._listing_offset=0
+        self._listing_total=0
+        self._document_status_rows=[]
+        paging=ctk.CTkFrame(self.frame_tools,fg_color="transparent")
+        paging.grid(row=2,column=0,columnspan=4,sticky="ew",padx=20,pady=(0,8))
+        self.prev_versions=ctk.CTkButton(paging,text="Previous 200",width=110,state="disabled",command=lambda:self._change_page(-1));self.prev_versions.pack(side="left",padx=4)
+        self.next_versions=ctk.CTkButton(paging,text="Next 200",width=110,state="disabled",command=lambda:self._change_page(1));self.next_versions.pack(side="left",padx=4)
+        self.version_count=ctk.CTkLabel(paging,text="",wraplength=350);self.version_count.pack(side="left",padx=8)
 
     def _clear_filter(self):
         self.version_filter.delete(0,"end")
@@ -129,6 +137,8 @@ class DocumentsPage(BasePage):
 
     def reset_view(self):
         self._listing_generation+=1
+        self._listing_offset=0
+        self._document_status_rows=[]
         for widget in self.scroll_files.winfo_children():
             widget.destroy()
         self.version_filter.delete(0,'end')
@@ -144,7 +154,7 @@ class DocumentsPage(BasePage):
             self.lbl_scope_hint.configure(text="Browse standards documents from the canonical global library. This route is reference/import scope, not project truth by itself.")
         else:
             self.lbl_title.configure(text="Project Document Center")
-            self.lbl_scope_hint.configure(text="Browse recent project versions or filter by filename or version ID.")
+            self.lbl_scope_hint.configure(text="Browse all registered versions in pages, or filter by filename/version ID. For every inventoried file, including not yet registered, open Project file intake.")
 
     def _on_scope_change(self, _value=None):
         self.version_filter.delete(0,"end")
@@ -325,8 +335,17 @@ class DocumentsPage(BasePage):
     def on_app_close(self):
         super().on_app_close()
 
-    def refresh_list(self):
-        """Bounded local SQL read; widget batches remain on the UI thread."""
+    def _change_page(self,direction):
+        target=self._listing_offset+direction*200
+        if 0<=target<self._listing_total:
+            self._listing_offset=target;self.refresh_list(reset_page=False)
+
+    def refresh_list(self,reset_page=True):
+        """Bounded local SQL read in a worker; widget batches stay on the UI thread."""
+        if reset_page:self._listing_offset=0
+        self._document_status_rows=[]
+        self.prev_versions.configure(state="disabled");self.next_versions.configure(state="disabled")
+        self.version_count.configure(text="Reading document inventory…")
         self._listing_generation += 1
         generation=self._listing_generation
         # Clear
@@ -341,31 +360,89 @@ class DocumentsPage(BasePage):
         self._query_files(is_global_scope,generation)
 
     def _query_files(self, is_global_scope=False,generation=None):
-        try:
-            target_db = self.controller.global_db if is_global_scope else self.controller.db
-            if not target_db:
-                self._build_document_rows([],is_global_scope=is_global_scope,generation=generation,target_db=target_db)
-                return
-            query=self.version_filter.get().strip().lower()
-            params=(query,query,query)
-            # Keep the mounted route honest: global scope is backed by the canonical global DB only.
-            if is_global_scope:
-                rows = target_db.execute("""SELECT fv.source_path,fv.file_id,fv.file_ext,er.status,er.diagnostics_json,fv.file_version_id FROM file_versions fv LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id) WHERE (?='' OR instr(lower(fv.source_path),?)>0 OR instr(lower(fv.file_version_id),?)>0) ORDER BY fv.imported_at DESC,fv.file_version_id LIMIT 200""",params).fetchall()
-            else:
-                rows = target_db.execute("""
-                    SELECT fv.source_path, fv.file_id, fv.file_ext, er.status, er.diagnostics_json, fv.file_version_id,
-                           EXISTS(SELECT 1 FROM documents d JOIN file_registry fr ON fr.file_id=fv.file_id
-                                  WHERE d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256) AS is_current
-                    FROM file_versions fv LEFT JOIN extraction_runs er
-                      ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id)
-                    WHERE (?='' OR instr(lower(fv.source_path),?)>0 OR instr(lower(fv.file_version_id),?)>0)
-                    ORDER BY fv.imported_at DESC,fv.file_version_id LIMIT 200
-                """,params).fetchall()
+        from queue import SimpleQueue,Empty
+        from threading import Thread
+        target_db = self.controller.global_db if is_global_scope else self.controller.db
+        if target_db is None:return
+        query=self.version_filter.get().strip().lower()
+        offset=self._listing_offset
+        params=(query,query,query)
+        result=SimpleQueue()
+        def run():
+            try:
+                where="WHERE (?='' OR instr(lower(fv.source_path),?)>0 OR instr(lower(fv.file_version_id),?)>0)"
+                total=target_db.execute("SELECT COUNT(*) FROM file_versions fv "+where,params).fetchone()[0]
+                # Keep the mounted route honest: global scope uses only the
+                # canonical global DB. Distinguish run status and exact revision.
+                if is_global_scope:
+                    sql="""SELECT fv.source_path,fv.file_id,fv.file_ext,er.status,er.diagnostics_json,fv.file_version_id FROM file_versions fv LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id) """+where+" ORDER BY fv.imported_at DESC,fv.file_version_id LIMIT 200 OFFSET ?"
+                else:
+                    sql="""SELECT fv.source_path, fv.file_id, fv.file_ext, er.status, er.diagnostics_json, fv.file_version_id,
+                             EXISTS(SELECT 1 FROM documents d JOIN file_registry fr ON fr.file_id=fv.file_id
+                                    WHERE d.project_id=fr.project_id AND d.abs_path=fv.source_path AND d.file_hash=fv.sha256) AS is_current,fv.sha256
+                         FROM file_versions fv LEFT JOIN extraction_runs er ON er.rowid=(SELECT MAX(rowid) FROM extraction_runs WHERE file_version_id=fv.file_version_id) """+where+" ORDER BY fv.imported_at DESC,fv.file_version_id LIMIT 200 OFFSET ?"
+                # Project only status fields; enormous source diagnostics are
+                # kept in the database and inspectable in the exact-version view.
+                scalar_keys=("schedule_format","schedule_status","native_reader_status","scope_suggestion","standard_id","authority_status")
+                args=[]
+                for key in scalar_keys:args.extend((f"'{key}'",f"substr(json_extract(er.diagnostics_json,'$.{key}'),1,256)"))
+                for key in ("unsupported_format","ocr_unverified_pages","clause_spans"):
+                    args.extend((f"'{key}'",f"CASE WHEN json_extract(er.diagnostics_json,'$.{key}') IS NOT NULL AND json_extract(er.diagnostics_json,'$.{key}') NOT IN (0,'','[]','{{}}') THEN 1 ELSE 0 END"))
+                projection="CASE WHEN json_valid(er.diagnostics_json) THEN json_object("+','.join(args)+") ELSE '{}' END"
+                sql=sql.replace("er.status,er.diagnostics_json,","er.status,"+projection+",").replace("er.status, er.diagnostics_json,","er.status,"+projection+",")
+                rows=target_db.execute(sql,(*params,offset)).fetchall()
+                result.put((rows,total,None))
+            except Exception as e:result.put(([],0,str(e)))
+            finally:
+                close=getattr(target_db,"close_connection",None)
+                if callable(close):close()
+        def poll():
+            active=self.controller.global_db if is_global_scope else self.controller.db
+            if generation!=self._listing_generation or active is not target_db:return
+            try:rows,total,error=result.get_nowait()
+            except Empty:self.safe_ui_after(100,poll);return
+            if error:
+                self.lbl_title.configure(text="Document inventory unavailable - refresh to retry")
+                self.version_count.configure(text="Inventory held: "+error[:150]);return
+            self._listing_total=total
+            self.prev_versions.configure(state="normal" if offset>0 else "disabled")
+            self.next_versions.configure(state="normal" if offset+len(rows)<total else "disabled")
+            self.version_count.configure(text=f"Versions {offset+1 if rows else 0}–{offset+len(rows)} of {total}")
             self.scroll_body._parent_canvas.yview_moveto(0)
             self._build_document_rows(rows,is_global_scope=is_global_scope,generation=generation,target_db=target_db)
-        except Exception as e:
-            print(f"DocumentsPage Error: {e}")
-            self.lbl_title.configure(text="Document inventory unavailable - refresh to retry")
+        Thread(target=run,daemon=True,name="serapeum-document-list").start()
+        self.safe_ui_after(100,poll)
+
+    @staticmethod
+    def _intake_status(source):
+        # All labels describe observed workflow state, never accuracy.
+        labels={"queued":("Queued - not yet read",Theme.WARNING),"extracting":("Processing source",Theme.WARNING),
+                "building_facts":("Building scoped fact candidates",Theme.WARNING),
+                "failed":("Reading failed/interrupted - review or Sync",Theme.DANGER_RED),
+                "fact_review_required":("Fact scope held - review required",Theme.WARNING),
+                "partial":("Partial - review required",Theme.WARNING),"needs_visual":("Visual review required",Theme.WARNING),
+                "review_required":("Source review required",Theme.WARNING),"unsupported":("Unsupported - original retained",Theme.WARNING),
+                "extracted":("Source read - verify scope",Theme.SUCCESS)}
+        return labels.get(source.state)
+
+    def refresh_intake_labels(self,readiness):
+        """Refresh existing current-version rows without rebuilding the list."""
+        if self._current_scope_is_global() or not readiness:return
+        from pathlib import Path
+        observed={str(Path(s.path)):s for s in readiness.sources}
+        inventory=(getattr(self.controller,"_last_intake_result",None) or {}).get("inventory",{})
+        for widget,row,base in self._document_status_rows:
+            text,color=base
+            path,vid,digest=row
+            source=observed.get(str(Path(path)))
+            if source is not None and inventory.get(source.path)==digest:
+                binding=source.source_binding
+                if binding is None or binding[0]==vid:
+                    # Preserve precise native/schedule labels when read is
+                    # terminal; live processing/holds must supersede stale SQL.
+                    if source.state!="extracted" or not text.startswith(("Source read","Native derivative","Schedule - review only")):
+                        text,color=self._intake_status(source) or base
+            widget.configure(text=text,text_color=color)
 
     def _build_document_rows(self, rows, batch_size=20, start_idx=0, is_global_scope=False,generation=None,target_db=None):
         active=self.controller.global_db if is_global_scope else self.controller.db
@@ -423,6 +500,9 @@ class DocumentsPage(BasePage):
                 elif details.get("schedule_status")=="ARCHIVE_ONLY":
                     status_text = "Archived only - schedule reader hold"
                     status_fg = Theme.WARNING
+                elif details.get("native_reader_status") == "NATIVE_GLTF_REVIEW_ONLY":
+                    status_text = "Original 3D scene - review only"
+                    status_fg = Theme.WARNING
                 elif details.get("native_reader_status") == "DERIVATIVE_REVIEW_ONLY":
                     status_text = "Native derivative - review only"
                     status_fg = Theme.WARNING
@@ -435,8 +515,8 @@ class DocumentsPage(BasePage):
                 elif state == "PARTIAL":
                     status_text = "Partial - review required"
                     status_fg = Theme.WARNING
-                elif state == "FAILED":
-                    status_text = "Extraction failed"
+                elif state in ("FAILED","CANCELLED"):
+                    status_text = "Extraction failed/interrupted - review or Sync"
                     status_fg = Theme.DANGER_RED
                 elif state == "SUCCESS" and details.get("ocr_unverified_pages"):
                     status_text = "OCR - review required"
@@ -444,6 +524,9 @@ class DocumentsPage(BasePage):
                 elif state == "SUCCESS":
                     status_text = "Source read - verify scope"
                     status_fg = Theme.SUCCESS
+                elif isinstance(state,str) and state.startswith("RUNNING"):
+                    status_text = "Processing source - check current intake"
+                    status_fg = Theme.WARNING
                 else:
                     status_text = "Extraction pending"
                     status_fg = Theme.WARNING
@@ -495,7 +578,10 @@ class DocumentsPage(BasePage):
             status = ctk.CTkLabel(row, text=status_text, text_color=status_fg, font=("Arial", 11, "bold"))
             status.pack(side="right", padx=15)
             status.bind("<Button-1>", open_inspector)
+            if not is_global_scope and len(r)>7 and r[6]:
+                self._document_status_rows.append((status,(path,version_id,r[7]),(status_text,status_fg)))
 
+        self.refresh_intake_labels(getattr(self.controller,"_intake_readiness",None))
         if end_idx < len(rows):
             # Schedule next batch to avoid blocking the UI thread
             self.safe_ui_after(10, lambda: self._build_document_rows(rows, batch_size, end_idx, is_global_scope=is_global_scope,generation=generation,target_db=target_db))
