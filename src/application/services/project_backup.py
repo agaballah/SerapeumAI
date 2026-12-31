@@ -165,6 +165,8 @@ def _validate_database(db,data):
         conn.execute("PRAGMA query_only=ON")
         if conn.execute("PRAGMA integrity_check").fetchone()[0]!="ok":raise ValueError("Corrupt database")
         if conn.execute("PRAGMA foreign_key_check").fetchone():raise ValueError("Backup database foreign key violations")
+        from src.infra.persistence.native_payload_codec import verify_compact_rows
+        verify_compact_rows(conn)
         projects=conn.execute("SELECT project_id,root FROM projects LIMIT 2").fetchall()
         if len(projects)!=1 or not projects[0][0] or _absolute_key(projects[0][1])!=_absolute_key(data["original_root"]):
             raise ValueError("Backup recorded origin does not match its project database")

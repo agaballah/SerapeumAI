@@ -210,7 +210,8 @@ class DatabaseManager:
         Apply consistent connection settings to reduce SQLITE_BUSY and improve concurrency.
         Must be called for every new connection.
         """
-        conn.row_factory = sqlite3.Row
+        from src.infra.persistence.native_payload_codec import decoded_sqlite_row
+        conn.row_factory = decoded_sqlite_row
         try:
             # Important: foreign keys are per-connection in SQLite
             conn.execute("PRAGMA foreign_keys=ON")

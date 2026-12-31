@@ -330,6 +330,7 @@ class ExtractJob(Job):
                         db.execute(f"DELETE FROM {table} WHERE file_version_id=?",(self.file_version_id,))
                 graph_meta=result.metadata.get("ifc_authored_source_graph",{})
                 graph_chunks=graph_entities=graph_references=graph_bytes=0
+                native_storage={"schema":"pdf-native-payload-storage/v1","records":0,"compact_records":0,"logical_bytes":0,"stored_payload_bytes":0}
                 for rec in result.records:
                     if rec["type"]=="ifc_source_graph_chunk":
                         from src.engine.extractors.ifc_extractor import _ifc_graph_canonical, _IFC_GRAPH_SCHEMA, _IFC_GRAPH_CHUNK_BYTES
@@ -347,7 +348,13 @@ class ExtractJob(Job):
                         graph_chunks+=1;graph_entities+=len(raw["records"]);graph_bytes+=len(encoded)
                         graph_references+=sum(len(item["references"]) for item in raw["records"])
                     else:
-                        self._insert_record(db, rec, doc_id)
+                        stored=self._insert_record(db, rec, doc_id)
+                        if stored is not None:
+                            native_storage["records"]+=1
+                            native_storage["compact_records"]+=stored[0]
+                            native_storage["logical_bytes"]+=stored[1]
+                            native_storage["stored_payload_bytes"]+=stored[2]
+                if native_storage["records"]:result.metadata["native_payload_storage"]=native_storage
                 if graph_meta.get("status")=="LITERAL_SOURCE_GRAPH_RETAINED" and (
                     graph_meta.get("source_sha256")!=row["sha256"] or
                     (graph_chunks,graph_entities,graph_references,graph_bytes)!=tuple(graph_meta.get(k) for k in ("chunks","entities","references","encoded_bytes"))):
@@ -560,9 +567,14 @@ class ExtractJob(Job):
         if rtype == "mspdi_record":
             db.execute("INSERT INTO mspdi_records(run_id,file_version_id,ordinal,record_kind,source_uid,source_kind,raw_json) VALUES (?,?,?,?,?,?,?)", (data["run_id"],vid,data["ordinal"],data["record_kind"],data["source_uid"],data["source_kind"],json.dumps(data["raw"],ensure_ascii=False,default=str)))
         elif rtype == "native_reader_record":
+            storage=None
             if data["record_type"] in ("pdf_raw_vector_chunk","pdf_raw_text_chunk","pdf_authored_text_operand_chunk"):
                 from src.engine.extractors.pdfium_vector_evidence import canonical
-                encoded=canonical(data["raw"])
+                from src.infra.persistence.native_payload_codec import encode_payload
+                text=canonical(data["raw"])
+                encoded=encode_payload(text,data["derivative_sha256"])
+                logical=len(text.encode("utf-8"))
+                storage=(int(isinstance(encoded,bytes)),logical,len(encoded) if isinstance(encoded,bytes) else logical)
             elif data["record_type"] in ("pdf_3d_model_node","pdf_3d_tessellation"):
                 # Producer already emitted bounded canonical review-only record JSON.
                 encoded=data["raw"]
@@ -570,6 +582,7 @@ class ExtractJob(Job):
                 encoded=json.dumps(data["raw"],ensure_ascii=False,default=str)
             db.execute("INSERT INTO native_reader_records(run_id, file_version_id, ordinal, native_or_derivative_id, record_type, raw_json, derivative_sha256) VALUES (?,?,?,?,?,?,?)",
                        (data["run_id"],vid,data["ordinal"],data["native_or_derivative_id"],data["record_type"],encoded,data["derivative_sha256"]))
+            return storage
         # Preserve every source XER row, separate from calculated projections.
         elif rtype == "p6_raw_row":
             fields=json.dumps(data["field_names"],ensure_ascii=False)
